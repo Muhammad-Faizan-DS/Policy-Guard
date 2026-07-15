@@ -1,0 +1,82 @@
+{
+  "directed": true,
+  "multigraph": true,
+  "graph": {},
+  "nodes": [
+    {
+      "type": "Entity",
+      "id": "Customer Password"
+    },
+    {
+      "type": "Entity",
+      "id": "Md5 Hashing"
+    },
+    {
+      "type": "Entity",
+      "id": "Salt"
+    },
+    {
+      "type": "Entity",
+      "id": "No Salt"
+    },
+    {
+      "type": "Entity",
+      "id": "Admin Account"
+    },
+    {
+      "type": "Entity",
+      "id": "8-Character Password"
+    },
+    {
+      "type": "Entity",
+      "id": "Mfa"
+    }
+  ],
+  "edges": [
+    {
+      "relation": "PROHIBITS",
+      "source_name": "User Document",
+      "reason": "Using MD5 hashing is forbidden for customer passwords",
+      "timestamp": "2026-07-15T11:48:40.575249+00:00",
+      "source": "Customer Password",
+      "target": "Md5 Hashing",
+      "key": 0
+    },
+    {
+      "relation": "REQUIRES",
+      "source_name": "User Document",
+      "reason": "MD5 hashing requires salt to be secure",
+      "timestamp": "2026-07-15T11:48:40.674511+00:00",
+      "source": "Md5 Hashing",
+      "target": "Salt",
+      "key": 0
+    },
+    {
+      "relation": "PROHIBITS",
+      "source_name": "User Document",
+      "reason": "Using MD5 hashing without salt is forbidden",
+      "timestamp": "2026-07-15T11:48:40.693657+00:00",
+      "source": "Md5 Hashing",
+      "target": "No Salt",
+      "key": 0
+    },
+    {
+      "relation": "ALLOWS",
+      "source_name": "User Document",
+      "reason": "8-character passwords are allowed for admin accounts",
+      "timestamp": "2026-07-15T11:48:40.702536+00:00",
+      "source": "Admin Account",
+      "target": "8-Character Password",
+      "key": 0
+    },
+    {
+      "relation": "REQUIRES",
+      "source_name": "User Document",
+      "reason": "Admin accounts require MFA for security",
+      "timestamp": "2026-07-15T11:48:40.713285+00:00",
+      "source": "Admin Account",
+      "target": "Mfa",
+      "key": 0
+    }
+  ]
+}

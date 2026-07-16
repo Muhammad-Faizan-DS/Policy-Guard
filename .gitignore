@@ -33,3 +33,8 @@ logs/
 reports_output/
 reports/*.pdf
 *.pdf
+
+# ──────────────────────────────────────────────
+#  Claude Code local tooling (changes every session)
+# ──────────────────────────────────────────────
+.claude/

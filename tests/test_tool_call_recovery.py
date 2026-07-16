@@ -64,7 +64,7 @@ class TestExtractTextToolCall:
 class TestAgentNodeReissuesRecoveredCall:
     def test_text_blob_becomes_real_tool_call(self, monkeypatch):
         # The blob must not survive as report content — it must become a call.
-        monkeypatch.setattr(agent, "is_ollama_model_ready", lambda: True)
+        monkeypatch.setattr(agent, "is_llm_ready", lambda: True)
         fake = SimpleNamespace(content=OBSERVED_BLOB, tool_calls=[])
         monkeypatch.setattr(agent, "_create_llm", lambda: SimpleNamespace(invoke=lambda m: fake))
 
@@ -79,7 +79,7 @@ class TestAgentNodeReissuesRecoveredCall:
     def test_repeat_report_call_presents_prior_output(self, monkeypatch):
         # Observed live: the model kept re-requesting generate_audit_report after
         # it had already run, looping until the recursion limit with no answer.
-        monkeypatch.setattr(agent, "is_ollama_model_ready", lambda: True)
+        monkeypatch.setattr(agent, "is_llm_ready", lambda: True)
         looping = SimpleNamespace(
             content="",
             tool_calls=[{"name": "generate_audit_report", "args": {"title": "X"}, "id": "c1"}],
@@ -103,7 +103,7 @@ class TestAgentNodeReissuesRecoveredCall:
 
     def test_first_report_call_is_allowed_through(self, monkeypatch):
         # With no prior report, the call must proceed normally to the tool node.
-        monkeypatch.setattr(agent, "is_ollama_model_ready", lambda: True)
+        monkeypatch.setattr(agent, "is_llm_ready", lambda: True)
         first = SimpleNamespace(
             content="",
             tool_calls=[{"name": "generate_audit_report", "args": {"title": "X"}, "id": "c1"}],
@@ -139,7 +139,7 @@ class TestAgentNodeReissuesRecoveredCall:
         assert _last_tool_output(msgs, "generate_audit_report") is None
 
     def test_ordinary_report_is_left_alone(self, monkeypatch):
-        monkeypatch.setattr(agent, "is_ollama_model_ready", lambda: True)
+        monkeypatch.setattr(agent, "is_llm_ready", lambda: True)
         report = "# Report\nMD5 is non-compliant. Confidence Score: 0.9"
         fake = SimpleNamespace(content=report, tool_calls=[])
         monkeypatch.setattr(agent, "_create_llm", lambda: SimpleNamespace(invoke=lambda m: fake))
@@ -169,3 +169,47 @@ class TestStripRolePrefix:
     def test_handles_empty(self):
         from agent import strip_role_prefix
         assert strip_role_prefix("") == ""
+
+
+class TestMessageTextNormalisation:
+    """Gemini returns content as a list of blocks; Ollama returns str.
+
+    Observed live: the list reached the confidence regex and the run rendered
+    "expected string or bytes-like object, got 'list'" as the audit report.
+    """
+
+    def test_plain_string_passthrough(self):
+        from agent import _message_text
+        assert _message_text("hello") == "hello"
+
+    def test_gemini_block_list(self):
+        from agent import _message_text
+        blocks = [{"type": "text", "text": "part one. "}, {"type": "text", "text": "part two."}]
+        assert _message_text(blocks) == "part one. part two."
+
+    def test_list_of_bare_strings(self):
+        from agent import _message_text
+        assert _message_text(["a", "b"]) == "ab"
+
+    def test_message_object_with_list_content(self):
+        from agent import _message_text
+        msg = SimpleNamespace(content=[{"type": "text", "text": "report body"}])
+        assert _message_text(msg) == "report body"
+
+    def test_none_content(self):
+        from agent import _message_text
+        assert _message_text(SimpleNamespace(content=None)) == ""
+
+    def test_agent_node_handles_gemini_list_content(self, monkeypatch):
+        # End-to-end through agent_node: list content must not crash the run.
+        monkeypatch.setattr(agent, "is_llm_ready", lambda: True)
+        fake = SimpleNamespace(
+            content=[{"type": "text", "text": "All good. Confidence Score: 0.95"}],
+            tool_calls=[],
+        )
+        monkeypatch.setattr(agent, "_create_llm", lambda: SimpleNamespace(invoke=lambda m: fake))
+        monkeypatch.setattr(agent, "_best_retrieval_score", lambda q: 5.0)
+
+        result = agent_node({"messages": [HumanMessage(content="audit us")], "iterations": 0})
+        assert result["confidence_score"] == 0.95
+        assert result["requires_human_review"] is False

@@ -13,7 +13,6 @@ from typing import Annotated, Literal
 from uuid import uuid4
 
 from pydantic import BaseModel, Field
-from langchain_ollama import ChatOllama
 from langchain_core.messages import SystemMessage, HumanMessage, AIMessage, ToolMessage
 from langgraph.graph import StateGraph, START, END
 from langgraph.graph.message import add_messages
@@ -40,6 +39,11 @@ from config import (
     CHECKPOINT_DB_PATH,
 )
 from tools import ALL_TOOLS
+from llm_factory import (
+    get_chat_model,
+    llm_unavailable_message,
+    is_llm_ready as _llm_factory_is_ready,
+)
 
 
 import re
@@ -104,20 +108,22 @@ _cached_llm = None
 _cached_llm_with_tools = None
 _cached_critic_llm = None
 
-def _create_llm(with_tools: bool = True) -> ChatOllama:
-    """Create and configure the Ollama LLM with tool bindings, caching instances for speed."""
+def _create_llm(with_tools: bool = True):
+    """Create and configure the chat LLM with tool bindings, caching instances for speed.
+
+    The concrete backend (Ollama or Gemini) comes from get_chat_model(); the
+    settings below are the ones this node has always used.
+    """
     global _cached_llm, _cached_llm_with_tools
     if with_tools and _cached_llm_with_tools is not None:
         return _cached_llm_with_tools
     if not with_tools and _cached_llm is not None:
         return _cached_llm
 
-    llm = ChatOllama(
-        model=OLLAMA_MODEL,
-        base_url=OLLAMA_BASE_URL,
+    llm = get_chat_model(
         temperature=OLLAMA_TEMPERATURE,
-        num_ctx=OLLAMA_NUM_CTX,
-        num_predict=512,  # Limit max tokens to make generation significantly faster
+        context_window=OLLAMA_NUM_CTX,
+        max_tokens=512,  # Limit max tokens to make generation significantly faster
     )
     if with_tools:
         _cached_llm_with_tools = llm.bind_tools(ALL_TOOLS)
@@ -130,7 +136,7 @@ import requests
 from regulations import search_knowledge_base, lookup, get_frameworks, get_sections
 
 # ──────────────────────────────────────────────
-#  Ollama Readiness & Failure Handling
+#  LLM Readiness & Failure Handling
 # ──────────────────────────────────────────────
 class LLMUnavailableError(RuntimeError):
     """Raised when a graph node needs a live LLM judgement but none is available.
@@ -141,26 +147,17 @@ class LLMUnavailableError(RuntimeError):
     """
 
 
-def _ollama_unavailable_message() -> str:
-    """Actionable message telling the operator how to bring Ollama online."""
-    return (
-        f"Ollama is not reachable at {OLLAMA_BASE_URL} or model '{OLLAMA_MODEL}' "
-        f"is not pulled. Run: ollama serve && ollama pull {OLLAMA_MODEL}"
-    )
+def _llm_unavailable_message() -> str:
+    """Actionable message telling the operator how to bring the LLM online.
+
+    Provider-aware: it never tells a Gemini operator to start Ollama.
+    """
+    return llm_unavailable_message()
 
 
-def is_ollama_model_ready() -> bool:
-    """Check if the Ollama server is running and the model is pulled."""
-    try:
-        response = requests.get(f"{OLLAMA_BASE_URL}/api/tags", timeout=1)
-        if response.status_code == 200:
-            models = response.json().get("models", [])
-            for m in models:
-                if OLLAMA_MODEL in m.get("name", ""):
-                    return True
-    except Exception:
-        pass
-    return False
+def is_llm_ready() -> bool:
+    """Whether the configured provider (Ollama or Gemini) can serve a request."""
+    return _llm_factory_is_ready()
 
 
 # ──────────────────────────────────────────────
@@ -205,6 +202,35 @@ def _best_retrieval_score(query: str) -> float | None:
     if not scores:
         return None
     return max(scores)
+
+
+# ──────────────────────────────────────────────
+#  Message Content Normalisation
+# ──────────────────────────────────────────────
+def _message_text(msg_or_content) -> str:
+    """Normalise a message's content to plain text.
+
+    Ollama returns ``content`` as a str, but Gemini returns a LIST of content
+    blocks (dicts with a 'text' key, or bare strings). Every downstream
+    consumer here — the confidence regex, critic marker parsing, HITL phrase
+    scanning, the report renderer — assumes str, and passing the list through
+    surfaced live as "expected string or bytes-like object, got 'list'"
+    rendered where the audit report should have been.
+    """
+    content = getattr(msg_or_content, "content", msg_or_content)
+    if isinstance(content, str):
+        return content
+    if isinstance(content, list):
+        parts = []
+        for item in content:
+            if isinstance(item, str):
+                parts.append(item)
+            elif isinstance(item, dict):
+                text = item.get("text")
+                if isinstance(text, str):
+                    parts.append(text)
+        return "".join(parts)
+    return "" if content is None else str(content)
 
 
 # ──────────────────────────────────────────────
@@ -299,18 +325,18 @@ def agent_node(state: ComplianceState) -> dict:
             )
         )
 
-    if not is_ollama_model_ready():
-        raise LLMUnavailableError(_ollama_unavailable_message())
+    if not is_llm_ready():
+        raise LLMUnavailableError(_llm_unavailable_message())
 
     try:
         llm_with_tools = _create_llm()
         response = llm_with_tools.invoke(messages_to_send)
     except Exception as e:
         raise LLMUnavailableError(
-            f"{_ollama_unavailable_message()} (underlying error: {e})"
+            f"{_llm_unavailable_message()} (underlying error: {e})"
         ) from e
 
-    content = response.content if hasattr(response, "content") else str(response)
+    content = _message_text(response)
     score = parse_self_reported_confidence(content)
     has_tool_calls = hasattr(response, "tool_calls") and len(response.tool_calls) > 0
 
@@ -403,22 +429,29 @@ class CriticVerdict(BaseModel):
     feedback: str = Field(default="")
 
 
-def _get_critic_llm() -> ChatOllama:
+def _get_critic_llm():
     """Return the cached critic LLM (temperature 0 for deterministic judgement)."""
     global _cached_critic_llm
     if _cached_critic_llm is None:
-        _cached_critic_llm = ChatOllama(
-            model=OLLAMA_MODEL,
-            base_url=OLLAMA_BASE_URL,
+        _cached_critic_llm = get_chat_model(
             temperature=0.0,
-            num_ctx=4096,
-            num_predict=150,  # Fast prediction limit
+            context_window=4096,
+            max_tokens=150,  # Fast prediction limit
         )
     return _cached_critic_llm
 
 
 def parse_critic_status(content: str) -> str | None:
     """Parse the critic verdict from a plain-text response.
+
+    ⚠️ PROVIDER-TUNING FLAG (Ollama → Gemini): this fallback parser and the
+    "Critic Status: PASSED/FAILED" marker in CRITIC_PROMPT were tuned against
+    llama's output style. Gemini may phrase or format the verdict differently
+    and never emit the anchored marker, in which case this returns None and
+    critic_node defaults to PASSED. Not rewritten here — test with Gemini and
+    tune CRITIC_PROMPT if the verdict stops being picked up. The structured
+    with_structured_output(CriticVerdict) path in critic_node is the primary
+    route and is provider-neutral; this only matters when that path fails.
 
     Only the anchored ``Critic Status: <verdict>`` marker counts — never a bare
     ``FAILED`` substring, which misfires on prose like "No controls failed".
@@ -447,10 +480,10 @@ def critic_node(state: ComplianceState) -> dict:
         return {"critic_status": "PASSED", "critic_feedback": ""}
 
     last_msg = messages[-1]
-    report_content = last_msg.content if hasattr(last_msg, "content") else str(last_msg)
+    report_content = _message_text(last_msg)
 
-    if not is_ollama_model_ready():
-        raise LLMUnavailableError(_ollama_unavailable_message())
+    if not is_llm_ready():
+        raise LLMUnavailableError(_llm_unavailable_message())
 
     critic_llm = _get_critic_llm()
     prompt = CRITIC_PROMPT.format(report=report_content)
@@ -476,10 +509,10 @@ def critic_node(state: ComplianceState) -> dict:
         response = critic_llm.invoke([HumanMessage(content=prompt)])
     except Exception as e:
         raise LLMUnavailableError(
-            f"{_ollama_unavailable_message()} (critic invocation failed: {e})"
+            f"{_llm_unavailable_message()} (critic invocation failed: {e})"
         ) from e
 
-    content = (response.content or "").strip()
+    content = _message_text(response).strip()
     status = parse_critic_status(content)
     if status is None:
         # The critic responded but gave no anchored verdict. Accept the report to
@@ -606,7 +639,7 @@ def run_agent(user_input: str, history: list | None = None) -> str:
     final_messages = result["messages"]
     for msg in reversed(final_messages):
         if isinstance(msg, AIMessage) and msg.content and not msg.tool_calls:
-            return msg.content
+            return _message_text(msg)
 
     return final_messages[-1].content if final_messages else "No response generated."
 
@@ -616,6 +649,15 @@ def run_agent(user_input: str, history: list | None = None) -> str:
 # ──────────────────────────────────────────────
 def detect_hitl_flags(response_text: str) -> list[dict]:
     """Scan agent response for HITL uncertainty markers.
+
+    ⚠️ PROVIDER-TUNING FLAG (Ollama → Gemini): the [HITL_FLAG] marker and the
+    HITL_UNCERTAINTY_PHRASES list in config.py were tuned to llama's phrasing.
+    Gemini may express uncertainty in wording that is not on that list, or may
+    not emit the marker at all despite the SYSTEM_PROMPT instruction — which
+    would silently weaken HITL signal 1. Not rewritten here — test with Gemini
+    and tune SYSTEM_PROMPT / HITL_UNCERTAINTY_PHRASES if flags stop firing.
+    Signals 2 (critic FAILED after retries) and 3 (weak retrieval) do not
+    depend on model phrasing and keep working regardless.
 
     Parameters
     ----------
@@ -761,7 +803,7 @@ def run_agent_with_events(
                                 })
                         elif hasattr(msg, "content") and msg.content:
                             if not (hasattr(msg, "tool_calls") and msg.tool_calls):
-                                final_response = strip_role_prefix(msg.content)
+                                final_response = strip_role_prefix(_message_text(msg))
                 elif node_name == "tools":
                     for msg in node_output.get("messages", []):
                         content = str(msg.content) if hasattr(msg, "content") else ""
@@ -795,7 +837,7 @@ def run_agent_with_events(
     if not final_response and "messages" in state_values and state_values["messages"]:
         last_msg = state_values["messages"][-1]
         if isinstance(last_msg, AIMessage) and not last_msg.tool_calls:
-            final_response = strip_role_prefix(last_msg.content)
+            final_response = strip_role_prefix(_message_text(last_msg))
 
     # Detect HITL flags
     hitl_flags = detect_hitl_flags(final_response)

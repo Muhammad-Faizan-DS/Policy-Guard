@@ -9,7 +9,8 @@ import sys
 
 from langchain_core.messages import HumanMessage, AIMessage, SystemMessage
 
-from config import SYSTEM_PROMPT, SUPPORTED_FRAMEWORKS, OLLAMA_MODEL
+from config import SYSTEM_PROMPT, SUPPORTED_FRAMEWORKS, OLLAMA_MODEL, LLM_PROVIDER
+from llm_factory import active_model_name
 from agent import create_compliance_agent, RECURSION_LIMIT, LLMUnavailableError
 
 
@@ -150,7 +151,7 @@ def main():
     """Interactive CLI loop for the compliance agent."""
     _force_utf8_stdout()
     print(BANNER)
-    print(f"🤖 Model: {OLLAMA_MODEL}")
+    print(f"🤖 Provider: {LLM_PROVIDER}  |  Model: {active_model_name()}")
     print(HELP_TEXT)
 
     # Create the agent graph

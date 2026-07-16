@@ -43,7 +43,7 @@ class TestParseCriticStatus:
 
 class TestCriticHonesty:
     def test_raises_when_llm_unavailable(self, monkeypatch):
-        monkeypatch.setattr(agent, "is_ollama_model_ready", lambda: False)
+        monkeypatch.setattr(agent, "is_llm_ready", lambda: False)
         state = {
             "messages": [AIMessage(content="# COMPLIANCE AUDIT REPORT\nDraft findings.")],
             "iterations": 0,
@@ -52,7 +52,7 @@ class TestCriticHonesty:
             critic_node(state)
 
     def test_does_not_fabricate_across_iterations(self, monkeypatch):
-        monkeypatch.setattr(agent, "is_ollama_model_ready", lambda: False)
+        monkeypatch.setattr(agent, "is_llm_ready", lambda: False)
         report = [AIMessage(content="# COMPLIANCE AUDIT REPORT\nDraft findings.")]
         for iterations in (0, 1, 2, 3):
             with pytest.raises(LLMUnavailableError):
@@ -66,7 +66,7 @@ class TestCriticHonesty:
     def test_graph_propagates_error_when_llm_unavailable(self, monkeypatch):
         # End-to-end: the compiled graph must surface the critic's error rather
         # than swallowing it and shipping a fabricated verdict.
-        monkeypatch.setattr(agent, "is_ollama_model_ready", lambda: False)
+        monkeypatch.setattr(agent, "is_llm_ready", lambda: False)
         graph = create_compliance_agent()
         config = {
             "configurable": {"thread_id": "test_critic_error_thread"},

@@ -3,13 +3,76 @@ Configuration for the Autonomous Compliance & Audit Agent.
 All settings are centralized here for easy customization.
 """
 
+import os
+from pathlib import Path
+
+# Load THIS project's .env if python-dotenv is installed. Nothing in this
+# project read environment variables before the pluggable-LLM work, so
+# .env.example was documentation only — this is what makes a real .env take
+# effect. Never commit .env: it holds GOOGLE_API_KEY. It is gitignored.
+#
+# The path is pinned deliberately. Bare load_dotenv() searches parent
+# directories, and on this machine that resolves to an unrelated .env two
+# levels up (…/antigravity/.env) — which would silently pull another project's
+# settings into this one, and in fact raised OSError on read.
+_DOTENV_PATH = Path(__file__).resolve().parent / ".env"
+try:
+    from dotenv import load_dotenv
+
+    if _DOTENV_PATH.is_file():
+        load_dotenv(dotenv_path=_DOTENV_PATH)
+except ImportError:  # dotenv is optional — real env vars still work without it
+    pass
+
+
+def _env_str(name: str, default: str) -> str:
+    """Read a string env var, falling back to the default when unset/blank."""
+    return (os.getenv(name) or "").strip() or default
+
+
+def _env_float(name: str, default: float) -> float:
+    try:
+        return float(_env_str(name, str(default)))
+    except ValueError:
+        return default
+
+
+def _env_int(name: str, default: int) -> int:
+    try:
+        return int(_env_str(name, str(default)))
+    except ValueError:
+        return default
+
+
+# ──────────────────────────────────────────────
+#  LLM Provider Selection
+# ──────────────────────────────────────────────
+# Which backend the agent talks to. Everything else (graph, tools, RAG,
+# critic loop, HITL) is identical across providers — only the chat model
+# object changes. See llm_factory.get_chat_model().
+SUPPORTED_LLM_PROVIDERS = ("ollama", "gemini")
+
+LLM_PROVIDER = _env_str("LLM_PROVIDER", "ollama").lower()
+if LLM_PROVIDER not in SUPPORTED_LLM_PROVIDERS:
+    raise ValueError(
+        f"LLM_PROVIDER must be one of {SUPPORTED_LLM_PROVIDERS}, got {LLM_PROVIDER!r}. "
+        "Check your .env file."
+    )
+
 # ──────────────────────────────────────────────
 #  Ollama  (Local LLM)
 # ──────────────────────────────────────────────
-OLLAMA_MODEL = "llama3.2:3b"          # Must support tool-calling
-OLLAMA_BASE_URL = "http://localhost:11434"
-OLLAMA_TEMPERATURE = 0.1               # Low temperature → deterministic audits
-OLLAMA_NUM_CTX = 8192                  # Context window size
+OLLAMA_MODEL = _env_str("OLLAMA_MODEL", "llama3.2:3b")   # Must support tool-calling
+OLLAMA_BASE_URL = _env_str("OLLAMA_BASE_URL", "http://localhost:11434")
+OLLAMA_TEMPERATURE = _env_float("OLLAMA_TEMPERATURE", 0.1)  # Low temp → deterministic audits
+OLLAMA_NUM_CTX = _env_int("OLLAMA_NUM_CTX", 8192)           # Context window size
+
+# ──────────────────────────────────────────────
+#  Gemini  (Hosted LLM)
+# ──────────────────────────────────────────────
+GEMINI_MODEL = _env_str("GEMINI_MODEL", "gemini-2.0-flash")
+# Secret — environment only. Never hardcode this or commit it to a tracked file.
+GOOGLE_API_KEY = os.getenv("GOOGLE_API_KEY", "")
 
 # ──────────────────────────────────────────────
 #  Agent Settings

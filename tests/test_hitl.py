@@ -31,7 +31,7 @@ class TestSelfReportedConfidenceIsDisplayOnly:
     def test_low_self_reported_score_does_not_trigger_review(self, monkeypatch):
         # A confident-looking report with a LOW self-graded score and STRONG
         # retrieval must NOT be flagged: the score is not a HITL gate anymore.
-        monkeypatch.setattr(agent, "is_ollama_model_ready", lambda: True)
+        monkeypatch.setattr(agent, "is_llm_ready", lambda: True)
         monkeypatch.setattr(agent, "_create_llm", lambda: _fake_llm("All controls satisfied. Confidence Score: 0.10"))
         monkeypatch.setattr(agent, "_best_retrieval_score", lambda q: 5.0)  # strong match
 
@@ -44,7 +44,7 @@ class TestSelfReportedConfidenceIsDisplayOnly:
 
 class TestUncertaintyMarkerTriggersReview:
     def test_hitl_flag_marker_triggers_review(self, monkeypatch):
-        monkeypatch.setattr(agent, "is_ollama_model_ready", lambda: True)
+        monkeypatch.setattr(agent, "is_llm_ready", lambda: True)
         monkeypatch.setattr(
             agent, "_create_llm",
             lambda: _fake_llm("[HITL_FLAG] This clause may vary by jurisdiction."),
@@ -58,7 +58,7 @@ class TestUncertaintyMarkerTriggersReview:
 
     def test_pending_tool_call_never_triggers_review(self, monkeypatch):
         # Mid-reasoning turns (tool calls pending) are not final drafts.
-        monkeypatch.setattr(agent, "is_ollama_model_ready", lambda: True)
+        monkeypatch.setattr(agent, "is_llm_ready", lambda: True)
         monkeypatch.setattr(
             agent, "_create_llm",
             lambda: _fake_llm("[HITL_FLAG] looking...", tool_calls=[{"name": "lookup_regulation", "args": {}}]),
@@ -73,7 +73,7 @@ class TestUncertaintyMarkerTriggersReview:
 
 class TestWeakRetrievalTriggersReview:
     def test_weak_retrieval_triggers_review(self, monkeypatch):
-        monkeypatch.setattr(agent, "is_ollama_model_ready", lambda: True)
+        monkeypatch.setattr(agent, "is_llm_ready", lambda: True)
         monkeypatch.setattr(agent, "_create_llm", lambda: _fake_llm("Report body, no marker."))
         monkeypatch.setattr(agent, "_best_retrieval_score", lambda q: HITL_MIN_RERANK_SCORE - 1.0)
 
@@ -83,7 +83,7 @@ class TestWeakRetrievalTriggersReview:
         assert result["requires_human_review"] is True
 
     def test_strong_retrieval_and_no_marker_does_not_trigger(self, monkeypatch):
-        monkeypatch.setattr(agent, "is_ollama_model_ready", lambda: True)
+        monkeypatch.setattr(agent, "is_llm_ready", lambda: True)
         monkeypatch.setattr(agent, "_create_llm", lambda: _fake_llm("Clean report, no marker."))
         monkeypatch.setattr(agent, "_best_retrieval_score", lambda q: HITL_MIN_RERANK_SCORE + 3.0)
 
@@ -94,7 +94,7 @@ class TestWeakRetrievalTriggersReview:
 
     def test_missing_retrieval_score_does_not_flag(self, monkeypatch):
         # None (retrieval unavailable/empty) must NOT be treated as weak.
-        monkeypatch.setattr(agent, "is_ollama_model_ready", lambda: True)
+        monkeypatch.setattr(agent, "is_llm_ready", lambda: True)
         monkeypatch.setattr(agent, "_create_llm", lambda: _fake_llm("Report, no marker."))
         monkeypatch.setattr(agent, "_best_retrieval_score", lambda q: None)
 

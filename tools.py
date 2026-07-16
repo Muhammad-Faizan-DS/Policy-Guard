@@ -395,7 +395,7 @@ All findings should be reviewed by qualified compliance professionals._
 # ──────────────────────────────────────────────
 #  Knowledge Graph Instance & Tools
 # ──────────────────────────────────────────────
-from config import KG_FILE_PATH, KG_EXTRACTION_PROMPT, OLLAMA_MODEL, OLLAMA_BASE_URL
+from config import KG_FILE_PATH, KG_EXTRACTION_PROMPT
 from kg_store import KnowledgeGraphStore
 import json
 
@@ -413,16 +413,14 @@ def add_to_knowledge_graph(text: str, source_name: str = "User Document") -> str
         source_name: Optional identifier for the source (e.g. "GDPR Article 33", "Company Password Policy").
     """
     try:
-        from langchain_ollama import ChatOllama
         from langchain_core.messages import HumanMessage
+        from llm_factory import get_chat_model
         import re
 
-        llm = ChatOllama(
-            model=OLLAMA_MODEL,
-            base_url=OLLAMA_BASE_URL,
-            temperature=0.0, # Zero temp for structured JSON extraction
+        llm = get_chat_model(
+            temperature=0.0,  # Zero temp for structured JSON extraction
         )
-        
+
         prompt = KG_EXTRACTION_PROMPT.format(text=text)
         response = llm.invoke([HumanMessage(content=prompt)])
         content = response.content.strip()

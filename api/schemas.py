@@ -121,6 +121,13 @@ class HealthResponse(BaseModel):
     """System health check response with component statuses."""
 
     status: str
+    # Active LLM backend. `llm` is the provider-neutral status; `ollama` is kept
+    # for existing consumers and reports "not_applicable" when the configured
+    # provider is not Ollama, so a Gemini deployment is never marked degraded
+    # for a local Ollama server being down.
+    llm_provider: str
+    llm_model: str
+    llm: str
     ollama: str
     chromadb: str
     knowledge_graph: str

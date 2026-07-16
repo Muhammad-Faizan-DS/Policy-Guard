@@ -18,9 +18,11 @@ from config import (
     SUPPORTED_FRAMEWORKS,
     OLLAMA_MODEL,
     OLLAMA_BASE_URL,
+    LLM_PROVIDER,
     HITL_DISPLAY_MSG,
     HITL_FLAG,
 )
+from llm_factory import active_model_name
 from agent import (
     run_agent_with_events,
     detect_hitl_flags,
@@ -830,6 +832,13 @@ with st.sidebar:
         st.rerun()
 
 # 5. Top Header Bar
+# Badge names the provider actually in use, so a Gemini run is never labelled
+# as a local Ollama engine.
+if LLM_PROVIDER == "gemini":
+    _ENGINE_LABEL = f"Gemini API Engine ({active_model_name()})"
+else:
+    _ENGINE_LABEL = f"Local Ollama Engine Connected ({active_model_name()})"
+
 st.markdown(f"""
 <div class="header-bar">
     <div class="header-title-section">
@@ -838,7 +847,7 @@ st.markdown(f"""
     </div>
     <div class="status-badge">
         <div class="status-dot"></div>
-        Local Ollama Engine Connected ({OLLAMA_MODEL})
+        {_ENGINE_LABEL}
     </div>
 </div>
 """, unsafe_allow_html=True)

@@ -126,25 +126,7 @@ docker run -p 8501:8501 -e LLM_PROVIDER=gemini -e GOOGLE_API_KEY=your_key compli
 
 **Two-stage retrieval.** A bi-encoder (`all-MiniLM-L6-v2`) embeds the query and pulls the 20 nearest regulation chunks from ChromaDB — fast, but similarity search alone ranks loosely related text too highly. A cross-encoder (`ms-marco-MiniLM-L-6-v2`) then reads each query–chunk *pair* jointly and rescores them, and only the top 5 survive. The reranker's scores do double duty: they order the context **and** feed the weak-retrieval HITL signal above.
 
-**Failure honesty.** If Ollama is down or the Gemini key/quota is unusable, every path raises `LLMUnavailableError` rather than degrading silently: the CLI exits non-zero with an actionable message, `POST /api/v1/audit` returns HTTP 503, and the Streamlit UI shows an error instead of a report. A compliance tool that quietly invents findings is worse than one that stops.
-
-## Demo
-
-> 📹 Demo video: _[add Loom link here]_
-
-## Screenshots
-
-_Dashboard — audit pipeline with live progress:_
-
-![Dashboard](docs/screenshots/dashboard.png)
-
-_Human-in-the-loop review card:_
-
-![HITL review](docs/screenshots/hitl-review.png)
-
-_Knowledge graph explorer:_
-
-![Knowledge graph](docs/screenshots/knowledge-graph.png)
+**Failure honesty.** If Ollama is down or the Gemini key/quota is unusable, every path raises `LLMUnavailableError` rather than degrading silently: the CLI exits non-zero with an actionable message, `POST /api/v1/audit` returns HTTP 503, and the Streamlit UI shows an error instead of a report. A compliance tool that quietly invents findings is worse than one that stops
 
 ## Project Structure
 

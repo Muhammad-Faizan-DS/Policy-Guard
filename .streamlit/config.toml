@@ -3,6 +3,11 @@
 # near-white text directly onto the inner elements, which then sits on the
 # hardcoded light background = invisible text. Pinning the base theme keeps
 # Streamlit's own defaults consistent with the custom CSS.
+# No [server] port is set here — in Docker the port comes from the Dockerfile
+# CMD, and local runs keep Streamlit's default.
+[browser]
+gatherUsageStats = false
+
 [theme]
 base = "light"
 primaryColor = "#2563EB"

@@ -1,255 +1,174 @@
-# 🛡️ Autonomous Compliance & Audit Agent
+# 🛡️ Multi-Agent Compliance Auditor
 
-A **production-grade**, **fully local**, and **private** AI-powered compliance audit system built with cutting-edge MLOps patterns.
+Multi-agent GDPR/SOC 2/HIPAA/PCI-DSS/ISO 27001 compliance auditor with human-in-the-loop review, built on LangGraph.
 
-[![Python 3.13+](https://img.shields.io/badge/python-3.13+-blue.svg)](https://www.python.org/downloads/)
-[![LangGraph](https://img.shields.io/badge/LangGraph-Multi--Agent-green.svg)](https://github.com/langchain-ai/langgraph)
-[![FastAPI](https://img.shields.io/badge/FastAPI-REST%20API-009688.svg)](https://fastapi.tiangolo.com/)
-[![Docker](https://img.shields.io/badge/Docker-Containerized-2496ED.svg)](https://www.docker.com/)
+Compliance review is slow, manual, and error-prone: someone has to read a policy, find the relevant regulation clauses, judge the gaps, and write it all up — and a single missed clause can be expensive. This project automates that first-pass audit. An auditor agent retrieves the relevant regulation text, checks the policy against it, and drafts a structured report; an independent critic agent reviews the draft and forces rewrites; and anything the system is not confident about is **escalated to a human reviewer instead of being shipped as fact**. It is built for engineers who want a working reference for real multi-agent patterns — self-correction loops, graph interrupts, staged retrieval — rather than a thin wrapper around one prompt.
 
----
+## Key Features
 
-## 🏗️ Architecture
+- **Real LangGraph `StateGraph`** — four nodes (`agent` auditor, `tools`, `critic`, `human_gatekeeper`) with conditional edges and a SQLite checkpointer, not a single chained prompt.
+- **Genuine tool-calling** — the auditor decides when to call 8 tools, including `search_regulations` (live DuckDuckGo), `lookup_regulation`, `check_compliance`, and `generate_audit_report`.
+- **Two-stage RAG** — dense retrieval over ChromaDB (`all-MiniLM-L6-v2`) pulls 20 candidates, then a cross-encoder (`ms-marco-MiniLM-L-6-v2`) reranks them to the top 5.
+- **Semantic caching** — repeated/near-duplicate queries (cosine ≥ 0.92, 1-hour TTL) are answered from a ChromaDB cache collection instead of re-running the pipeline.
+- **Knowledge graph with violation detection** — policies are parsed into a NetworkX triplet graph (`REQUIRES`, `PROHIBITS`, …) that detects direct and indirect rule conflicts.
+- **Human-in-the-loop via graph interrupts** — LangGraph `interrupt_before=["human_gatekeeper"]` pauses execution so a reviewer can approve or edit the draft; escalation is driven by observable signals, not a self-graded confidence number.
+- **Fail-loud honesty** — if no LLM is reachable, the system raises `LLMUnavailableError` and every entry point surfaces it (CLI exits non-zero, API returns 503, UI shows an error). It never fabricates an audit.
+- **Pluggable LLM backend** — one env var (`LLM_PROVIDER`) switches between fully local Ollama and hosted Google Gemini; the graph, tools, RAG, and critic are identical either way.
 
-```
-                    ┌─────────────────────────────────────────┐
-                    │           Client Layer                   │
-                    │   Streamlit UI  │  FastAPI REST API      │
-                    │                 │  (OpenAPI @ /docs)      │
-                    └────────┬────────┴───────┬───────────────┘
-                             │                │
-                    ┌────────▼────────────────▼───────────────┐
-                    │         Semantic Cache Layer             │
-                    │    (ChromaDB query_cache + TTL)          │
-                    └────────────────┬────────────────────────┘
-                                     │ cache miss
-                    ┌────────────────▼────────────────────────┐
-                    │      LangGraph Multi-Agent Pipeline      │
-                    │                                          │
-                    │  ┌──────────┐    ┌─────────────┐        │
-                    │  │ Auditor  │◄──►│   Critic    │        │
-                    │  │  Agent   │    │   Agent     │        │
-                    │  └────┬─────┘    └─────────────┘        │
-                    │       │ tools                             │
-                    │  ┌────▼──────────────────────────────┐  │
-                    │  │  search_regulations (+ tenacity)   │  │
-                    │  │  lookup_regulation                 │  │
-                    │  │  check_compliance                  │  │
-                    │  │  generate_audit_report (+ PDF)     │  │
-                    │  │  add_to_knowledge_graph            │  │
-                    │  │  query_knowledge_graph             │  │
-                    │  │  detect_kg_violations              │  │
-                    │  └───────────────────────────────────┘  │
-                    │       │                                   │
-                    │  ┌────▼─────────┐  ┌──────────────────┐ │
-                    │  │ HITL Gate-   │  │ SqliteSaver      │ │
-                    │  │ keeper Node  │  │ (persistent)     │ │
-                    │  └──────────────┘  └──────────────────┘ │
-                    └────────────────┬────────────────────────┘
-                                     │
-                    ┌────────────────▼────────────────────────┐
-                    │          Data & Storage Layer            │
-                    │                                          │
-                    │  ChromaDB        NetworkX    SQLite      │
-                    │  (vector RAG)    (KG store)  (checkpts)  │
-                    │  + Reranker      + Violations + Traces   │
-                    └─────────────────────────────────────────┘
+## Architecture
+
+A user query enters the graph at the **auditor node** (`agent`). While the model keeps requesting tools, the graph loops `agent → tools → agent`; the tools consult the two-stage RAG index, the knowledge graph, or live web search. When the auditor produces a draft with no pending tool calls, it is routed to the **critic node**, which returns a structured PASSED/FAILED verdict. On FAILED with self-correction budget remaining (max 3 iterations), the draft goes back to the auditor with the critic's feedback. The run ends at the **human gatekeeper** — where LangGraph interrupts and waits for a person — whenever the critic still fails on the final iteration, the model flags uncertainty (`[HITL_FLAG]`), or retrieval was too weak to trust; otherwise the validated report is returned directly.
+
+```mermaid
+graph TD
+    U([User query]) --> A["agent<br/>(auditor node)"]
+    A -- "tool calls" --> T["tools<br/>(ToolNode)"]
+    T --> A
+    T -.-> RAG[("Two-stage RAG<br/>ChromaDB dense retrieval<br/>→ cross-encoder rerank")]
+    T -.-> KG[("NetworkX<br/>knowledge graph")]
+    T -.-> WEB[("DuckDuckGo<br/>search_regulations")]
+    A -- "draft report" --> C["critic<br/>(structured PASSED/FAILED)"]
+    C -- "FAILED, retries left<br/>(max 3 iterations)" --> A
+    C -- "FAILED on final iteration,<br/>[HITL_FLAG], or weak retrieval" --> H["human_gatekeeper<br/>(interrupt_before — graph pauses)"]
+    C -- "PASSED, no review flags" --> F([Final report])
+    H -- "human approves / edits" --> F
 ```
 
----
+Node names and edges above match the graph built in `agent.py` (`create_compliance_agent`).
 
-## ✨ Key Features
+## Tech Stack
 
-### 🤖 Multi-Agent System (LangGraph)
-- **Auditor Agent** — Primary compliance analysis with tool-calling
-- **Critic Agent** — Independent review for hallucination detection
-- **HITL Gatekeeper** — Human-in-the-loop interrupt for ambiguous clauses
-- **SqliteSaver** — Persistent conversation state across restarts
+| Layer | Technology |
+|---|---|
+| **Orchestration** | LangGraph (StateGraph, ToolNode, SqliteSaver checkpointer, interrupts), LangChain |
+| **LLM** | Ollama (`llama3.2:3b`, local) **or** Google Gemini — swappable via `LLM_PROVIDER` |
+| **Retrieval** | ChromaDB (persistent), sentence-transformers (`all-MiniLM-L6-v2`), cross-encoder reranker (`ms-marco-MiniLM-L-6-v2`) |
+| **Knowledge Graph** | NetworkX (triplet store with conflict detection) |
+| **API** | FastAPI (audit, search, documents, KG, health routes) |
+| **UI** | Streamlit dashboard (audit pipeline, KG explorer, document ingestion, metrics) |
+| **Testing** | pytest — 107 tests |
+| **Observability** | Trace-ID propagation, JSONL audit trail, latency/cache metrics |
 
-### 📚 Advanced RAG Pipeline
-- **ChromaDB PersistentClient** — Vector store that survives restarts
-- **SentenceTransformer (`all-MiniLM-L6-v2`)** — Explicit, reproducible embeddings
-- **Cross-Encoder Reranking** — Two-stage retrieval (bi-encoder recall → cross-encoder precision)
-- **Multi-Document RAG** — Upload PDF/DOCX/TXT → chunk → embed → search with source citations
-- **Semantic Caching** — Deduplicate similar queries with cosine similarity > 0.92
+## Getting Started
 
-### 🔍 Knowledge Graph (NetworkX)
-- **Entity-Relationship Extraction** — LLM-powered triplet extraction from policies
-- **Graph-RAG** — Combine vector search with graph traversal for enriched context
-- **Violation Detection** — Automated conflict detection (REQUIRES vs PROHIBITS paths)
-
-### 🌐 REST API (FastAPI)
-- `POST /api/v1/audit` — Run compliance audits with trace IDs
-- `POST /api/v1/search` — Semantic search with optional reranking
-- `POST /api/v1/documents` — Upload documents for RAG ingestion
-- `GET /api/v1/knowledge-graph/stats` — Knowledge graph analytics
-- `GET /api/v1/health` — Health check with dependency status
-- Auto-generated **OpenAPI/Swagger** docs at `/docs`
-
-### 📊 Observability & Tracing
-- **Distributed Trace IDs** (`trc_*`) propagated through entire request lifecycle
-- **Structured JSON Logging** to `./logs/audit_trail.jsonl`
-- **Performance Metrics** — Latency per component, tool call counts, cache hit rate
-- **`@trace` Decorator** — One-line instrumentation for any function
-
-### 📄 PDF Report Generation
-- Professional **downloadable PDF audit reports**
-- Color-coded risk matrix (🔴 Critical → 🟢 Low)
-- Executive Summary, Findings Table, Recommendations
-
-### 🔧 Production Patterns
-- **Tenacity** retry with exponential backoff + jitter
-- **Pydantic** request/response validation
-- **CORS** middleware for cross-origin requests
-- **Docker Compose** with Ollama + FastAPI + Streamlit
-
----
-
-## 📋 Supported Compliance Frameworks
-
-| Framework      | Coverage |
-|---------------|----------|
-| **GDPR**       | 10 key articles (consent, breach notification, DPIA, erasure…) |
-| **SOC 2**      | 10 Trust Service Criteria (CC1–CC9, availability…) |
-| **HIPAA**      | 5 major rules (Privacy, Security, Breach…) |
-| **PCI-DSS**    | 7 core requirements (encryption, access, logging…) |
-| **ISO 27001**  | 7 Annex A controls (policies, access, incidents…) |
-
----
-
-## 🚀 Quick Start
-
-### Prerequisites
-- **Python ≥ 3.13**
-- **Ollama** — [Download & install](https://ollama.com/download)
-
-### Setup
+**Prerequisites:** Python 3.11+, and **either** [Ollama](https://ollama.com) installed **or** a Google Gemini API key.
 
 ```bash
-# 1. Start Ollama
-ollama serve
-
-# 2. Pull a tool-calling model
-ollama pull llama3.1:8b
-
-# 3. Create & activate virtual environment
+git clone <repo-url>
+cd compliance-audit-agent
 python -m venv venv
-venv\Scripts\activate          # Windows
-# source venv/bin/activate     # macOS/Linux
-
-# 4. Install dependencies
+# Windows: venv\Scripts\activate   |   macOS/Linux: source venv/bin/activate
 pip install -r requirements.txt
+cp .env.example .env
+```
 
-# 5a. Run the REST API
-python -m uvicorn api.server:app --reload
+### Option A — fully local & offline (Ollama)
 
-# 5b. Run the Streamlit UI
+```bash
+ollama pull llama3.2:3b
+ollama serve
+```
+
+In `.env`:
+
+```env
+LLM_PROVIDER=ollama
+OLLAMA_MODEL=llama3.2:3b
+```
+
+```bash
 streamlit run app.py
-
-# 5c. Run the CLI
-python main.py
 ```
 
-### Docker (Alternative)
+### Option B — hosted (Google Gemini)
+
+In `.env` (never commit this file — it is gitignored):
+
+```env
+LLM_PROVIDER=gemini
+GOOGLE_API_KEY=your_key_here
+GEMINI_MODEL=gemini-3.1-flash-lite
+```
 
 ```bash
-docker-compose up --build
-# API:       http://localhost:8000/docs
-# Streamlit: http://localhost:8501
+streamlit run app.py
 ```
 
----
+> Note: the Gemini free tier is rate-limited per day, per project, **per model** — if you hit `429 RESOURCE_EXHAUSTED`, switch `GEMINI_MODEL` or enable billing.
 
-## 🔗 API Endpoints
+### REST API
 
-| Method | Endpoint | Description |
-|--------|----------|-------------|
-| `GET`  | `/api/v1/health` | Health check with dependency status |
-| `POST` | `/api/v1/audit` | Run a compliance audit |
-| `POST` | `/api/v1/search` | Semantic search + reranking |
-| `POST` | `/api/v1/documents` | Upload documents for RAG |
-| `GET`  | `/api/v1/documents` | List ingested documents |
-| `POST` | `/api/v1/knowledge-graph/query` | Query KG neighborhood |
-| `GET`  | `/api/v1/knowledge-graph/stats` | KG statistics |
-| `GET`  | `/api/v1/knowledge-graph/violations` | Detect compliance violations |
+```bash
+uvicorn api.server:app --host 0.0.0.0 --port 8000
+# interactive docs:  http://localhost:8000/docs
+# health (reports active provider + model):
+curl http://localhost:8000/api/v1/health
+```
 
----
+### Tests
 
-## 📁 Project Structure
+```bash
+pytest
+```
+
+### Docker
+
+```bash
+docker build -t compliance-agent .
+docker run -p 8501:8501 -e LLM_PROVIDER=gemini -e GOOGLE_API_KEY=your_key compliance-agent
+```
+
+## How It Works
+
+**The auditor–critic self-correction loop.** The auditor drafts a report; a separate critic call (temperature 0, structured output constrained to a Pydantic `CriticVerdict`) judges it for hallucinated claims, missing clauses, and broken structure. A FAILED verdict sends the draft back to the auditor together with the critic's feedback, up to 3 iterations. Crucially, the loop is honest about its limits: if the critic *still* fails the report on the final iteration, the system does not ship the rejected draft — the graph routes to the human gatekeeper and pauses.
+
+**When a human gets pulled in.** Escalation is never based on the model's self-reported confidence score (which is uncalibrated and shown for display only). Instead, three observable signals trigger the interrupt: the model explicitly emitted the `[HITL_FLAG]` uncertainty marker, the critic failed the report after exhausting its retries, or retrieval was weak — no regulation chunk cleared the reranker score threshold, meaning the report rests on thin evidence. The reviewer sees the draft in an editable box and can approve or override it; LangGraph's checkpointer makes the paused state durable.
+
+**Two-stage retrieval.** A bi-encoder (`all-MiniLM-L6-v2`) embeds the query and pulls the 20 nearest regulation chunks from ChromaDB — fast, but similarity search alone ranks loosely related text too highly. A cross-encoder (`ms-marco-MiniLM-L-6-v2`) then reads each query–chunk *pair* jointly and rescores them, and only the top 5 survive. The reranker's scores do double duty: they order the context **and** feed the weak-retrieval HITL signal above.
+
+**Failure honesty.** If Ollama is down or the Gemini key/quota is unusable, every path raises `LLMUnavailableError` rather than degrading silently: the CLI exits non-zero with an actionable message, `POST /api/v1/audit` returns HTTP 503, and the Streamlit UI shows an error instead of a report. A compliance tool that quietly invents findings is worse than one that stops.
+
+## Demo
+
+> 📹 Demo video: _[add Loom link here]_
+
+## Screenshots
+
+_Dashboard — audit pipeline with live progress:_
+
+![Dashboard](docs/screenshots/dashboard.png)
+
+_Human-in-the-loop review card:_
+
+![HITL review](docs/screenshots/hitl-review.png)
+
+_Knowledge graph explorer:_
+
+![Knowledge graph](docs/screenshots/knowledge-graph.png)
+
+## Project Structure
 
 ```
-compliance-audit-agent/
-├── agent.py                    # LangGraph multi-agent graph
-├── tools.py                    # LangChain tool definitions
-├── config.py                   # Centralized configuration
-├── regulations.py              # Built-in regulatory knowledge base
-├── vector_store.py             # ChromaDB persistent vector store
-├── kg_store.py                 # NetworkX knowledge graph
-├── app.py                      # Streamlit Web UI
-├── main.py                     # CLI entry point
-├── api/
-│   ├── server.py               # FastAPI app + middleware
-│   ├── schemas.py              # Pydantic request/response models
-│   └── routes/
-│       ├── audit.py            # POST /api/v1/audit
-│       ├── search.py           # POST /api/v1/search
-│       ├── documents.py        # Document upload/list
-│       ├── knowledge_graph.py  # KG query/stats/violations
-│       └── health.py           # Health check
+├── agent.py            # LangGraph graph: auditor/critic/gatekeeper nodes, HITL signals, checkpointer
+├── tools.py            # The 8 agent tools (search, lookup, compliance check, report, KG ops)
+├── llm_factory.py      # Pluggable LLM backend — Ollama or Gemini from LLM_PROVIDER
+├── config.py           # All settings; env-configurable paths and prompts
+├── regulations.py      # Built-in regulation corpus (GDPR/SOC 2/HIPAA/PCI-DSS/ISO 27001) + keyword fallback
+├── vector_store.py     # ChromaDB store; auto-indexes the corpus on first run (cold-start safe)
+├── kg_store.py         # NetworkX triplet store with direct/indirect violation detection
 ├── rag/
-│   ├── reranker.py             # Cross-encoder reranking
-│   ├── document_ingestor.py    # PDF/DOCX/TXT ingestion pipeline
-│   └── cache.py                # Semantic caching layer
-├── observability/
-│   ├── tracing.py              # @trace decorator + structured logging
-│   └── metrics.py              # Performance metrics collector
-├── reports/
-│   └── pdf_generator.py        # Professional PDF report generator
-├── tests/
-│   ├── conftest.py             # Shared fixtures
-│   ├── test_rag_pipeline.py    # Vector store, reranker, cache tests
-│   └── test_api_and_features.py# API endpoint + feature tests
-├── Dockerfile                  # Multi-stage container build
-├── docker-compose.yml          # App + Ollama orchestration
-├── requirements.txt            # Python dependencies
-├── pytest.ini                  # Test configuration
-├── .env.example                # Environment template
-└── README.md
+│   ├── reranker.py     # Cross-encoder reranking (stage 2 of retrieval)
+│   ├── cache.py        # Semantic query cache (cosine threshold + TTL)
+│   └── document_ingestor.py  # PDF/DOCX/TXT upload → chunk → embed
+├── api/
+│   ├── server.py       # FastAPI app factory, exception handlers
+│   └── routes/         # audit, search, documents, knowledge_graph, health
+├── observability/      # Trace-ID propagation, JSONL audit trail, metrics
+├── app.py              # Streamlit dashboard (pipeline, HITL review, KG explorer, metrics)
+├── main.py             # Interactive CLI
+└── tests/              # 107 pytest tests (critic, HITL, RAG, KG, API, factory)
 ```
 
----
+## License
 
-## 🧪 Testing
-
-```bash
-# Run all tests
-pytest tests/ -v
-
-# Run with coverage
-pytest tests/ -v --cov=. --cov-report=term-missing
-
-# Run only fast unit tests
-pytest tests/ -v -m "not slow and not integration"
-```
-
----
-
-## ⚙️ Configuration
-
-All settings are centralized in `config.py`:
-
-| Setting | Default | Description |
-|---------|---------|-------------|
-| `OLLAMA_MODEL` | `qwen2.5:0.5b` | LLM model for inference |
-| `EMBEDDING_MODEL` | `all-MiniLM-L6-v2` | SentenceTransformer for embeddings |
-| `RERANKER_MODEL` | `cross-encoder/ms-marco-MiniLM-L-6-v2` | Cross-encoder for reranking |
-| `CACHE_SIMILARITY_THRESHOLD` | `0.92` | Semantic cache hit threshold |
-| `CACHE_TTL_SECONDS` | `3600` | Cache entry TTL (1 hour) |
-| `CHUNK_SIZE` | `512` | Document chunking size |
-| `SEARCH_RETRY_ATTEMPTS` | `3` | Tenacity max retries |
-
----
-
-## 📄 License
-
-This project is for educational and portfolio use. Consult qualified legal and compliance professionals for actual regulatory compliance decisions.
+MIT

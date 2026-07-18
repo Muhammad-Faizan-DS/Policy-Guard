@@ -24,6 +24,30 @@ from config import (
 )
 
 
+def message_text(msg_or_content) -> str:
+    """Normalise an LLM message's content to plain text, provider-agnostic.
+
+    Ollama returns ``content`` as a str; Gemini returns a LIST of content
+    blocks (dicts with a 'text' key, or bare strings). Callers that do
+    ``response.content.strip()`` crash on Gemini with
+    "'list' object has no attribute 'strip'". Route content through here first.
+    """
+    content = getattr(msg_or_content, "content", msg_or_content)
+    if isinstance(content, str):
+        return content
+    if isinstance(content, list):
+        parts = []
+        for item in content:
+            if isinstance(item, str):
+                parts.append(item)
+            elif isinstance(item, dict):
+                text = item.get("text")
+                if isinstance(text, str):
+                    parts.append(text)
+        return "".join(parts)
+    return "" if content is None else str(content)
+
+
 def active_provider() -> str:
     """Return the configured provider name ("ollama" | "gemini")."""
     return LLM_PROVIDER

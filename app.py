@@ -10,6 +10,7 @@ Features:
 - Custom markdown report rendering container
 """
 
+import logging
 import streamlit as st
 import uuid
 from langchain_core.messages import HumanMessage, AIMessage
@@ -782,6 +783,29 @@ if "last_raw_response" not in st.session_state:
 if "last_tool_calls" not in st.session_state:
     st.session_state.last_tool_calls = []
 
+# 3b. Cold-start RAG warm-up.
+# On Hugging Face Spaces only /tmp is writable and it is EMPTY on every cold
+# start, so the ChromaDB collection at CHROMA_DIR starts with zero documents.
+# get_vector_store() already self-heals — when the collection is empty it
+# re-indexes the built-in REGULATIONS dict from regulations.py (upsert, so it
+# is idempotent). Calling it here forces that ingestion to happen once at
+# startup, before the first user query, instead of lazily mid-request.
+# st.cache_resource = runs once per server process, not on every rerun.
+@st.cache_resource(show_spinner="📚 Preparing the regulation knowledge base…")
+def _warm_up_vector_store() -> int:
+    from vector_store import get_vector_store
+
+    return get_vector_store().count
+
+
+try:
+    _indexed_docs = _warm_up_vector_store()
+except Exception as _warmup_err:
+    # RAG falls back to keyword search inside regulations.py; the app still
+    # serves, it just searches without embeddings. Never block the UI on this.
+    _indexed_docs = 0
+    logging.getLogger(__name__).warning("Vector store warm-up failed: %s", _warmup_err)
+
 # 4. Sidebar Configuration
 with st.sidebar:
     st.markdown("## ⚙️ Configuration & Options")
@@ -1202,7 +1226,7 @@ with col_right:
                 if not source_name.strip() or not policy_text_kg.strip():
                     st.error("Please provide both a Source Name and the Document Content.")
                 else:
-                    with st.spinner("Extracting entities and relationships using Ollama..."):
+                    with st.spinner("Extracting entities and relationships..."):
                         result = add_to_knowledge_graph.invoke({"text": policy_text_kg, "source_name": source_name})
                         st.success(result)
                         st.rerun()

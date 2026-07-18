@@ -38,9 +38,13 @@ _current_trace_id: ContextVar[Optional[str]] = ContextVar(
     "current_trace_id", default=None
 )
 
-# Path to the JSONL audit trail log
-_LOG_DIR = Path("./logs")
-_AUDIT_TRAIL_PATH = _LOG_DIR / "audit_trail.jsonl"
+# Path to the JSONL audit trail log. Read from config (LOG_DIR env var) so a
+# deployment where the app directory is read-only (e.g. HF Spaces) can point
+# logs at /tmp; the local default is unchanged.
+from config import LOG_DIR as _CONFIG_LOG_DIR, AUDIT_TRAIL_FILE as _AUDIT_TRAIL_FILE
+
+_LOG_DIR = Path(_CONFIG_LOG_DIR)
+_AUDIT_TRAIL_PATH = _LOG_DIR / _AUDIT_TRAIL_FILE
 
 
 def _ensure_log_dir() -> None:

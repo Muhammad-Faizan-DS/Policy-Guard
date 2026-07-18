@@ -120,7 +120,9 @@ HITL_UNCERTAINTY_PHRASES = [
 # ──────────────────────────────────────────────
 #  Vector Store / RAG  (Persistent ChromaDB)
 # ──────────────────────────────────────────────
-CHROMA_PERSIST_DIR = "./chroma_db"                  # On-disk storage directory
+# Runtime-writable paths. On Hugging Face Spaces only /tmp is writable, so the
+# Dockerfile points these env vars at /tmp; locally the defaults are unchanged.
+CHROMA_PERSIST_DIR = _env_str("CHROMA_DIR", "./chroma_db")   # On-disk storage directory
 EMBEDDING_MODEL = "all-MiniLM-L6-v2"               # SentenceTransformer model (explicit, reproducible)
 CHROMA_COLLECTION_NAME = "compliance_regulations"   # ChromaDB collection name
 
@@ -136,12 +138,12 @@ SEARCH_TIMEOUT = 15                # Per-request timeout (seconds)
 # ──────────────────────────────────────────────
 #  Checkpointer Persistence  (SqliteSaver)
 # ──────────────────────────────────────────────
-CHECKPOINT_DB_PATH = "./checkpoints.db"             # SQLite file for LangGraph state
+CHECKPOINT_DB_PATH = _env_str("CHECKPOINT_DB", "./checkpoints.db")   # SQLite file for LangGraph state
 
 # ──────────────────────────────────────────────
 #  Knowledge Graph Config
 # ──────────────────────────────────────────────
-KG_FILE_PATH = "knowledge_graph.json"
+KG_FILE_PATH = _env_str("KG_FILE", "knowledge_graph.json")   # KG store writes here at runtime
 
 # ──────────────────────────────────────────────
 #  Cross-Encoder Reranking
@@ -163,7 +165,7 @@ HITL_MIN_RERANK_SCORE = 0.0
 UPLOADED_DOCS_COLLECTION = "uploaded_documents"  # Separate ChromaDB collection for user docs
 CHUNK_SIZE = 512                                  # Characters per chunk
 CHUNK_OVERLAP = 50                                # Overlap between chunks
-UPLOAD_DIR = "./uploads"                          # Directory for uploaded files
+UPLOAD_DIR = _env_str("UPLOAD_DIR", "./uploads")             # Directory for uploaded files
 
 # ──────────────────────────────────────────────
 #  Semantic Caching
@@ -175,13 +177,13 @@ CACHE_TTL_SECONDS = 3600                 # Cache entry TTL (1 hour)
 # ──────────────────────────────────────────────
 #  Observability / Tracing
 # ──────────────────────────────────────────────
-LOG_DIR = "./logs"                        # Directory for structured logs
+LOG_DIR = _env_str("LOG_DIR", "./logs")                      # Directory for structured logs
 AUDIT_TRAIL_FILE = "audit_trail.jsonl"    # JSONL audit trail log
 
 # ──────────────────────────────────────────────
 #  PDF Report Generation
 # ──────────────────────────────────────────────
-REPORTS_DIR = "./reports_output"          # Directory for generated PDF reports
+REPORTS_DIR = _env_str("REPORTS_DIR", "./reports_output")    # Directory for generated PDF reports
 
 # ──────────────────────────────────────────────
 #  FastAPI Server

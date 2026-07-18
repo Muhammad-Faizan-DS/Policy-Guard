@@ -1,0 +1,19 @@
+# Local environments & tooling
+venv/
+.claude/
+.git/
+.pytest_cache/
+__pycache__/
+
+# Secrets — never bake credentials into the image
+.env
+
+# Local runtime state (regenerated in /tmp on Spaces)
+chroma_db/
+*.db
+logs/
+uploads/
+reports_output/
+
+# Not needed inside the image
+tests/

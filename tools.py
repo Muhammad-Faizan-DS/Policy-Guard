@@ -414,7 +414,7 @@ def add_to_knowledge_graph(text: str, source_name: str = "User Document") -> str
     """
     try:
         from langchain_core.messages import HumanMessage
-        from llm_factory import get_chat_model
+        from llm_factory import get_chat_model, message_text
         import re
 
         llm = get_chat_model(
@@ -423,7 +423,10 @@ def add_to_knowledge_graph(text: str, source_name: str = "User Document") -> str
 
         prompt = KG_EXTRACTION_PROMPT.format(text=text)
         response = llm.invoke([HumanMessage(content=prompt)])
-        content = response.content.strip()
+        # Normalise: Gemini returns content as a list of blocks, not a str, so
+        # calling .strip() on it directly raised "'list' object has no
+        # attribute 'strip'" and the extraction silently produced nothing.
+        content = message_text(response).strip()
 
         # Find JSON array using regex
         json_match = re.search(r"\[\s*\{.*\}\s*\]", content, re.DOTALL)

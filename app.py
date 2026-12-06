@@ -978,7 +978,7 @@ with col_right:
                 # were written live, as each node finished).
                 tool_calls = result.get("tool_calls", [])
                 iterations = result.get("iterations", 1)
-                critic_status = result.get("critic_status", "PASSED")
+                critic_status = result.get("critic_status", "NEEDS_REVIEW")
                 requires_review = result.get("requires_human_review", False)
 
                 status.write(
@@ -993,6 +993,8 @@ with col_right:
                 status.update(label="✅ Audit Pipeline Process Complete", state="complete")
             
             # Save results to session state
+            st.session_state.thread_id = result["thread_id"]
+            st.session_state.last_audit_id = result["audit_id"]
             response = result["response"]
             st.session_state.messages.append({
                 "role": "assistant",
@@ -1036,18 +1038,9 @@ with col_right:
             
             with col_btn1:
                 if st.button("✅ Approve AI Decision", use_container_width=True, key="btn_hitl_approve"):
-                    # Update state in checkpointer
-                    from agent import create_compliance_agent
-                    agent = create_compliance_agent()
-                    config = {"configurable": {"thread_id": st.session_state.thread_id}}
-                    
-                    state = agent.get_state(config)
-                    messages = list(state.values["messages"])
-                    if messages and isinstance(messages[-1], AIMessage):
-                        messages[-1] = AIMessage(content=edited_text)
-                    
-                    agent.update_state(config, {"messages": messages, "human_approved": True, "requires_human_review": False}, as_node="human_gatekeeper")
-                    
+                    from agent import review_legacy_run
+                    review_legacy_run(st.session_state.thread_id, st.session_state.last_audit_id, edited_text)
+
                     # Save final output
                     st.session_state.messages.append({
                         "role": "assistant",
@@ -1065,18 +1058,9 @@ with col_right:
                     
             with col_btn2:
                 if st.button("✍️ Override/Edit Report", use_container_width=True, key="btn_hitl_override"):
-                    # Update state in checkpointer
-                    from agent import create_compliance_agent
-                    agent = create_compliance_agent()
-                    config = {"configurable": {"thread_id": st.session_state.thread_id}}
-                    
-                    state = agent.get_state(config)
-                    messages = list(state.values["messages"])
-                    if messages and isinstance(messages[-1], AIMessage):
-                        messages[-1] = AIMessage(content=edited_text)
-                    
-                    agent.update_state(config, {"messages": messages, "human_approved": True, "requires_human_review": False}, as_node="human_gatekeeper")
-                    
+                    from agent import review_legacy_run
+                    review_legacy_run(st.session_state.thread_id, st.session_state.last_audit_id, edited_text)
+
                     # Save final output
                     st.session_state.messages.append({
                         "role": "assistant",
@@ -1267,74 +1251,8 @@ with col_right:
             st.rerun()
 
     with tab_documents:
-        import time
-        st.markdown("### 📂 Multi-Document RAG Ingestion")
-        st.caption("Upload company policies, security guidelines, or system architecture documents to index them into a private semantic RAG database.")
-
-        col_up, col_list = st.columns([1, 1])
-
-        with col_up:
-            st.markdown("#### 📤 Upload Document")
-            uploaded_file = st.file_uploader(
-                "Select PDF, DOCX, or TXT file",
-                type=["pdf", "docx", "txt"],
-                help="Maximum file size 200MB. Content is chunked and embedded locally.",
-            )
-            
-            if uploaded_file is not None:
-                if st.button("🚀 Ingest & Index Document", use_container_width=True):
-                    with st.spinner(f"Ingesting '{uploaded_file.name}' into local vector database..."):
-                        try:
-                            # Read file content bytes
-                            content_bytes = uploaded_file.read()
-                            # Determine type
-                            filename = uploaded_file.name
-                            ext = filename.split(".")[-1].lower()
-                            
-                            ingestor = get_ingestor()
-                            chunks = ingestor.ingest_bytes(
-                                content=content_bytes,
-                                filename=filename,
-                                doc_type=ext,
-                            )
-                            st.success(f"Successfully indexed '{filename}' ({chunks} semantic chunks created)!")
-                            time.sleep(1)
-                            st.rerun()
-                        except Exception as e:
-                            st.error(f"Ingestion failed: {e}")
-
-        with col_list:
-            st.markdown("#### 📋 Ingested Documents Store")
-            try:
-                ingestor = get_ingestor()
-                docs = ingestor.list_ingested_documents()
-                if docs:
-                    for d in docs:
-                        st.markdown(f"📄 **{d['source_file']}**")
-                        st.caption(f"Type: `{d['doc_type'].upper()}` | Vector Chunks: `{d['chunk_count']}`")
-                        st.markdown("---")
-                else:
-                    st.info("No documents uploaded yet.")
-            except Exception as e:
-                st.error(f"Failed to load documents: {e}")
-
-        st.markdown("---")
-        st.markdown("#### 🔍 Semantic Query Over Ingested Documents")
-        doc_query = st.text_input("Enter query to search uploaded files", placeholder="e.g. password rotation policy or encryption standards")
-        if doc_query:
-            with st.spinner("Searching private document store..."):
-                try:
-                    ingestor = get_ingestor()
-                    matches = ingestor.search(doc_query, n_results=3)
-                    if matches:
-                        for idx, match in enumerate(matches, 1):
-                            st.info(f"**Match #{idx}** — Source: `{match['source_file']}` (Page {match['page_number']}, Similarity: `{match['similarity_score']:.4f}`)")
-                            st.markdown(match["text"])
-                            st.markdown("---")
-                    else:
-                        st.warning("No semantic matches found in uploaded documents.")
-                except Exception as e:
-                    st.error(f"Search failed: {e}")
+        from ui.documents import render_documents
+        render_documents()
 
     with tab_metrics:
         import os
@@ -1391,4 +1309,3 @@ with col_right:
                     st.error(f"Failed to read logs: {e}")
         else:
             st.info("Audit trail log file (audit_trail.jsonl) not found. Log traces will appear here.")
-

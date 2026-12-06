@@ -67,6 +67,8 @@ class ComplianceState(TypedDict):
     iterations: int
     critic_feedback: str
     critic_status: str
+    audit_id: str
+    critic_revisions: int
 
 
 
@@ -178,7 +180,7 @@ def _best_retrieval_score(query: str) -> float | None:
     strong match, the audit rests on thin ground and should be escalated to a
     human. Prefers the cross-encoder ``rerank_score``; falls back to
     ``similarity_score``. Returns None when retrieval is unavailable or empty,
-    which callers treat as "no weak-retrieval signal" (do not flag on absence).
+    which callers now treat as insufficient evidence requiring human review.
     """
     if not query or not query.strip():
         return None
@@ -385,14 +387,16 @@ def agent_node(state: ComplianceState) -> dict:
         # Signal 3: retrieval was weak — no regulation chunk cleared the reranker
         # threshold, so the report rests on thin evidence.
         best_score = _best_retrieval_score(_last_human_query(messages_to_send))
-        weak_retrieval = best_score is not None and best_score < HITL_MIN_RERANK_SCORE
+        weak_retrieval = best_score is None or best_score < HITL_MIN_RERANK_SCORE
         requires_review = marker_present or weak_retrieval
 
     return {
         "messages": [response],
         "confidence_score": score,
         "requires_human_review": requires_review,
-        "iterations": curr_iterations + 1
+        "iterations": curr_iterations + 1,
+        "critic_revisions": state.get("critic_revisions", 0) + (1 if state.get("critic_status") == "FAILED" else 0),
+        "critic_status": "PENDING",
     }
 
 
@@ -402,10 +406,9 @@ def human_gatekeeper_node(state: ComplianceState) -> dict:
     Once the human approves or edits the decision, they update the state to human_approved=True.
     This node then clears the requires_human_review flag.
     """
-    return {
-        "requires_human_review": False,
-        "human_approved": True
-    }
+    if not state.get("human_approved"):
+        raise ValueError("Explicit review authorization is required")
+    return {"requires_human_review": False}
 
 
 def gatekeeper_condition(state: ComplianceState):
@@ -425,7 +428,7 @@ def gatekeeper_condition(state: ComplianceState):
 class CriticVerdict(BaseModel):
     """Structured verdict returned by the Legal Critic Agent."""
 
-    status: Literal["PASSED", "FAILED"]
+    status: Literal["PASSED", "FAILED", "NEEDS_REVIEW"]
     feedback: str = Field(default="")
 
 
@@ -444,24 +447,17 @@ def _get_critic_llm():
 def parse_critic_status(content: str) -> str | None:
     """Parse the critic verdict from a plain-text response.
 
-    ⚠️ PROVIDER-TUNING FLAG (Ollama → Gemini): this fallback parser and the
-    "Critic Status: PASSED/FAILED" marker in CRITIC_PROMPT were tuned against
-    llama's output style. Gemini may phrase or format the verdict differently
-    and never emit the anchored marker, in which case this returns None and
-    critic_node defaults to PASSED. Not rewritten here — test with Gemini and
-    tune CRITIC_PROMPT if the verdict stops being picked up. The structured
-    with_structured_output(CriticVerdict) path in critic_node is the primary
-    route and is provider-neutral; this only matters when that path fails.
-
     Only the anchored ``Critic Status: <verdict>`` marker counts — never a bare
     ``FAILED`` substring, which misfires on prose like "No controls failed".
-    If both markers appear, the last one wins. Returns None if neither marker
-    is present.
+    Contradictory or absent markers return None. Legacy verdicts cannot certify
+    source support; the document audit uses strict structured judgments instead.
     """
     if not content:
         return None
     passed_idx = content.rfind("Critic Status: PASSED")
     failed_idx = content.rfind("Critic Status: FAILED")
+    if passed_idx != -1 and failed_idx != -1:
+        return None
     if passed_idx == -1 and failed_idx == -1:
         return None
     return "FAILED" if failed_idx > passed_idx else "PASSED"
@@ -477,7 +473,7 @@ def critic_node(state: ComplianceState) -> dict:
     """
     messages = state.get("messages", [])
     if not messages:
-        return {"critic_status": "PASSED", "critic_feedback": ""}
+        return {"critic_status": "NEEDS_REVIEW", "critic_feedback": "No report to verify."}
 
     last_msg = messages[-1]
     report_content = _message_text(last_msg)
@@ -496,8 +492,8 @@ def critic_node(state: ComplianceState) -> dict:
         if isinstance(verdict, CriticVerdict):
             feedback = (verdict.feedback or "").strip()
             return {
-                "critic_status": verdict.status,
-                "critic_feedback": feedback if verdict.status == "FAILED" else "",
+                "critic_status": "NEEDS_REVIEW",
+                "critic_feedback": feedback or "Legacy question workflow has no immutable evidence bundle. Use the document audit workspace for source validation.",
             }
     except Exception as e:
         logger.warning(
@@ -518,32 +514,29 @@ def critic_node(state: ComplianceState) -> dict:
         # The critic responded but gave no anchored verdict. Accept the report to
         # avoid an unbounded self-correction loop; a genuine verdict was simply
         # not extractable from this response.
-        logger.warning("Critic produced no parseable status marker; defaulting to PASSED.")
-        status = "PASSED"
+        logger.warning("Critic produced no unambiguous status marker; human review required.")
+        status = "NEEDS_REVIEW"
 
     return {
-        "critic_status": status,
-        "critic_feedback": content if status == "FAILED" else "",
+        "critic_status": "NEEDS_REVIEW",
+        "critic_feedback": content or "No evidence-grounded verdict was produced.",
     }
 
 
 def critic_condition(state: ComplianceState):
     """Conditional edge after the Critic Agent has run."""
-    status = state.get("critic_status", "PASSED")
-    iterations = state.get("iterations", 0) or 0
+    status = state.get("critic_status", "NEEDS_REVIEW")
+    revisions = state.get("critic_revisions", 0) or 0
 
     # Still failing and self-correction budget remains: loop back to fix it.
-    if status == "FAILED" and iterations < 3:
+    if status == "FAILED" and revisions < 1:
         return "agent"
 
-    # Once a human has already reviewed, never re-interrupt.
-    if state.get("human_approved"):
-        return END
-
+    # An old approval must never bypass the current verdict.
     # Signal 2: the critic STILL returned FAILED after exhausting the allowed
     # self-correction iterations — the auditor could not fix it alone, so a
     # human must review rather than shipping a report the critic rejected.
-    failed_after_retries = status == "FAILED" and iterations >= 3
+    failed_after_retries = status != "PASSED"
 
     if failed_after_retries or state.get("requires_human_review"):
         return "human_gatekeeper"
@@ -617,31 +610,9 @@ def run_agent(user_input: str, history: list | None = None) -> str:
     
     Maintains memory context inside a default thread config.
     """
-    agent = create_compliance_agent()
-    config = {
-        "configurable": {"thread_id": "cli_default_thread"},
-        "recursion_limit": RECURSION_LIMIT
-    }
-
-    # Build message list
-    messages = []
-    messages.append(SystemMessage(content=SYSTEM_PROMPT))
-
-    if history:
-        messages.extend(history)
-
-    messages.append(HumanMessage(content=user_input))
-
-    # Run the graph
-    result = agent.invoke({"messages": messages}, config=config)
-
-    # Extract the final AI message
-    final_messages = result["messages"]
-    for msg in reversed(final_messages):
-        if isinstance(msg, AIMessage) and msg.content and not msg.tool_calls:
-            return _message_text(msg)
-
-    return final_messages[-1].content if final_messages else "No response generated."
+    result = run_agent_with_events(user_input, history)
+    prefix = "[NEEDS_REVIEW] " if result["requires_human_review"] else ""
+    return prefix + result["response"]
 
 
 # ──────────────────────────────────────────────
@@ -762,29 +733,22 @@ def run_agent_with_events(
     """
     agent = create_compliance_agent()
 
-    config = {
-        "configurable": {"thread_id": thread_id},
-        "recursion_limit": RECURSION_LIMIT
-    }
-
-    # Check if we are resuming from an interrupt
-    state = agent.get_state(config)
-    resuming = state.next and "human_gatekeeper" in state.next
+    # Every new input gets an independent run; never resume a pending review.
+    audit_id = "legacy_" + uuid4().hex
+    config = {"configurable": {"thread_id": audit_id}, "recursion_limit": RECURSION_LIMIT}
 
     tool_log = []
     final_response = ""
+    workflow_error = None
 
     try:
-        if resuming:
-            # Resume graph execution (input is None since we resume checkpoint state)
-            stream = agent.stream(None, config=config)
-        else:
-            messages = [SystemMessage(content=SYSTEM_PROMPT)]
-            if history:
-                messages.extend(history)
-            messages.append(HumanMessage(content=user_input))
-            
-            stream = agent.stream({"messages": messages}, config=config)
+        messages = [SystemMessage(content=SYSTEM_PROMPT)]
+        if history:
+            messages.extend(history)
+        messages.append(HumanMessage(content=user_input))
+        stream = agent.stream({"messages": messages, "audit_id": audit_id, "human_approved": False,
+            "requires_human_review": False, "iterations": 0, "critic_revisions": 0,
+            "critic_status": "NEEDS_REVIEW", "critic_feedback": ""}, config=config)
 
         for event in stream:
             for node_name, node_output in event.items():
@@ -817,6 +781,7 @@ def run_agent_with_events(
         raise
     except Exception as e:
         error_msg = str(e)
+        workflow_error = error_msg
         if "refused" in error_msg.lower() or "connect" in error_msg.lower():
             final_response = (
                 "❌ **Cannot connect to Ollama.**\n\n"
@@ -847,9 +812,23 @@ def run_agent_with_events(
         "tool_calls": tool_log,
         "hitl_flags": hitl_flags,
         "confidence_score": confidence_score,
-        "requires_human_review": bool(requires_review),
+        "requires_human_review": bool(requires_review) or workflow_error is not None,
+        "audit_id": audit_id, "thread_id": audit_id,
+        "status": "ERROR" if workflow_error else ("NEEDS_REVIEW" if requires_review else "COMPLETE"),
+        "error": workflow_error,
         "iterations": state_values.get("iterations", 0),
-        "critic_status": state_values.get("critic_status", "PASSED"),
+        "critic_status": state_values.get("critic_status", "NEEDS_REVIEW"),
         "critic_feedback": state_values.get("critic_feedback", "")
     }
 
+
+
+def review_legacy_run(thread_id: str, audit_id: str, edited_text: str):
+    """Explicit, run-scoped review of the separate legacy question workflow."""
+    graph = create_compliance_agent()
+    config = {"configurable": {"thread_id": thread_id}}
+    state = graph.get_state(config)
+    if "human_gatekeeper" not in state.next or state.values.get("audit_id") != audit_id:
+        raise ValueError("Review is stale or does not belong to this run")
+    graph.update_state(config, {"messages": [AIMessage(content=edited_text)],
+        "human_approved": True, "requires_human_review": False}, as_node="human_gatekeeper")

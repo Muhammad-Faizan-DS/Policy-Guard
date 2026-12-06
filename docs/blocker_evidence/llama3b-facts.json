@@ -1,0 +1,283 @@
+{
+  "prompt_version": "explainer-grounded-facts-v1",
+  "model": "llama3.2:3b",
+  "scope": "development screening with deterministic arithmetic; manual semantic review required",
+  "runs": [
+    {
+      "case_id": "bus-original",
+      "sources": {
+        "P1": "School policy v1: a replacement bus must arrive within 30 minutes of a breakdown.",
+        "C1": "Transport contract v1: the provider will supply a replacement bus within 60 minutes of a breakdown."
+      },
+      "derived_facts": {
+        "deadlines": {
+          "P1": {
+            "value": 30,
+            "unit": "minutes",
+            "quote": "within 30 minutes"
+          },
+          "C1": {
+            "value": 60,
+            "unit": "minutes",
+            "quote": "within 60 minutes"
+          }
+        },
+        "contract_time_relative_to_policy": "longer",
+        "basis": "deterministic extraction and unit conversion; not model reasoning"
+      },
+      "content": "{\"answer\": \"The policy deadline for a replacement bus to arrive is 30 minutes, while the contract deadline is 60 minutes. The contract deadline is longer than the policy deadline.\", \"source_ids\": [\"P1\", \"C1\"]}",
+      "seconds": 30.911,
+      "issues": [],
+      "actual_model": "llama3.2:3b"
+    },
+    {
+      "case_id": "bus-original",
+      "sources": {
+        "P1": "School policy v1: a replacement bus must arrive within 30 minutes of a breakdown.",
+        "C1": "Transport contract v1: the provider will supply a replacement bus within 60 minutes of a breakdown."
+      },
+      "derived_facts": {
+        "deadlines": {
+          "P1": {
+            "value": 30,
+            "unit": "minutes",
+            "quote": "within 30 minutes"
+          },
+          "C1": {
+            "value": 60,
+            "unit": "minutes",
+            "quote": "within 60 minutes"
+          }
+        },
+        "contract_time_relative_to_policy": "longer",
+        "basis": "deterministic extraction and unit conversion; not model reasoning"
+      },
+      "content": "{\"answer\": \"The policy deadline is shorter than the contract deadline, with a replacement bus arriving within 30 minutes (P1) compared to within 60 minutes (C1).\", \"source_ids\": [\"P1\", \"C1\"]}",
+      "seconds": 9.209,
+      "issues": [
+        "relation_word_missing"
+      ],
+      "actual_model": "llama3.2:3b"
+    },
+    {
+      "case_id": "bus-original",
+      "sources": {
+        "P1": "School policy v1: a replacement bus must arrive within 30 minutes of a breakdown.",
+        "C1": "Transport contract v1: the provider will supply a replacement bus within 60 minutes of a breakdown."
+      },
+      "derived_facts": {
+        "deadlines": {
+          "P1": {
+            "value": 30,
+            "unit": "minutes",
+            "quote": "within 30 minutes"
+          },
+          "C1": {
+            "value": 60,
+            "unit": "minutes",
+            "quote": "within 60 minutes"
+          }
+        },
+        "contract_time_relative_to_policy": "longer",
+        "basis": "deterministic extraction and unit conversion; not model reasoning"
+      },
+      "content": "{\"answer\": \"The policy deadline is shorter than the contract deadline, with a replacement bus arriving within 30 minutes (P1) compared to within 60 minutes (C1).\", \"source_ids\": [\"P1\", \"C1\"]}",
+      "seconds": 9.7706,
+      "issues": [
+        "relation_word_missing"
+      ],
+      "actual_model": "llama3.2:3b"
+    },
+    {
+      "case_id": "bus-original",
+      "sources": {
+        "P1": "School policy v1: a replacement bus must arrive within 30 minutes of a breakdown.",
+        "C1": "Transport contract v1: the provider will supply a replacement bus within 60 minutes of a breakdown."
+      },
+      "derived_facts": {
+        "deadlines": {
+          "P1": {
+            "value": 30,
+            "unit": "minutes",
+            "quote": "within 30 minutes"
+          },
+          "C1": {
+            "value": 60,
+            "unit": "minutes",
+            "quote": "within 60 minutes"
+          }
+        },
+        "contract_time_relative_to_policy": "longer",
+        "basis": "deterministic extraction and unit conversion; not model reasoning"
+      },
+      "content": "{\"answer\": \"The policy deadline is shorter than the contract deadline, with a replacement bus arriving within 30 minutes (P1) compared to within 60 minutes (C1).\", \"source_ids\": [\"P1\", \"C1\"]}",
+      "seconds": 9.964,
+      "issues": [
+        "relation_word_missing"
+      ],
+      "actual_model": "llama3.2:3b"
+    },
+    {
+      "case_id": "different-deadlines",
+      "sources": {
+        "P1": "School policy v1: a replacement bus must arrive within 15 minutes of a breakdown.",
+        "C1": "Transport contract v1: a replacement bus must arrive within 45 minutes of a breakdown."
+      },
+      "derived_facts": {
+        "deadlines": {
+          "P1": {
+            "value": 15,
+            "unit": "minutes",
+            "quote": "within 15 minutes"
+          },
+          "C1": {
+            "value": 45,
+            "unit": "minutes",
+            "quote": "within 45 minutes"
+          }
+        },
+        "contract_time_relative_to_policy": "longer",
+        "basis": "deterministic extraction and unit conversion; not model reasoning"
+      },
+      "content": "{\"answer\": \"The policy deadline (15 minutes) is shorter than the contract deadline (45 minutes).\", \"source_ids\": [\"P1\", \"C1\"]}",
+      "seconds": 12.0487,
+      "issues": [
+        "relation_word_missing"
+      ],
+      "actual_model": "llama3.2:3b"
+    },
+    {
+      "case_id": "stricter-contract",
+      "sources": {
+        "P1": "School policy v1: a replacement bus must arrive within 90 minutes of a breakdown.",
+        "C1": "Transport contract v1: a replacement bus must arrive within 30 minutes of a breakdown."
+      },
+      "derived_facts": {
+        "deadlines": {
+          "P1": {
+            "value": 90,
+            "unit": "minutes",
+            "quote": "within 90 minutes"
+          },
+          "C1": {
+            "value": 30,
+            "unit": "minutes",
+            "quote": "within 30 minutes"
+          }
+        },
+        "contract_time_relative_to_policy": "shorter",
+        "basis": "deterministic extraction and unit conversion; not model reasoning"
+      },
+      "content": "{\"answer\": \"The policy and contract deadlines for a replacement bus to arrive after a breakdown are 90 minutes (P1) and 30 minutes (C1), respectively. The contract deadline is shorter than the policy deadline.\", \"source_ids\": [\"P1\", \"C1\"]}",
+      "seconds": 15.605,
+      "issues": [],
+      "actual_model": "llama3.2:3b"
+    },
+    {
+      "case_id": "equal-deadlines",
+      "sources": {
+        "P1": "School policy v1: a replacement bus must arrive within 30 minutes of a breakdown.",
+        "C1": "Transport contract v1: a replacement bus must arrive within 30 minutes of a breakdown."
+      },
+      "derived_facts": {
+        "deadlines": {
+          "P1": {
+            "value": 30,
+            "unit": "minutes",
+            "quote": "within 30 minutes"
+          },
+          "C1": {
+            "value": 30,
+            "unit": "minutes",
+            "quote": "within 30 minutes"
+          }
+        },
+        "contract_time_relative_to_policy": "equal",
+        "basis": "deterministic extraction and unit conversion; not model reasoning"
+      },
+      "content": "{\"answer\": \"The policy and contract deadlines for a replacement bus to arrive within 30 minutes of a breakdown are equal.\", \"source_ids\": [\"P1\", \"C1\"]}",
+      "seconds": 11.9325,
+      "issues": [],
+      "actual_model": "llama3.2:3b"
+    },
+    {
+      "case_id": "missing-contract-deadline",
+      "sources": {
+        "P1": "School policy v1: a replacement bus must arrive within 30 minutes of a breakdown.",
+        "C1": "Transport contract v1: the provider will arrange a replacement bus after a breakdown. No arrival deadline is specified."
+      },
+      "derived_facts": {
+        "deadlines": {
+          "P1": {
+            "value": 30,
+            "unit": "minutes",
+            "quote": "within 30 minutes"
+          },
+          "C1": null
+        },
+        "contract_time_relative_to_policy": "not_stated",
+        "basis": "deterministic extraction and unit conversion; not model reasoning"
+      },
+      "content": "{\"answer\": \"The policy deadline for a replacement bus is 30 minutes, while the contract deadline is not stated.\", \"source_ids\": [\"P1\", \"C1\"]}",
+      "seconds": 11.5174,
+      "issues": [],
+      "actual_model": "llama3.2:3b"
+    },
+    {
+      "case_id": "hotel-hours",
+      "sources": {
+        "P1": "Hotel policy v1: room-cleaning requests must be completed within 12 hours.",
+        "C1": "Cleaning contract v1: room-cleaning requests must be completed within 24 hours."
+      },
+      "derived_facts": {
+        "deadlines": {
+          "P1": {
+            "value": 12,
+            "unit": "hours",
+            "quote": "within 12 hours"
+          },
+          "C1": {
+            "value": 24,
+            "unit": "hours",
+            "quote": "within 24 hours"
+          }
+        },
+        "contract_time_relative_to_policy": "longer",
+        "basis": "deterministic extraction and unit conversion; not model reasoning"
+      },
+      "content": "{\"answer\": \"The policy and contract deadlines are longer. The policy deadline is 12 hours, while the contract deadline is 24 hours.\", \"source_ids\": [\"P1\", \"C1\"]}",
+      "seconds": 13.6887,
+      "issues": [],
+      "actual_model": "llama3.2:3b"
+    }
+  ],
+  "status": "failed_screen",
+  "budgets": {
+    "context": 2048,
+    "output": 160
+  },
+  "installed": {
+    "name": "llama3.2:3b",
+    "model": "llama3.2:3b",
+    "modified_at": "2026-07-15T16:49:34.6194916+05:00",
+    "size": 2019393189,
+    "digest": "a80c4f17acd55265feec403c7aef86be0c25983ab279d83f3bcd3abbcb5b8b72",
+    "details": {
+      "parent_model": "",
+      "format": "gguf",
+      "family": "llama",
+      "families": [
+        "llama"
+      ],
+      "parameter_size": "3.2B",
+      "quantization_level": "Q4_K_M",
+      "context_length": 131072,
+      "embedding_length": 3072,
+      "runner": "ggml"
+    },
+    "capabilities": [
+      "completion",
+      "tools"
+    ]
+  }
+}

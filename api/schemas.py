@@ -29,8 +29,8 @@ class AuditRequest(BaseModel):
         description="Target compliance framework (e.g., GDPR, SOC 2, HIPAA)",
     )
     use_cache: bool = Field(
-        True,
-        description="Whether to check semantic cache before running the agent",
+        False,
+        description="Legacy answer caching is disabled; use version-scoped evidence retrieval instead",
     )
 
 
@@ -45,6 +45,12 @@ class AuditResponse(BaseModel):
     cached: bool = False
     latency_ms: float
     timestamp: datetime
+    audit_id: str
+    status: str
+    requires_human_review: bool
+    critic_status: str
+    critic_feedback: str
+    error: Optional[str] = None
 
 
 # ──────────────────────────────────────────────
@@ -71,6 +77,7 @@ class SearchResult(BaseModel):
     summary: str
     similarity_score: float
     rerank_score: Optional[float] = None
+    provenance: str = "legacy_explanatory_summary"
 
 
 class SearchResponse(BaseModel):
@@ -92,6 +99,20 @@ class DocumentUploadResponse(BaseModel):
     chunks_indexed: int
     doc_type: str
     message: str
+    document_id: str
+    version_id: str
+    parent_version_id: Optional[str] = None
+    content_sha256: str
+    duplicate: bool
+    status: str
+    warnings: list[str] = Field(default_factory=list)
+
+
+class EvidenceSearchRequest(BaseModel):
+    query: str = Field(min_length=1, max_length=10000)
+    document_version_id: str
+    framework_version_id: str
+    n_results: int = Field(default=5, ge=1, le=20)
 
 
 # ──────────────────────────────────────────────

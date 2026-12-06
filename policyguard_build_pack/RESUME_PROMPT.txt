@@ -1,0 +1,5 @@
+Continue the existing PolicyGuard AI project from its actual current state. Read applicable AGENTS.md, docs/PROJECT_STATE.md, docs/DECISIONS.md, docs/ARCHITECTURE.md and docs/ACCEPTANCE.md, then inspect git status and relevant code. Do not recreate the project, delete changes or repeat completed downloads.
+
+Identify the last requested phase and its unfinished acceptance checks. Continue that phase, repairing necessary prerequisites. Preserve the Groq Free + Ollama architecture, strict no-paid-service requirement, real model accounting, access isolation and source/version controls. Do not treat a previous assistant's completion claim as evidence; inspect the recorded command results and run the missing focused checks.
+
+If execution is remote, do not mistake its localhost or hardware for the Lenovo T480s. Never ask me to paste API secrets in chat. Continue independent implementation if live verification is blocked, while marking it honestly. Update project state and stop when this phase is complete; do not start another phase without its prompt.

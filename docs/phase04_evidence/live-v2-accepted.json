@@ -1,0 +1,309 @@
+{
+  "fixture": "fictional bus 30/60 minutes",
+  "seconds": 91.0288462000317,
+  "detail": {
+    "id": "924b0d42-92bf-4dd9-8ba8-7663db7ed640",
+    "state": "review_required",
+    "version": {
+      "id": "5f2ae181-b538-4149-a91b-d2323c7e6273",
+      "version": 1,
+      "state": "review_required",
+      "content_hash": "cc965a559495bdfe18c60706fe0525295b9d52f4e589eff4578873e231acf183",
+      "document_version_ids": [
+        "7e95e21d-5902-4d75-b688-9631f9992638",
+        "e33a2206-6be6-4dff-a911-727a4b884145"
+      ]
+    },
+    "job": {
+      "id": "21f475dc-1687-4740-8880-cd53249315ba",
+      "kind": "audit.run",
+      "state": "waiting_review",
+      "payload": {
+        "contract_version_id": "5f2ae181-b538-4149-a91b-d2323c7e6273",
+        "audit_run_id": "924b0d42-92bf-4dd9-8ba8-7663db7ed640"
+      },
+      "result": {
+        "audit_run_id": "924b0d42-92bf-4dd9-8ba8-7663db7ed640",
+        "source_sections": 2,
+        "requirements": 1,
+        "inventory_complete": false,
+        "coverage_complete": true,
+        "approval": "human_review_required"
+      },
+      "progress": 5,
+      "attempts": 1,
+      "max_attempts": 3,
+      "cancel_requested": false,
+      "next_attempt_at": 0.0,
+      "last_error": null,
+      "created_at": 1793516169.4989636,
+      "updated_at": 1793516260.439928
+    },
+    "inventory": [
+      {
+        "id": "dd53c8f8-1655-4f78-80c4-f2da762d7d2a",
+        "source_section_id": "67af8118-9c63-551e-b880-f9c80a338b2c",
+        "document_version_id": "7e95e21d-5902-4d75-b688-9631f9992638",
+        "location": {
+          "kind": "txt",
+          "line_start": 1,
+          "line_end": 1
+        },
+        "state": "needs_review",
+        "reason": "The provided policy text is clear and specific, but the completeness of the contract scope is uncertain as no further details are given."
+      },
+      {
+        "id": "68707cdc-ba24-43a6-81b1-7405613e1b38",
+        "source_section_id": "3878fb8b-b02d-5dad-a0ce-1f7c17adeccb",
+        "document_version_id": "e33a2206-6be6-4dff-a911-727a4b884145",
+        "location": {
+          "kind": "txt",
+          "line_start": 1,
+          "line_end": 1
+        },
+        "state": "processed",
+        "reason": "Contract section retained for comparison."
+      }
+    ],
+    "coverage": [
+      {
+        "id": "2d29e9e5-096c-5f30-a374-bc85d010915c",
+        "requirement": "School policy: a replacement bus must arrive within 30 minutes of a breakdown.",
+        "source_id": "6950deb0-9b3b-5dd3-b721-72abb7e023f4",
+        "state": "checked",
+        "searched_scope": {
+          "document_version_ids": [
+            "e33a2206-6be6-4dff-a911-727a4b884145"
+          ],
+          "chunk_ids": [
+            "0b7a5e9e-ffd5-549b-bd04-f111a5428d85"
+          ],
+          "total_contract_chunks": 1,
+          "exhaustive": true,
+          "strategy": "full_bounded_contract"
+        },
+        "finding": {
+          "id": "aac3399c-2c5f-56dc-a52d-c917f9caeceb",
+          "classification": "conflicting",
+          "explanation": "The contract's 60\u2011minute replacement window exceeds the policy's 30\u2011minute requirement, creating a conflict.",
+          "source_ids": [
+            "6950deb0-9b3b-5dd3-b721-72abb7e023f4",
+            "0b7a5e9e-ffd5-549b-bd04-f111a5428d85"
+          ]
+        },
+        "critics": [
+          {
+            "judgment": "confirmed",
+            "explanation": "The policy requires a replacement bus within 30 minutes, while the contract stipulates 60 minutes. This represents a clear conflict between the two documents.",
+            "source_ids": [
+              "6950deb0-9b3b-5dd3-b721-72abb7e023f4",
+              "0b7a5e9e-ffd5-549b-bd04-f111a5428d85"
+            ]
+          }
+        ]
+      }
+    ],
+    "inventory_complete": false,
+    "coverage_complete": true,
+    "models": [
+      {
+        "id": "23db8ecc-bcab-4386-a09e-476bcf2aaef4",
+        "role": "extractor",
+        "provider": "ollama",
+        "requested_model": "qwen2.5:3b",
+        "actual_model": "qwen2.5:3b",
+        "validation": {
+          "stage": "extract:67af8118-9c63-551e-b880-f9c80a338b2c",
+          "attempt": 1,
+          "valid": true,
+          "fallback": false
+        },
+        "timing": {
+          "seconds": 32.11822760000359,
+          "first_token_seconds": 19.694602800009307,
+          "usage": {
+            "input_tokens": 143,
+            "output_tokens": 82
+          }
+        },
+        "error": null
+      },
+      {
+        "id": "2efa9ef1-0dd4-48fd-9c1f-aa23427a9164",
+        "role": "auditor",
+        "provider": "groq",
+        "requested_model": "openai/gpt-oss-120b",
+        "actual_model": "openai/gpt-oss-120b",
+        "validation": {
+          "stage": "audit:2d29e9e5-096c-5f30-a374-bc85d010915c",
+          "attempt": 1,
+          "valid": true,
+          "fallback": false
+        },
+        "timing": {
+          "seconds": 2.2620191000169143,
+          "usage": {
+            "input_tokens": 386,
+            "output_tokens": 170,
+            "rate_limits": {
+              "x-ratelimit-remaining-requests": "999",
+              "x-ratelimit-remaining-tokens": "7102",
+              "x-ratelimit-reset-requests": "1m26.4s",
+              "x-ratelimit-reset-tokens": "6.735s"
+            }
+          }
+        },
+        "error": null
+      },
+      {
+        "id": "0a732579-10dd-4017-a730-0da07dc3e71e",
+        "role": "critic",
+        "provider": "ollama",
+        "requested_model": "gemma3:4b",
+        "actual_model": "gemma3:4b",
+        "validation": {
+          "stage": "critic:2d29e9e5-096c-5f30-a374-bc85d010915c",
+          "attempt": 1,
+          "valid": true,
+          "fallback": false
+        },
+        "timing": {
+          "seconds": 50.45936869998695,
+          "first_token_seconds": 27.890674900030717,
+          "usage": {
+            "input_tokens": 196,
+            "output_tokens": 112
+          }
+        },
+        "error": null
+      }
+    ]
+  },
+  "runs": [
+    {
+      "role": "extractor",
+      "provider": "ollama",
+      "requested_model": "qwen2.5:3b",
+      "actual_model": "qwen2.5:3b",
+      "prompt_version": "audit-v2",
+      "input_hash": "e3635224dc28557ff9a586569f777b5a8d5d7890fcb375e5ea3a7ba5db238c67",
+      "source_hashes": {
+        "7e95e21d-5902-4d75-b688-9631f9992638": "56fdaf3af3d8c67a57c68c8101dde912dea8a1558cf32dbd5436d6128d1b7fd6",
+        "e33a2206-6be6-4dff-a911-727a4b884145": "cc965a559495bdfe18c60706fe0525295b9d52f4e589eff4578873e231acf183"
+      },
+      "output": {
+        "requirements": [
+          {
+            "source_id": "S1",
+            "quote": "School policy: a replacement bus must arrive within 30 minutes of a breakdown."
+          }
+        ],
+        "complete": false,
+        "explanation": "The provided policy text is clear and specific, but the completeness of the contract scope is uncertain as no further details are given."
+      },
+      "validation": {
+        "stage": "extract:67af8118-9c63-551e-b880-f9c80a338b2c",
+        "attempt": 1,
+        "valid": true,
+        "fallback": false
+      },
+      "timing": {
+        "seconds": 32.11822760000359,
+        "first_token_seconds": 19.694602800009307,
+        "usage": {
+          "input_tokens": 143,
+          "output_tokens": 82
+        }
+      },
+      "error": null
+    },
+    {
+      "role": "auditor",
+      "provider": "groq",
+      "requested_model": "openai/gpt-oss-120b",
+      "actual_model": "openai/gpt-oss-120b",
+      "prompt_version": "audit-v2",
+      "input_hash": "c68a48acba311196e7a907c821703c0f5f9e4a42e3cf3369c2407649a53fb01e",
+      "source_hashes": {
+        "7e95e21d-5902-4d75-b688-9631f9992638": "56fdaf3af3d8c67a57c68c8101dde912dea8a1558cf32dbd5436d6128d1b7fd6",
+        "e33a2206-6be6-4dff-a911-727a4b884145": "cc965a559495bdfe18c60706fe0525295b9d52f4e589eff4578873e231acf183"
+      },
+      "output": {
+        "classification": "conflicting",
+        "quotes": [
+          {
+            "source_id": "P1",
+            "quote": "a replacement bus must arrive within 30 minutes of a breakdown."
+          },
+          {
+            "source_id": "C1",
+            "quote": "the provider will supply a replacement bus within 60 minutes of a breakdown."
+          }
+        ],
+        "explanation": "The contract's 60\u2011minute replacement window exceeds the policy's 30\u2011minute requirement, creating a conflict."
+      },
+      "validation": {
+        "stage": "audit:2d29e9e5-096c-5f30-a374-bc85d010915c",
+        "attempt": 1,
+        "valid": true,
+        "fallback": false
+      },
+      "timing": {
+        "seconds": 2.2620191000169143,
+        "usage": {
+          "input_tokens": 386,
+          "output_tokens": 170,
+          "rate_limits": {
+            "x-ratelimit-remaining-requests": "999",
+            "x-ratelimit-remaining-tokens": "7102",
+            "x-ratelimit-reset-requests": "1m26.4s",
+            "x-ratelimit-reset-tokens": "6.735s"
+          }
+        }
+      },
+      "error": null
+    },
+    {
+      "role": "critic",
+      "provider": "ollama",
+      "requested_model": "gemma3:4b",
+      "actual_model": "gemma3:4b",
+      "prompt_version": "audit-v2",
+      "input_hash": "f9ed2d5df14efa29e027186ffbbd874ad3b02328bc7e26c1bca779821acb771e",
+      "source_hashes": {
+        "7e95e21d-5902-4d75-b688-9631f9992638": "56fdaf3af3d8c67a57c68c8101dde912dea8a1558cf32dbd5436d6128d1b7fd6",
+        "e33a2206-6be6-4dff-a911-727a4b884145": "cc965a559495bdfe18c60706fe0525295b9d52f4e589eff4578873e231acf183"
+      },
+      "output": {
+        "classification": "conflicting",
+        "quotes": [
+          {
+            "source_id": "P1",
+            "quote": "a replacement bus must arrive within 30 minutes of a breakdown."
+          },
+          {
+            "source_id": "C1",
+            "quote": "the provider will supply a replacement bus within 60 minutes of a breakdown."
+          }
+        ],
+        "explanation": "The policy requires a replacement bus within 30 minutes, while the contract stipulates 60 minutes. This represents a clear conflict between the two documents."
+      },
+      "validation": {
+        "stage": "critic:2d29e9e5-096c-5f30-a374-bc85d010915c",
+        "attempt": 1,
+        "valid": true,
+        "fallback": false
+      },
+      "timing": {
+        "seconds": 50.45936869998695,
+        "first_token_seconds": 27.890674900030717,
+        "usage": {
+          "input_tokens": 196,
+          "output_tokens": 112
+        }
+      },
+      "error": null
+    }
+  ],
+  "cloud_scope": "isolated fictional records only; application defaults unchanged"
+}

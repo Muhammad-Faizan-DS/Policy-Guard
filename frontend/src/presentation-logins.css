@@ -1,0 +1,20 @@
+.presentation-logins,.presentation-picker{margin-top:1rem}
+.presentation-picker summary{cursor:pointer;color:#225d49;font-weight:600}
+.presentation-picker .field{margin:.65rem 0}
+.presentation-logins h3,.presentation-logins h4{margin:0}
+.presentation-logins h3{font-size:1rem}
+.presentation-logins article{border-top:1px solid #c8d8d0;margin-top:.4rem;padding:.4rem 0}
+.presentation-title,.presentation-row{display:flex;align-items:center;justify-content:space-between;gap:.65rem}
+.presentation-title h4{font-size:.95rem}
+.presentation-logins .text-button{font-size:.8rem;min-height:28px;padding:.25rem .4rem;align-self:center}
+.presentation-row>div{min-width:0}
+.presentation-row small{display:block;color:#4d685e}
+.presentation-row code{overflow-wrap:anywhere;user-select:all;font-size:.86rem}
+.presentation-row{margin-top:.25rem}.presentation-feedback{min-height:1.2em;color:#245e4c;font-size:.8rem}
+.login-layout:has(.presentation-logins) .login-form{padding-block:1.5rem}
+@media (min-width:721px) and (max-height:820px) {
+  .login-form:has(.presentation-logins) form {gap:10px;margin:12px 0 4px}
+  .login-form:has(.presentation-logins) > p {margin:.4rem 0}
+  .presentation-row > div {display:grid;grid-template-columns:4.3rem minmax(0,1fr);align-items:baseline;gap:.3rem}
+}
+

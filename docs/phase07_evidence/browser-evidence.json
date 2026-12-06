@@ -1,0 +1,635 @@
+{
+  "seconds": 799.409,
+  "contract_id": "4cba84f1-5a0b-4197-a4ac-05f0f88936d5",
+  "version_id": "3c92a27c-183a-4ee4-83b7-f5802f70f41b",
+  "actualModels": [
+    "gemma3:4b",
+    "granite3.3:2b",
+    "llama3.1:8b",
+    "phi3:mini",
+    "qwen2.5:3b"
+  ],
+  "exported": {
+    "title": "Phase 06 fictional transport lifecycle",
+    "version": {
+      "id": "3c92a27c-183a-4ee4-83b7-f5802f70f41b",
+      "version": 2,
+      "state": "approved",
+      "content_hash": "aaf4146d4d69efc1176d5992efc0c976c64ed3028a4e7cd82e01e8982af9912b",
+      "parent_version_id": "67604a9c-4c4f-429f-bff1-721c2302dce7",
+      "document_version_ids": [
+        "3326278e-099d-4f15-a690-5ebd41753f3e",
+        "fe599783-c4e0-4920-ab44-cf700e60dc40"
+      ]
+    },
+    "status": "approved",
+    "contract_text": "Transport contract: the provider will supply a replacement bus within 30 minutes of a breakdown.",
+    "review": {
+      "ready": true,
+      "reasons": [],
+      "audit_id": "2c2b74af-b209-4d1b-b936-31dc2f91e01f",
+      "items": [
+        {
+          "finding_id": "7e31fe8e-e0fc-5cdb-9e5b-fa906efdd485",
+          "classification": "aligned",
+          "requirement": "a replacement bus must arrive within 30 minutes of a breakdown.",
+          "explanation": "Both the policy and the contract specify the same deadline for the arrival of a replacement bus, which is within 30 minutes of a breakdown. This indicates that the policy and contract are aligned in terms of the replacement-bus deadline.",
+          "source_ids": [
+            "77bbb28d-fbb3-58b4-a7d9-65541c05829e",
+            "7ad81814-a156-53df-9828-fa65347838fb"
+          ],
+          "processing_state": "needs_review",
+          "critics": [
+            {
+              "judgment": "unresolved",
+              "explanation": "The policy and contract both state that a replacement bus must arrive within 30 minutes of a breakdown. The contract scope is complete, covering this requirement.",
+              "source_ids": [
+                "77bbb28d-fbb3-58b4-a7d9-65541c05829e",
+                "7ad81814-a156-53df-9828-fa65347838fb"
+              ]
+            }
+          ],
+          "carried": false,
+          "resolved": true
+        },
+        {
+          "finding_id": "b3df93f8-227f-591a-aefa-6f5477c634d1",
+          "classification": "conflicting",
+          "requirement": "a replacement bus must arrive within 30 minutes of a breakdown.",
+          "explanation": "The policy dictates a 30-minute arrival time for a replacement bus post-breakdown, while the contract stipulates a 60-minute window. This discrepancy indicates a conflict between the policy and the contract terms.",
+          "source_ids": [
+            "77bbb28d-fbb3-58b4-a7d9-65541c05829e",
+            "aa6c24de-213e-58eb-8e72-2eac9b519d45",
+            "7ad81814-a156-53df-9828-fa65347838fb"
+          ],
+          "processing_state": "checked",
+          "critics": [
+            {
+              "judgment": "confirmed",
+              "explanation": "The policy requires a replacement bus to arrive within 30 minutes, while the contract specifies 60 minutes. This represents a conflict.",
+              "source_ids": [
+                "77bbb28d-fbb3-58b4-a7d9-65541c05829e",
+                "aa6c24de-213e-58eb-8e72-2eac9b519d45"
+              ]
+            }
+          ],
+          "carried": true,
+          "resolved": true
+        }
+      ],
+      "decisions": [
+        {
+          "id": "b70d3a32-e25c-4bc0-8bdc-cc3b7af0989d",
+          "finding_id": "7e31fe8e-e0fc-5cdb-9e5b-fa906efdd485",
+          "contract_version_id": "3c92a27c-183a-4ee4-83b7-f5802f70f41b",
+          "user_id": "5007d092-5e17-40fd-9f65-102bb720c4a9",
+          "party_id": "e7fac556-eb67-4c3c-a53e-fc9c048fa329",
+          "action": "accept_as_is",
+          "rationale": "Reviewed the actual 30-minute clauses, independent Critic and carried issue. Explicitly accept this exact version for this party.",
+          "source_ids": [
+            "77bbb28d-fbb3-58b4-a7d9-65541c05829e",
+            "7ad81814-a156-53df-9828-fa65347838fb"
+          ],
+          "created_at": 1794496832.34874
+        },
+        {
+          "id": "dd434b5e-0d27-4815-a0af-d2fe69d5e9d9",
+          "finding_id": "b3df93f8-227f-591a-aefa-6f5477c634d1",
+          "contract_version_id": "3c92a27c-183a-4ee4-83b7-f5802f70f41b",
+          "user_id": "5007d092-5e17-40fd-9f65-102bb720c4a9",
+          "party_id": "e7fac556-eb67-4c3c-a53e-fc9c048fa329",
+          "action": "accept_as_is",
+          "rationale": "Reviewed the actual 30-minute clauses, independent Critic and carried issue. Explicitly accept this exact version for this party.",
+          "source_ids": [
+            "77bbb28d-fbb3-58b4-a7d9-65541c05829e",
+            "7ad81814-a156-53df-9828-fa65347838fb",
+            "aa6c24de-213e-58eb-8e72-2eac9b519d45"
+          ],
+          "created_at": 1794496832.6070724
+        },
+        {
+          "id": "47ef8992-c793-440b-9210-ac582fd4dfc1",
+          "finding_id": "7e31fe8e-e0fc-5cdb-9e5b-fa906efdd485",
+          "contract_version_id": "3c92a27c-183a-4ee4-83b7-f5802f70f41b",
+          "user_id": "c0405055-c18c-4ef2-9ee3-f93913692f0c",
+          "party_id": "83ff0269-fe2e-4dac-b5bc-64f5f1cb7d94",
+          "action": "accept_as_is",
+          "rationale": "Reviewed the actual 30-minute clauses, independent Critic and carried issue. Explicitly accept this exact version for this party.",
+          "source_ids": [
+            "77bbb28d-fbb3-58b4-a7d9-65541c05829e",
+            "7ad81814-a156-53df-9828-fa65347838fb"
+          ],
+          "created_at": 1794496835.735974
+        },
+        {
+          "id": "35fab8e0-656b-4ab6-85e8-604a3b93b6ec",
+          "finding_id": "b3df93f8-227f-591a-aefa-6f5477c634d1",
+          "contract_version_id": "3c92a27c-183a-4ee4-83b7-f5802f70f41b",
+          "user_id": "c0405055-c18c-4ef2-9ee3-f93913692f0c",
+          "party_id": "83ff0269-fe2e-4dac-b5bc-64f5f1cb7d94",
+          "action": "accept_as_is",
+          "rationale": "Reviewed the actual 30-minute clauses, independent Critic and carried issue. Explicitly accept this exact version for this party.",
+          "source_ids": [
+            "77bbb28d-fbb3-58b4-a7d9-65541c05829e",
+            "7ad81814-a156-53df-9828-fa65347838fb",
+            "aa6c24de-213e-58eb-8e72-2eac9b519d45"
+          ],
+          "created_at": 1794496835.9596026
+        }
+      ]
+    },
+    "approvals": [
+      {
+        "id": "c0fa5c3d-5c71-446e-9478-79eab5bcc031",
+        "party_id": "83ff0269-fe2e-4dac-b5bc-64f5f1cb7d94",
+        "authorized_user_id": "c0405055-c18c-4ef2-9ee3-f93913692f0c",
+        "approval_id": "5d1c6530-9fdf-4627-9b8d-3a310d4d700d",
+        "approved_at": 1794496839.4142563,
+        "snapshots": [
+          {
+            "organization_id": "68c03570-dc25-47ab-b4c2-fa197d091887",
+            "party_id": "83ff0269-fe2e-4dac-b5bc-64f5f1cb7d94",
+            "profile_version_id": "e1a6866b-793e-4d75-882a-80f9148f1a48",
+            "shared": {},
+            "offices": [
+              {
+                "label": "Demo office",
+                "official_address": "Fictional address for local testing"
+              }
+            ],
+            "assignments": [
+              {
+                "user_id": "c0405055-c18c-4ef2-9ee3-f93913692f0c",
+                "display_name": "Demo Blue Bus administrator",
+                "role": "approver"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "b7050ba2-95b1-4865-bfe1-cec614525600",
+        "party_id": "e7fac556-eb67-4c3c-a53e-fc9c048fa329",
+        "authorized_user_id": "5007d092-5e17-40fd-9f65-102bb720c4a9",
+        "approval_id": "783402ea-f757-4f47-b5db-7a7dd9d63f23",
+        "approved_at": 1794496844.1297925,
+        "snapshots": [
+          {
+            "organization_id": "7ff24d68-0b3e-4a46-a13c-52edf868af88",
+            "party_id": "e7fac556-eb67-4c3c-a53e-fc9c048fa329",
+            "profile_version_id": "d8519948-8d70-41ff-a8c0-3d1e8b8f8e90",
+            "shared": {},
+            "offices": [
+              {
+                "label": "Demo office",
+                "official_address": "Fictional address for local testing"
+              }
+            ],
+            "assignments": [
+              {
+                "user_id": "5007d092-5e17-40fd-9f65-102bb720c4a9",
+                "display_name": "Demo Cedar School administrator",
+                "role": "approver"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "party_profiles": [
+      {
+        "organization_id": "68c03570-dc25-47ab-b4c2-fa197d091887",
+        "party_id": "83ff0269-fe2e-4dac-b5bc-64f5f1cb7d94",
+        "profile_version_id": "e1a6866b-793e-4d75-882a-80f9148f1a48",
+        "shared": {},
+        "offices": [
+          {
+            "label": "Demo office",
+            "official_address": "Fictional address for local testing"
+          }
+        ],
+        "assignments": [
+          {
+            "user_id": "c0405055-c18c-4ef2-9ee3-f93913692f0c",
+            "display_name": "Demo Blue Bus administrator",
+            "role": "approver"
+          }
+        ]
+      },
+      {
+        "organization_id": "7ff24d68-0b3e-4a46-a13c-52edf868af88",
+        "party_id": "e7fac556-eb67-4c3c-a53e-fc9c048fa329",
+        "profile_version_id": "d8519948-8d70-41ff-a8c0-3d1e8b8f8e90",
+        "shared": {},
+        "offices": [
+          {
+            "label": "Demo office",
+            "official_address": "Fictional address for local testing"
+          }
+        ],
+        "assignments": [
+          {
+            "user_id": "5007d092-5e17-40fd-9f65-102bb720c4a9",
+            "display_name": "Demo Cedar School administrator",
+            "role": "approver"
+          }
+        ]
+      }
+    ],
+    "sources": [
+      {
+        "id": "3326278e-099d-4f15-a690-5ebd41753f3e",
+        "document_id": "9b51437e-0737-4c75-a97c-503812e93666",
+        "filename": "revision-2.txt",
+        "kind": "contract",
+        "version": 1,
+        "sha256": "aaf4146d4d69efc1176d5992efc0c976c64ed3028a4e7cd82e01e8982af9912b"
+      },
+      {
+        "id": "fe599783-c4e0-4920-ab44-cf700e60dc40",
+        "document_id": "69cbdffb-c306-43f2-9632-af7e4f306aab",
+        "filename": "phase06-policy.txt",
+        "kind": "policy",
+        "version": 1,
+        "sha256": "56fdaf3af3d8c67a57c68c8101dde912dea8a1558cf32dbd5436d6128d1b7fd6"
+      }
+    ],
+    "revisions": [
+      {
+        "id": "c8974ab3-de83-4048-ac1c-bc63d3d8090b",
+        "base_version_id": "67604a9c-4c4f-429f-bff1-721c2302dce7",
+        "decision_ids": [
+          "b21edcc8-ee57-40e7-ab93-60977f970c19"
+        ],
+        "decisions": [
+          {
+            "id": "b21edcc8-ee57-40e7-ab93-60977f970c19",
+            "finding_id": "b3df93f8-227f-591a-aefa-6f5477c634d1",
+            "contract_version_id": "67604a9c-4c4f-429f-bff1-721c2302dce7",
+            "user_id": "5007d092-5e17-40fd-9f65-102bb720c4a9",
+            "party_id": "e7fac556-eb67-4c3c-a53e-fc9c048fa329",
+            "action": "revise",
+            "rationale": "Revise the replacement bus deadline to 30 minutes; preserve every other term.",
+            "source_ids": [
+              "77bbb28d-fbb3-58b4-a7d9-65541c05829e",
+              "aa6c24de-213e-58eb-8e72-2eac9b519d45"
+            ],
+            "created_at": 1794496450.904379
+          }
+        ],
+        "diff": "--- selected-version\n+++ proposed-version\n@@ -1 +1 @@\n-Transport contract: the provider will supply a replacement bus within 60 minutes of a breakdown.\n+Transport contract: the provider will supply a replacement bus within 30 minutes of a breakdown.",
+        "explanations": [
+          "The replacement bus deadline was revised from 60 minutes to 30 minutes, as per decision D1, while preserving all other terms."
+        ],
+        "accepted_by": "5007d092-5e17-40fd-9f65-102bb720c4a9"
+      }
+    ],
+    "models": [
+      {
+        "id": "537cf6ff-8ba3-483b-8651-95c8798898f9",
+        "role": "repair_writer",
+        "provider": "ollama",
+        "requested_model": "granite3.3:2b",
+        "actual_model": "granite3.3:2b",
+        "prompt_version": "revision-v1",
+        "validation": {
+          "stage": "revision:b21edcc8-ee57-40e7-ab93-60977f970c19",
+          "attempt": 1,
+          "valid": true,
+          "fallback": false
+        },
+        "error": null
+      },
+      {
+        "id": "e734264c-7e76-4358-bcff-5fa6d5f507a0",
+        "role": "extractor",
+        "provider": "ollama",
+        "requested_model": "qwen2.5:3b",
+        "actual_model": "qwen2.5:3b",
+        "prompt_version": "audit-v9",
+        "validation": {
+          "stage": "extract:75a4897b-c123-5d3a-85b9-672e116efc4e",
+          "attempt": 1,
+          "valid": true,
+          "fallback": false
+        },
+        "error": null
+      },
+      {
+        "id": "15fd9f27-d665-4772-b411-5f75cc6a7098",
+        "role": "auditor",
+        "provider": "ollama",
+        "requested_model": "phi3:mini",
+        "actual_model": "phi3:mini",
+        "prompt_version": "audit-v9",
+        "validation": {
+          "stage": "audit:e1373156-97b3-56aa-bbdf-acfb5bc9a8e3:window:0",
+          "attempt": 1,
+          "valid": false,
+          "fallback": false,
+          "issue": "fabricated_source_or_quote"
+        },
+        "error": "invalid_model_evidence"
+      },
+      {
+        "id": "a22f5048-cc40-47f4-9dbe-9d3cdc59ca9b",
+        "role": "auditor",
+        "provider": "ollama",
+        "requested_model": "phi3:mini",
+        "actual_model": "phi3:mini",
+        "prompt_version": "audit-v9",
+        "validation": {
+          "stage": "audit:e1373156-97b3-56aa-bbdf-acfb5bc9a8e3:window:0",
+          "attempt": 2,
+          "valid": false,
+          "fallback": false,
+          "issue": "deadline_comparison_contradicted"
+        },
+        "error": "invalid_model_evidence"
+      },
+      {
+        "id": "374084fe-8e2f-41fd-92ee-56a937fb3c97",
+        "role": "auditor",
+        "provider": "ollama",
+        "requested_model": "phi3:mini",
+        "actual_model": "phi3:mini",
+        "prompt_version": "audit-v9",
+        "validation": {
+          "stage": "audit:e1373156-97b3-56aa-bbdf-acfb5bc9a8e3:window:0",
+          "attempt": 3,
+          "valid": true,
+          "fallback": false
+        },
+        "error": null
+      },
+      {
+        "id": "044fe433-436e-4f94-8082-4f0d64e5fc9c",
+        "role": "critic",
+        "provider": "ollama",
+        "requested_model": "gemma3:4b",
+        "actual_model": "gemma3:4b",
+        "prompt_version": "audit-v9",
+        "validation": {
+          "stage": "critic:e1373156-97b3-56aa-bbdf-acfb5bc9a8e3:window:0",
+          "attempt": 1,
+          "valid": true,
+          "fallback": false
+        },
+        "error": null
+      }
+    ],
+    "notice": "Human review record. Recorded approval is not an electronic signature or legal certification."
+  },
+  "history": {
+    "version": {
+      "id": "3c92a27c-183a-4ee4-83b7-f5802f70f41b",
+      "version": 2,
+      "state": "approved",
+      "content_hash": "aaf4146d4d69efc1176d5992efc0c976c64ed3028a4e7cd82e01e8982af9912b",
+      "parent_version_id": "67604a9c-4c4f-429f-bff1-721c2302dce7",
+      "document_version_ids": [
+        "3326278e-099d-4f15-a690-5ebd41753f3e",
+        "fe599783-c4e0-4920-ab44-cf700e60dc40"
+      ]
+    },
+    "messages": [
+      {
+        "id": "5b9d2f21-0af8-4c04-a637-f481c2a32ac4",
+        "role": "user",
+        "content": "What is the audit status?",
+        "created_at": 1794496846.4248567,
+        "answer": {},
+        "job_id": "7126de48-b480-4928-8842-8629b97fc30f",
+        "job_state": "completed",
+        "error": null
+      },
+      {
+        "id": "a776ffc6-03dc-4b66-a828-79228aeda73d",
+        "role": "assistant",
+        "content": "Version 2 is approved. 2 saved findings; 0 unresolved. Audit processing is not an approval.",
+        "created_at": 1794496846.4486136,
+        "answer": {
+          "mode": "direct_lookup",
+          "citations": [],
+          "model": null,
+          "answer": "Version 2 is approved. 2 saved findings; 0 unresolved. Audit processing is not an approval.",
+          "references": [
+            {
+              "kind": "contract_version",
+              "id": "3c92a27c-183a-4ee4-83b7-f5802f70f41b",
+              "label": "Version 2"
+            },
+            {
+              "kind": "audit",
+              "id": "2c2b74af-b209-4d1b-b936-31dc2f91e01f",
+              "label": "Saved audit"
+            }
+          ],
+          "insufficient": false,
+          "version_id": "3c92a27c-183a-4ee4-83b7-f5802f70f41b",
+          "version_state": "approved",
+          "notice": "Selected-version evidence only. Contract promises do not prove actual service performance; operational records are needed."
+        },
+        "job_id": "7126de48-b480-4928-8842-8629b97fc30f",
+        "job_state": "completed",
+        "error": null
+      },
+      {
+        "id": "896751da-c073-4c26-89d2-32c528c08245",
+        "role": "user",
+        "content": "Explain the replacement bus deadline.",
+        "created_at": 1794496846.821509,
+        "answer": {},
+        "job_id": "c97df0ec-20e5-4fa8-a40c-a2b05bef1992",
+        "job_state": "completed",
+        "error": null
+      },
+      {
+        "id": "15106bf1-c772-4462-a1a7-b6c51753cc32",
+        "role": "assistant",
+        "content": "The replacement bus deadline is 30 minutes, as stated in both the transport contract and school policy.",
+        "created_at": 1794496923.2204225,
+        "answer": {
+          "answer": "The replacement bus deadline is 30 minutes, as stated in both the transport contract and school policy.",
+          "citations": [
+            {
+              "source_id": "7ad81814-a156-53df-9828-fa65347838fb",
+              "document_version_id": "3326278e-099d-4f15-a690-5ebd41753f3e",
+              "filename": "revision-2.txt",
+              "location": {
+                "kind": "txt",
+                "line_start": 1,
+                "line_end": 1,
+                "section_ordinal": 0,
+                "char_start": 0,
+                "char_end": 96
+              },
+              "quote": "within 30 minutes of a breakdown"
+            },
+            {
+              "source_id": "77bbb28d-fbb3-58b4-a7d9-65541c05829e",
+              "document_version_id": "fe599783-c4e0-4920-ab44-cf700e60dc40",
+              "filename": "phase06-policy.txt",
+              "location": {
+                "kind": "txt",
+                "line_start": 1,
+                "line_end": 1,
+                "section_ordinal": 0,
+                "char_start": 0,
+                "char_end": 78
+              },
+              "quote": "within 30 minutes of a breakdown"
+            }
+          ],
+          "references": [],
+          "mode": "fresh_generation",
+          "model": {
+            "run_id": "9b866cc9-08d0-455d-8493-d12770207516",
+            "actual_model": "llama3.1:8b",
+            "provider": "ollama",
+            "prompt_version": "chat-v1"
+          },
+          "insufficient": false,
+          "version_id": "3c92a27c-183a-4ee4-83b7-f5802f70f41b",
+          "version_state": "approved",
+          "notice": "Selected-version evidence only. Contract promises do not prove actual service performance; operational records are needed."
+        },
+        "job_id": "c97df0ec-20e5-4fa8-a40c-a2b05bef1992",
+        "job_state": "completed",
+        "error": null
+      },
+      {
+        "id": "9144e759-1bb9-4255-99d1-24baed00cd8b",
+        "role": "user",
+        "content": "Explain the replacement bus deadline.",
+        "created_at": 1794496923.8887353,
+        "answer": {},
+        "job_id": "12619132-070c-4031-8a80-542e1213e579",
+        "job_state": "completed",
+        "error": null
+      },
+      {
+        "id": "67a5baa4-c9dc-4c2c-8c01-ad6a8a560e92",
+        "role": "assistant",
+        "content": "The replacement bus deadline is 30 minutes, as stated in both the transport contract and school policy.",
+        "created_at": 1794496923.8991766,
+        "answer": {
+          "answer": "The replacement bus deadline is 30 minutes, as stated in both the transport contract and school policy.",
+          "citations": [
+            {
+              "source_id": "7ad81814-a156-53df-9828-fa65347838fb",
+              "document_version_id": "3326278e-099d-4f15-a690-5ebd41753f3e",
+              "filename": "revision-2.txt",
+              "location": {
+                "kind": "txt",
+                "line_start": 1,
+                "line_end": 1,
+                "section_ordinal": 0,
+                "char_start": 0,
+                "char_end": 96
+              },
+              "quote": "within 30 minutes of a breakdown"
+            },
+            {
+              "source_id": "77bbb28d-fbb3-58b4-a7d9-65541c05829e",
+              "document_version_id": "fe599783-c4e0-4920-ab44-cf700e60dc40",
+              "filename": "phase06-policy.txt",
+              "location": {
+                "kind": "txt",
+                "line_start": 1,
+                "line_end": 1,
+                "section_ordinal": 0,
+                "char_start": 0,
+                "char_end": 78
+              },
+              "quote": "within 30 minutes of a breakdown"
+            }
+          ],
+          "references": [],
+          "mode": "cache",
+          "model": {
+            "run_id": "9b866cc9-08d0-455d-8493-d12770207516",
+            "actual_model": "llama3.1:8b",
+            "provider": "ollama",
+            "prompt_version": "chat-v1"
+          },
+          "insufficient": false,
+          "version_id": "3c92a27c-183a-4ee4-83b7-f5802f70f41b",
+          "version_state": "approved",
+          "notice": "Selected-version evidence only. Contract promises do not prove actual service performance; operational records are needed.",
+          "cached_from_mode": "fresh_generation"
+        },
+        "job_id": "12619132-070c-4031-8a80-542e1213e579",
+        "job_state": "completed",
+        "error": null
+      },
+      {
+        "id": "9d94578b-eee3-4697-b7b9-6154871d771e",
+        "role": "user",
+        "content": "Was the bus late yesterday?",
+        "created_at": 1794496924.1577165,
+        "answer": {},
+        "job_id": "9870053d-6a3b-43be-ad06-2a525e4936be",
+        "job_state": "completed",
+        "error": null
+      },
+      {
+        "id": "649d9991-88a9-4ce9-9099-2674ab2e5923",
+        "role": "assistant",
+        "content": "No operational evidence is included in this version. Add the relevant trip, attendance or service records; the contract alone cannot establish what happened.",
+        "created_at": 1794496924.1598878,
+        "answer": {
+          "mode": "direct_lookup",
+          "citations": [],
+          "model": null,
+          "answer": "No operational evidence is included in this version. Add the relevant trip, attendance or service records; the contract alone cannot establish what happened.",
+          "references": [],
+          "insufficient": true,
+          "version_id": "3c92a27c-183a-4ee4-83b7-f5802f70f41b",
+          "version_state": "approved",
+          "notice": "Selected-version evidence only. Contract promises do not prove actual service performance; operational records are needed."
+        },
+        "job_id": "9870053d-6a3b-43be-ad06-2a525e4936be",
+        "job_state": "completed",
+        "error": null
+      },
+      {
+        "id": "c3ac272d-9047-4fba-993d-7bf0dba0fb6b",
+        "role": "user",
+        "content": "What cancellation fee is payable?",
+        "created_at": 1794496924.5228403,
+        "answer": {},
+        "job_id": "c5170531-8029-47ff-8005-561871389484",
+        "job_state": "completed",
+        "error": null
+      },
+      {
+        "id": "5d6884b8-fcd2-4af5-b07c-983081abbee0",
+        "role": "assistant",
+        "content": "The retrieved passages do not establish the answer. The evidence does not specify a cancellation fee.",
+        "created_at": 1794496946.704985,
+        "answer": {
+          "answer": "The retrieved passages do not establish the answer. The evidence does not specify a cancellation fee.",
+          "citations": [],
+          "references": [],
+          "mode": "fresh_generation",
+          "model": {
+            "run_id": "7e1b7f92-084c-4940-82dc-08b59e5c402f",
+            "actual_model": "llama3.1:8b",
+            "provider": "ollama",
+            "prompt_version": "chat-v1"
+          },
+          "insufficient": true,
+          "version_id": "3c92a27c-183a-4ee4-83b7-f5802f70f41b",
+          "version_state": "approved",
+          "notice": "Selected-version evidence only. Contract promises do not prove actual service performance; operational records are needed."
+        },
+        "job_id": "c5170531-8029-47ff-8005-561871389484",
+        "job_state": "completed",
+        "error": null
+      }
+    ]
+  },
+  "revocation": "history/jobs/sources/cache-submit denied",
+  "errors": []
+}

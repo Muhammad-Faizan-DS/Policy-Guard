@@ -48,6 +48,7 @@ ENV HF_HOME=/tmp/hf_cache \
 # App data paths, read by config.py (each falls back to the local path when
 # the env var is unset, so non-Docker runs are unaffected).
 ENV CHROMA_DIR=/tmp/chroma_db \
+    POLICYGUARD_DATA_DIR=/tmp/policyguard_data \
     CHECKPOINT_DB=/tmp/checkpoints.db \
     LOG_DIR=/tmp/logs \
     KG_FILE=/tmp/knowledge_graph.json \

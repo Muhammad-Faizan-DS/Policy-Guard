@@ -53,7 +53,8 @@ async def semantic_search(request: SearchRequest) -> SearchResponse:
         # Stage 1 — bi-encoder retrieval
         candidates = vs.semantic_search(
             query=request.query,
-            n_results=request.n_results if not request.rerank else max(request.n_results, 20),
+            n_results=request.n_results,
+            rerank=request.rerank,
         )
     except Exception as exc:
         logger.error("Semantic search failed: %s", exc)
@@ -61,29 +62,6 @@ async def semantic_search(request: SearchRequest) -> SearchResponse:
             status_code=500,
             detail=f"Search error: {exc}",
         )
-
-    # Stage 2 — optional cross-encoder reranking
-    if request.rerank and candidates:
-        try:
-            from rag.reranker import get_reranker
-
-            reranker = get_reranker()
-            if reranker.is_available:
-                candidates = reranker.rerank(
-                    query=request.query,
-                    candidates=candidates,
-                    text_key="summary",
-                )
-                # Trim to requested count after reranking
-                candidates = candidates[: request.n_results]
-            else:
-                logger.info("Cross-encoder unavailable; returning bi-encoder results.")
-                candidates = candidates[: request.n_results]
-        except Exception as exc:
-            logger.warning("Reranking failed, falling back to bi-encoder results: %s", exc)
-            candidates = candidates[: request.n_results]
-    else:
-        candidates = candidates[: request.n_results]
 
     # Build response models
     results = [

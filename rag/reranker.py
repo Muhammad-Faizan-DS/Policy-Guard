@@ -72,6 +72,7 @@ class CrossEncoderReranker:
         query: str,
         candidates: list[dict],
         text_key: str = "summary",
+        top_k: int | None = None,
     ) -> list[dict]:
         """Score and rerank candidate documents against a query.
 
@@ -94,6 +95,9 @@ class CrossEncoderReranker:
             If the model is unavailable, candidates are returned unchanged
             (capped to ``top_k``).
         """
+        limit = top_k if top_k is not None else self._top_k
+        if limit < 1:
+            raise ValueError("top_k must be positive")
         if not candidates:
             logger.debug("Rerank called with empty candidate list.")
             return []
@@ -104,7 +108,7 @@ class CrossEncoderReranker:
                 "Cross-encoder unavailable; returning top %d candidates unranked.",
                 self._top_k,
             )
-            return candidates[: self._top_k]
+            return candidates[:limit]
 
         # Build (query, document_text) pairs for joint scoring
         pairs: list[list[str]] = []
@@ -125,7 +129,7 @@ class CrossEncoderReranker:
                 "Returning candidates unranked.",
                 exc,
             )
-            return candidates[: self._top_k]
+            return candidates[:limit]
 
         # Attach scores and sort descending
         scored_candidates = []
@@ -136,7 +140,7 @@ class CrossEncoderReranker:
 
         scored_candidates.sort(key=lambda c: c["rerank_score"], reverse=True)
 
-        top_results = scored_candidates[: self._top_k]
+        top_results = scored_candidates[:limit]
         logger.info(
             "Reranked %d candidates → top %d (best score: %.4f, worst: %.4f).",
             len(candidates),

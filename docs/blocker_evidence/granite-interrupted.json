@@ -1,0 +1,64 @@
+{
+  "started_at": "2026-11-05T05:33:24.154379+00:00",
+  "role": "repair_writer",
+  "profile": "offline",
+  "provider": "ollama",
+  "requested_model": "granite3.3:2b",
+  "prompt_version": "bus-v1",
+  "source_versions": {
+    "P1": "School policy v1: a replacement bus must arrive within 30 minutes of a breakdown.",
+    "C1": "Transport contract v1: the provider will supply a replacement bus within 60 minutes of a breakdown.",
+    "D1": "Fictional human decision v1: revise the contract deadline to 30 minutes; change no other term."
+  },
+  "budgets": {
+    "context_tokens": 4096,
+    "output_tokens": 512,
+    "timeout_seconds": 120,
+    "temperature": 0,
+    "local_threads": 4
+  },
+  "input_sha256": "12d5cb73c10b35e1ac2f2fda61e7419c59d81ebbbc034012dc466bd77f8b3e20",
+  "runs": [
+    {
+      "index": 0,
+      "condition": "cold",
+      "started_at": "2026-11-05T05:33:25.750996+00:00",
+      "status": "failed_request",
+      "error_type": "TimeoutError",
+      "wall_seconds": 20603.8214
+    }
+  ],
+  "status": "blocked",
+  "blockers": [
+    "remaining_runs_not_attempted_after_request_failure"
+  ],
+  "quality_scope": "synthetic_fixture_checks_only",
+  "installed_model": {
+    "name": "granite3.3:2b",
+    "model": "granite3.3:2b",
+    "modified_at": "2026-11-05T10:23:17.3054765+05:00",
+    "size": 1545321637,
+    "digest": "07bd1f170855240f9e162bf54ea494a8bc1c73d8cbd1365d7fccbeb7d2504947",
+    "details": {
+      "parent_model": "/Users/ollama/.ollama/models/blobs/sha256-ac71e9e32c0bea919b409c5918f69ca74339854b0319c5065e4e9fb6d95c4852",
+      "format": "gguf",
+      "family": "granite",
+      "families": [
+        "granite"
+      ],
+      "parameter_size": "2.5B",
+      "quantization_level": "Q4_K_M",
+      "context_length": 131072,
+      "embedding_length": 2048,
+      "runner": "ggml"
+    },
+    "capabilities": [
+      "completion",
+      "tools"
+    ]
+  },
+  "license_sha256": "4a99a6dd617d9f901f29fe91925d5032600fcd78f315a9fa78c1667c950a3a5f",
+  "license_file": "docs\\model_licenses\\granite3.3-2b-07bd1f170855.txt",
+  "cleanup": "requested_own_model_unload",
+  "finished_at": "2026-11-05T11:16:38.858205+00:00"
+}

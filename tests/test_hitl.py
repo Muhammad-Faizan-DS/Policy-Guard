@@ -92,8 +92,8 @@ class TestWeakRetrievalTriggersReview:
 
         assert result["requires_human_review"] is False
 
-    def test_missing_retrieval_score_does_not_flag(self, monkeypatch):
-        # None (retrieval unavailable/empty) must NOT be treated as weak.
+    def test_missing_retrieval_score_requires_review(self, monkeypatch):
+        # Phase 2 fails closed when retrieval is unavailable or empty.
         monkeypatch.setattr(agent, "is_llm_ready", lambda: True)
         monkeypatch.setattr(agent, "_create_llm", lambda: _fake_llm("Report, no marker."))
         monkeypatch.setattr(agent, "_best_retrieval_score", lambda q: None)
@@ -101,7 +101,7 @@ class TestWeakRetrievalTriggersReview:
         state = {"messages": [HumanMessage(content="Question")], "iterations": 0}
         result = agent_node(state)
 
-        assert result["requires_human_review"] is False
+        assert result["requires_human_review"] is True
 
 
 class TestBestRetrievalScore:
@@ -133,7 +133,7 @@ class TestCriticFailedAfterRetriesEscalates:
         assert critic_condition(state) == "agent"
 
     def test_failed_after_retries_escalates_to_human(self):
-        state = {"critic_status": "FAILED", "iterations": 3}
+        state = {"critic_status": "FAILED", "iterations": 3, "critic_revisions": 1}
         assert critic_condition(state) == "human_gatekeeper"
 
     def test_passed_with_no_review_ends(self):
@@ -144,14 +144,15 @@ class TestCriticFailedAfterRetriesEscalates:
         state = {"critic_status": "PASSED", "iterations": 3, "requires_human_review": True}
         assert critic_condition(state) == "human_gatekeeper"
 
-    def test_already_approved_never_reinterrupts(self):
+    def test_old_approval_cannot_bypass_failed_critic(self):
         state = {
             "critic_status": "FAILED",
             "iterations": 3,
             "requires_human_review": True,
             "human_approved": True,
+            "critic_revisions": 1,
         }
-        assert critic_condition(state) == agent.END
+        assert critic_condition(state) == "human_gatekeeper"
 
 
 def test_self_reported_confidence_parses_number():

@@ -1,0 +1,20 @@
+{
+  "date": "2026-10-31",
+  "phase": "03",
+  "status": "verified",
+  "backend_tests": 48,
+  "backend_seconds": 233.01,
+  "browser_journeys": 2,
+  "browser_total_seconds": 57.1,
+  "browser_search_observations_ms": [
+    2112,
+    2095
+  ],
+  "performance_benchmark": false,
+  "embedding_model": "sentence-transformers/all-MiniLM-L6-v2",
+  "embedding_runtime": "local ONNX CPU",
+  "index_owner": "single worker process",
+  "generation_calls": 0,
+  "schema": "0003_sources",
+  "full_system_release": "not_ready"
+}

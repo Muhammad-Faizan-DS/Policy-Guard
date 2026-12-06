@@ -1,4 +1,33 @@
-# 🛡️ Multi-Agent Compliance Auditor
+# PolicyGuard AI — Multi-Agent Compliance Auditor
+
+PolicyGuard compares a contract with the policies of the organizations signing it. A reviewer can open the source passage behind a finding, inspect a revised clause, and export the version both parties approved.
+
+For a course demonstration, follow the [local setup](docs/SETUP_AND_TROUBLESHOOTING.md) and [five-minute walkthrough](docs/FIVE_MINUTE_DEMO.md). In an agreement, **Sources → Analyze policy change** compares policy versions against earlier approvals. **Review → What-if scenario** lets the reviewer enter a hypothetical breakdown and arrival time and see whether a cited deadline would be met.
+
+> **Release status on 24 November 2026 — NOT READY.** Cited answers exceeded the laptop latency target and a whole-host network-disconnect test remains open. The evaluation report gives per-variant scores on fictional contracts, validation failures, sample sizes and label limitations. [Evaluation report](docs/EVALUATION_REPORT.md) · [Release gates](docs/RELEASE_STATUS.md)
+
+> **Active specification:** Development follows the supplied [PolicyGuard v3 B2B architecture](docs/ARCHITECTURE.md), Phase 00–08 sequence. Use the [foundation setup](docs/PHASE_01_FOUNDATION.md), [account guide](docs/PHASE_02_ACCOUNTS.md), [source guide](docs/PHASE_03_SOURCES.md), [audit setup](docs/PHASE_04_AUDITS.md) and [review guide](docs/PHASE_05_REVIEWS.md). Cloud stays disabled until explicitly configured and permitted. See [project state](docs/PROJECT_STATE.md) and [acceptance ledger](docs/ACCEPTANCE.md). The older notes below describe preserved legacy work.
+
+> **Preserved legacy development note (superseded numbering):** Old Phase 1 adds preserved originals, document versions and exact evidence retrieval in the **Document RAG Ingestion** tab. See [legacy setup, API examples and verification](docs/PHASE_1_FOUNDATION.md). Its framework is a 12-clause historical GDPR Article 13 subset; independent human/legal review is pending. The inherited audit workflow still has the critic/review limitations documented in [old Phase 0](docs/PHASE_0_BASELINE.md); it must not be treated as verified compliance certification.
+
+## Active v3 application
+
+The supported academic prototype is the local React + FastAPI + SQLite application under `frontend/` and `backend/app/`. It handles fictional B2B policy/contract evidence, citations, human review, versioned revisions, two-party approvals, scoped chat and exports. It is not legal advice, compliance certification, an electronic signature or a production deployment. Current release decision and measured limits are in [release status](docs/RELEASE_STATUS.md); work-to-evidence mapping is in [the requirement matrix](docs/REQUIREMENT_MATRIX.md).
+
+For setup, follow [setup and troubleshooting](docs/SETUP_AND_TROUBLESHOOTING.md). From PowerShell, start the local development services with:
+
+```powershell
+.\scripts\dev_v3.ps1 -Development
+```
+
+The five-minute presentation flow is [the demo script](docs/FIVE_MINUTE_DEMO.md). Local endpoints and session/CSRF requirements are in [the API guide](docs/API_GUIDE.md). Model mappings and license boundaries are in [the model inventory](docs/MODEL_INVENTORY.md). Actual sample counts and scoring rules are in [the evaluation report](docs/EVALUATION_REPORT.md).
+
+## Historical legacy prototype description
+
+The details below are archived for the original Streamlit prototype. They do **not** describe the active v3 runtime, its model providers, verified features or accepted compliance capabilities. Do not use the legacy claims as the current project description.
+
+<details>
+<summary>Archived Streamlit prototype notes (not the supported v3 application)</summary>
 
 Multi-agent GDPR/SOC 2/HIPAA/PCI-DSS/ISO 27001 compliance auditor with human-in-the-loop review, built on LangGraph.
 
@@ -9,7 +38,7 @@ Compliance review is slow, manual, and error-prone: someone has to read a policy
 - **Real LangGraph `StateGraph`** — four nodes (`agent` auditor, `tools`, `critic`, `human_gatekeeper`) with conditional edges and a SQLite checkpointer, not a single chained prompt.
 - **Genuine tool-calling** — the auditor decides when to call 8 tools, including `search_regulations` (live DuckDuckGo), `lookup_regulation`, `check_compliance`, and `generate_audit_report`.
 - **Two-stage RAG** — dense retrieval over ChromaDB (`all-MiniLM-L6-v2`) pulls 20 candidates, then a cross-encoder (`ms-marco-MiniLM-L-6-v2`) reranks them to the top 5.
-- **Semantic caching** — repeated/near-duplicate queries (cosine ≥ 0.92, 1-hour TTL) are answered from a ChromaDB cache collection instead of re-running the pipeline.
+- **Version-aware evidence caching** — Phase 1 caches embeddings and exact-query retrieval with document/framework versions. The inherited semantic answer-cache module remains available for compatibility, but API audit-answer caching is disabled until verification states can be handled safely.
 - **Knowledge graph with violation detection** — policies are parsed into a NetworkX triplet graph (`REQUIRES`, `PROHIBITS`, …) that detects direct and indirect rule conflicts.
 - **Human-in-the-loop via graph interrupts** — LangGraph `interrupt_before=["human_gatekeeper"]` pauses execution so a reviewer can approve or edit the draft; escalation is driven by observable signals, not a self-graded confidence number.
 - **Fail-loud honesty** — if no LLM is reachable, the system raises `LLMUnavailableError` and every entry point surfaces it (CLI exits non-zero, API returns 503, UI shows an error). It never fabricates an audit.
@@ -154,3 +183,5 @@ docker run -p 8501:8501 -e LLM_PROVIDER=gemini -e GOOGLE_API_KEY=your_key compli
 ## License
 
 MIT
+
+</details>

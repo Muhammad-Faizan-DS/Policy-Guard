@@ -116,8 +116,8 @@ def lookup_regulation(framework: str, section: str = "") -> str:
     """Look up specific articles, sections, or controls from the built-in
     regulatory knowledge base.
 
-    Use this tool to find authoritative information about specific regulatory
-    requirements. Available frameworks: GDPR, SOC 2, HIPAA, PCI-DSS, ISO 27001.
+    These are legacy explanatory summaries, not source-verified legal text.
+    Available frameworks: GDPR, SOC 2, HIPAA, PCI-DSS, ISO 27001.
 
     Args:
         framework: The compliance framework to look up.
@@ -154,6 +154,7 @@ def lookup_regulation(framework: str, section: str = "") -> str:
     if result:
         return (
             f"📋 **{framework_match} — {section}**\n"
+            "Legacy explanatory summary; not source-verified legal text.\n"
             f"**Title:** {result['title']}\n\n"
             f"**Summary:**\n{result['summary']}"
         )
@@ -169,6 +170,7 @@ def lookup_regulation(framework: str, section: str = "") -> str:
             )
         return (
             f"Section '{section}' not found exactly in {framework_match}. "
+            "These related matches are legacy explanatory summaries, not source-verified legal text.\n"
             f"Related matches:\n\n" + "\n\n".join(matches)
         )
 
@@ -237,6 +239,7 @@ def check_compliance(
         f"📋 **Framework:** {framework_match}\n"
         f"📝 **Policy Under Review:**\n{policy_description}\n\n"
         f"━━━ Relevant Regulatory Requirements ━━━\n"
+        "Legacy explanatory summaries; not source-verified legal text.\n"
         f"{relevant_sections_text}\n\n"
         f"━━━ Available Framework Sections ━━━\n"
         f"{', '.join(all_sections)}\n\n"
@@ -533,6 +536,8 @@ def search_uploaded_documents(query: str) -> str:
         from rag.document_ingestor import get_ingestor
         ingestor = get_ingestor()
         results = ingestor.search(query, n_results=5)
+        from rag.legacy_documents import search_legacy_documents
+        results += search_legacy_documents(query, n_results=5)
         if not results:
             return "No matching information found in user-uploaded documents."
             
@@ -542,7 +547,11 @@ def search_uploaded_documents(query: str) -> str:
             page = res["page_number"]
             text = res["text"]
             score = res["similarity_score"]
-            formatted.append(f"[{i}] File: {source} (Page {page}, Similarity: {score:.2f})\n    {text}")
+            location = res.get("location") or {"page": page}
+            provenance = res.get("provenance", res.get("scope", "uploaded_policy"))
+            citation = res.get("chunk_id", "legacy-unversioned: citation validation unavailable")
+            formatted.append(f"[{i}] File: {source} (Location: {location}, Similarity: {score:.2f})\n"
+                             f"    Scope: {provenance}; Source: {citation}\n    {text}")
             
         return "\n\n".join(formatted)
     except Exception as e:
@@ -562,5 +571,3 @@ ALL_TOOLS = [
     detect_kg_violations,
     search_uploaded_documents,
 ]
-
-

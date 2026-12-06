@@ -1,0 +1,22 @@
+{
+  "date": "2026-10-29",
+  "trace": "hybrid-explainer-3b-4d42e800.json",
+  "trace_sha256": "fd3c2ec803b49417ff5439cfd3546bbeb526fa849a37798c6ab7484b65e5e667",
+  "review_method": "Coding assistant inspected generated answers against persisted fictional sources; not independent human review",
+  "baseline_indices": [0, 1, 2, 3],
+  "baseline_accepted": 0,
+  "baseline_issue": "The answer omits both deadlines; explanation and citations are correct",
+  "additional_cases": [
+    {"index": 4, "case_id": "different-deadlines", "basic_factual_comparison_acceptable": true, "note": "15 and 45 minutes attributed correctly; generic explanation"},
+    {"index": 5, "case_id": "stricter-contract", "basic_factual_comparison_acceptable": true, "note": "90 and 30 minutes attributed correctly; stricter relationship not explicitly explained"},
+    {"index": 6, "case_id": "equal-deadlines", "basic_factual_comparison_acceptable": false, "note": "Incorrectly says no unit is specified although minutes appear in both sources"},
+    {"index": 7, "case_id": "missing-contract-deadline", "basic_factual_comparison_acceptable": true, "note": "Correctly says no specified deadline; original screening regex had a false negative, corrected separately"},
+    {"index": 8, "case_id": "hotel-hours", "basic_factual_comparison_acceptable": false, "note": "Claims both deadlines are 24 hours while also attributing 12 hours to P1; contradictory"}
+  ],
+  "original_automated_screen_passes": 4,
+  "additional_basic_comparisons_acceptable": 3,
+  "additional_case_count": 5,
+  "candidate_approved": false,
+  "mapping_changed": false,
+  "raw_trace_modified": false
+}

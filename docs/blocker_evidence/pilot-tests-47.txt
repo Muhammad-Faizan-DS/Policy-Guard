@@ -1,0 +1,12 @@
+============================= test session starts =============================
+platform win32 -- Python 3.13.3, pytest-9.1.1, pluggy-1.6.0
+rootdir: C:\Users\hafiz\OneDrive\Desktop\gen ai\compliance-audit-agent
+configfile: pytest.ini
+plugins: anyio-4.14.1, langsmith-0.9.3, asyncio-1.4.0, cov-7.1.0
+asyncio: mode=Mode.STRICT, debug=False, asyncio_default_fixture_loop_scope=None, asyncio_default_test_loop_scope=function
+collected 47 items
+
+tests\test_phase00.py ........................................           [ 85%]
+tests\test_explainer_grounding.py .......                                [100%]
+
+============================= 47 passed in 4.21s ==============================

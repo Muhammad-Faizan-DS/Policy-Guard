@@ -1,0 +1,214 @@
+{
+  "collected_at": "2026-10-23T09:30:49.140540+00:00",
+  "hardware": {
+    "installed_ram_bytes": 17027801088,
+    "os_version": "10.0.26200",
+    "cpu": [
+      {
+        "Name": "Intel(R) Core(TM) i7-8550U CPU @ 1.80GHz",
+        "NumberOfCores": 4,
+        "NumberOfLogicalProcessors": 8
+      }
+    ],
+    "os": "Microsoft Windows 11 Pro",
+    "graphics": [
+      {
+        "Name": "Intel(R) UHD Graphics 620",
+        "AdapterRAM": 1073741824,
+        "DriverVersion": "31.0.101.2135"
+      }
+    ],
+    "model": "20L7CTO1WW",
+    "available_ram_bytes": 6435995648,
+    "product": "ThinkPad T480s",
+    "vendor": "LENOVO",
+    "classification": "local_target_t480s"
+  },
+  "disk": {
+    "C:\\": {
+      "total_bytes": 223194890240,
+      "free_bytes": 24091090944
+    },
+    "E:\\": {
+      "total_bytes": 31457275904,
+      "free_bytes": 21337141248
+    }
+  },
+  "runtimes": {
+    "python": "3.13.3",
+    "node": "v22.19.0",
+    "npm": "10.9.3"
+  },
+  "packages": {
+    "httpx": "0.28.1",
+    "PyYAML": "6.0.3",
+    "python-dotenv": "1.2.2",
+    "jsonschema": "4.26.0",
+    "fastapi": "0.139.0",
+    "uvicorn": "0.49.0",
+    "pydantic": "2.13.4",
+    "SQLAlchemy": "2.0.51",
+    "alembic": null,
+    "langgraph": "1.2.6",
+    "langgraph-checkpoint-sqlite": "3.1.0",
+    "chromadb": "1.5.9",
+    "sentence-transformers": "5.6.0",
+    "torch": "2.12.1",
+    "pypdf": null,
+    "PyPDF2": "3.0.1",
+    "python-docx": "1.2.0",
+    "pytest": "9.1.1"
+  },
+  "ollama": {
+    "version": {
+      "version": "0.40.8"
+    },
+    "tags": {
+      "models": [
+        {
+          "name": "qwen2.5:3b",
+          "model": "qwen2.5:3b",
+          "modified_at": "2026-10-22T17:12:03.2468121+05:00",
+          "size": 1929912432,
+          "digest": "357c53fb659c5076de1d65ccb0b397446227b71a42be9d1603d46168015c9e4b",
+          "details": {
+            "parent_model": "",
+            "format": "gguf",
+            "family": "qwen2",
+            "families": [
+              "qwen2"
+            ],
+            "parameter_size": "3.1B",
+            "quantization_level": "Q4_K_M",
+            "context_length": 32768,
+            "embedding_length": 2048,
+            "runner": "ggml"
+          },
+          "capabilities": [
+            "completion",
+            "tools"
+          ]
+        },
+        {
+          "name": "llama3.2:3b",
+          "model": "llama3.2:3b",
+          "modified_at": "2026-07-15T16:49:34.6194916+05:00",
+          "size": 2019393189,
+          "digest": "a80c4f17acd55265feec403c7aef86be0c25983ab279d83f3bcd3abbcb5b8b72",
+          "details": {
+            "parent_model": "",
+            "format": "gguf",
+            "family": "llama",
+            "families": [
+              "llama"
+            ],
+            "parameter_size": "3.2B",
+            "quantization_level": "Q4_K_M",
+            "context_length": 131072,
+            "embedding_length": 3072,
+            "runner": "ggml"
+          },
+          "capabilities": [
+            "completion",
+            "tools"
+          ]
+        },
+        {
+          "name": "llama3.1:8b",
+          "model": "llama3.1:8b",
+          "modified_at": "2026-07-15T12:30:28.196607+05:00",
+          "size": 4920753328,
+          "digest": "46e0c10c039e019119339687c3c1757cc81b9da49709a3b3924863ba87ca666e",
+          "details": {
+            "parent_model": "",
+            "format": "gguf",
+            "family": "llama",
+            "families": [
+              "llama"
+            ],
+            "parameter_size": "8.0B",
+            "quantization_level": "Q4_K_M",
+            "context_length": 131072,
+            "embedding_length": 4096,
+            "runner": "ggml"
+          },
+          "capabilities": [
+            "completion",
+            "tools"
+          ]
+        },
+        {
+          "name": "gemma4:latest",
+          "model": "gemma4:latest",
+          "modified_at": "2026-06-28T19:28:20.7902044+05:00",
+          "size": 9608350718,
+          "digest": "c6eb396dbd5992bbe3f5cdb947e8bbc0ee413d7c17e2beaae69f5d569cf982eb",
+          "details": {
+            "parent_model": "",
+            "format": "gguf",
+            "family": "gemma4",
+            "families": [
+              "gemma4"
+            ],
+            "parameter_size": "8.0B",
+            "quantization_level": "Q4_K_M",
+            "context_length": 131072,
+            "embedding_length": 2560,
+            "runner": "ggml"
+          },
+          "capabilities": [
+            "completion",
+            "vision",
+            "audio",
+            "tools",
+            "thinking"
+          ]
+        },
+        {
+          "name": "qwen2.5:0.5b",
+          "model": "qwen2.5:0.5b",
+          "modified_at": "2026-06-28T17:18:49.3518691+05:00",
+          "size": 397821319,
+          "digest": "a8b0c51577010a279d933d14c2a8ab4b268079d44c5c8830c0a93900f1827c67",
+          "details": {
+            "parent_model": "",
+            "format": "gguf",
+            "family": "qwen2",
+            "families": [
+              "qwen2"
+            ],
+            "parameter_size": "494.03M",
+            "quantization_level": "Q4_K_M",
+            "context_length": 32768,
+            "embedding_length": 896,
+            "runner": "ggml"
+          },
+          "capabilities": [
+            "completion",
+            "tools"
+          ]
+        }
+      ]
+    },
+    "ps": {
+      "models": []
+    },
+    "status": "reachable"
+  },
+  "groq": {
+    "key_present": false,
+    "blockers": [
+      "pg_cloud_enabled_not_confirmed",
+      "groq_free_plan_confirmed_not_confirmed",
+      "pg_pilot_cloud_allowed_not_confirmed",
+      "pg_org_a_cloud_allowed_not_confirmed",
+      "pg_org_b_cloud_allowed_not_confirmed",
+      "pg_contract_cloud_allowed_not_confirmed",
+      "pg_document_cloud_allowed_not_confirmed",
+      "missing_groq_key"
+    ],
+    "account_tier": "not_independently_verified",
+    "live_call": "not_attempted"
+  },
+  "acceleration_note": "Graphics inventory is not proof of inference acceleration. Use loaded Ollama size_vram/runtime measurements; an empty ps list gives no inference-device evidence."
+}

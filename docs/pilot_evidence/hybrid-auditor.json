@@ -1,0 +1,27 @@
+{
+  "started_at": "2026-10-22T12:00:18.124840+00:00",
+  "role": "auditor",
+  "profile": "hybrid",
+  "provider": "groq",
+  "requested_model": "openai/gpt-oss-120b",
+  "prompt_version": "bus-v1",
+  "source_versions": {
+    "P1": "School policy v1: a replacement bus must arrive within 30 minutes of a breakdown.",
+    "C1": "Transport contract v1: the provider will supply a replacement bus within 60 minutes of a breakdown.",
+    "D1": "Fictional human decision v1: revise the contract deadline to 30 minutes; change no other term."
+  },
+  "input_sha256": "2f97da0027b7439a358b3097535f478b788cbca630ac2ef1579a697bbf50894e",
+  "runs": [],
+  "status": "blocked",
+  "blockers": [
+    "pg_cloud_enabled_not_confirmed",
+    "groq_free_plan_confirmed_not_confirmed",
+    "pg_pilot_cloud_allowed_not_confirmed",
+    "pg_org_a_cloud_allowed_not_confirmed",
+    "pg_org_b_cloud_allowed_not_confirmed",
+    "pg_contract_cloud_allowed_not_confirmed",
+    "pg_document_cloud_allowed_not_confirmed",
+    "missing_groq_key"
+  ],
+  "quality_scope": "synthetic_fixture_checks_only"
+}

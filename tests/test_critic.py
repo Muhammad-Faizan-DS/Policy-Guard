@@ -30,9 +30,9 @@ class TestParseCriticStatus:
     def test_explicit_passed_marker_on_own_line(self):
         assert parse_critic_status("All good.\nCritic Status: PASSED") == "PASSED"
 
-    def test_last_marker_wins_when_both_present(self):
+    def test_contradictory_markers_require_review(self):
         text = "Critic Status: FAILED\nAfter revision:\nCritic Status: PASSED"
-        assert parse_critic_status(text) == "PASSED"
+        assert parse_critic_status(text) is None
 
     def test_no_marker_returns_none(self):
         assert parse_critic_status("The report looks reasonable overall.") is None
@@ -60,8 +60,8 @@ class TestCriticHonesty:
 
     def test_empty_messages_short_circuits_without_llm(self):
         result = critic_node({"messages": [], "iterations": 0})
-        assert result["critic_status"] == "PASSED"
-        assert result["critic_feedback"] == ""
+        assert result["critic_status"] == "NEEDS_REVIEW"
+        assert result["critic_feedback"]
 
     def test_graph_propagates_error_when_llm_unavailable(self, monkeypatch):
         # End-to-end: the compiled graph must surface the critic's error rather

@@ -1,0 +1,243 @@
+{
+  "started_at": "2026-10-30T06:01:56.779760+00:00",
+  "role": "explainer",
+  "profile": "hybrid",
+  "provider": "ollama",
+  "requested_model": "llama3.1:8b",
+  "prompt_version": "bus-v2",
+  "source_versions": {
+    "P1": "School policy v1: a replacement bus must arrive within 30 minutes of a breakdown.",
+    "C1": "Transport contract v1: the provider will supply a replacement bus within 60 minutes of a breakdown."
+  },
+  "budgets": {
+    "context_tokens": 2048,
+    "output_tokens": 128,
+    "timeout_seconds": 120,
+    "temperature": 0,
+    "local_threads": 4
+  },
+  "input_sha256": "fee72f8c582d76364fd7ae5a91565af7ec251a19b998ef7daa9b100695b66bbc",
+  "runs": [
+    {
+      "index": 0,
+      "condition": "cold",
+      "started_at": "2026-10-30T06:01:59.391406+00:00",
+      "wall_seconds": 60.4056,
+      "http_status": 200,
+      "timings_seconds": {
+        "total_duration": 59.002792,
+        "load_duration": 28.1692767,
+        "prompt_eval_duration": 15.679757,
+        "eval_duration": 15.129246
+      },
+      "tokens": {
+        "prompt_eval_count": 205,
+        "eval_count": 58
+      },
+      "finish_reason": "stop",
+      "loaded_models": [
+        {
+          "name": "llama3.1:8b",
+          "model": "llama3.1:8b",
+          "size": 5313983937,
+          "digest": "46e0c10c039e019119339687c3c1757cc81b9da49709a3b3924863ba87ca666e",
+          "details": {
+            "parent_model": "",
+            "format": "gguf",
+            "family": "llama",
+            "families": [
+              "llama"
+            ],
+            "parameter_size": "8.0B",
+            "quantization_level": "Q4_K_M"
+          },
+          "expires_at": "2026-10-30T11:12:59.7973469+05:00",
+          "size_vram": 0,
+          "context_length": 2048,
+          "runner": "llamacpp"
+        }
+      ],
+      "actual_model": "llama3.1:8b",
+      "content": "{\n  \"answer\": \"P1 has a stricter deadline than C1, with 30 minutes compared to 60 minutes.\",\n  \"source_ids\": [\"P1\", \"C1\"],\n  \"explanation\": \"Both sources have different time limits for replacement bus arrival.\"\n}",
+      "validation": {
+        "valid": true,
+        "issues": []
+      },
+      "status": "passed"
+    },
+    {
+      "index": 1,
+      "condition": "warm",
+      "started_at": "2026-10-30T06:02:59.822667+00:00",
+      "wall_seconds": 17.4365,
+      "http_status": 200,
+      "timings_seconds": {
+        "total_duration": 16.2054475,
+        "load_duration": 0.0288608,
+        "prompt_eval_duration": 0.291602,
+        "eval_duration": 15.875644
+      },
+      "tokens": {
+        "prompt_eval_count": 205,
+        "eval_count": 63
+      },
+      "finish_reason": "stop",
+      "loaded_models": [
+        {
+          "name": "llama3.1:8b",
+          "model": "llama3.1:8b",
+          "size": 5313983937,
+          "digest": "46e0c10c039e019119339687c3c1757cc81b9da49709a3b3924863ba87ca666e",
+          "details": {
+            "parent_model": "",
+            "format": "gguf",
+            "family": "llama",
+            "families": [
+              "llama"
+            ],
+            "parameter_size": "8.0B",
+            "quantization_level": "Q4_K_M"
+          },
+          "expires_at": "2026-10-30T11:13:17.2591391+05:00",
+          "size_vram": 0,
+          "context_length": 2048,
+          "runner": "llamacpp"
+        }
+      ],
+      "actual_model": "llama3.1:8b",
+      "content": "{\n  \"answer\": \"P1 requires a replacement bus to arrive within 30 minutes, while C1 requires it to arrive within 60 minutes.\",\n  \"source_ids\": [\"P1\", \"C1\"],\n  \"explanation\": \"Both sources have different time requirements for replacement bus arrival.\"\n}",
+      "validation": {
+        "valid": true,
+        "issues": []
+      },
+      "status": "passed"
+    },
+    {
+      "index": 2,
+      "condition": "warm",
+      "started_at": "2026-10-30T06:03:17.291843+00:00",
+      "wall_seconds": 16.531,
+      "http_status": 200,
+      "timings_seconds": {
+        "total_duration": 15.5703968,
+        "load_duration": 0.0177696,
+        "prompt_eval_duration": 0.265623,
+        "eval_duration": 15.278669
+      },
+      "tokens": {
+        "prompt_eval_count": 205,
+        "eval_count": 63
+      },
+      "finish_reason": "stop",
+      "loaded_models": [
+        {
+          "name": "llama3.1:8b",
+          "model": "llama3.1:8b",
+          "size": 5313983937,
+          "digest": "46e0c10c039e019119339687c3c1757cc81b9da49709a3b3924863ba87ca666e",
+          "details": {
+            "parent_model": "",
+            "format": "gguf",
+            "family": "llama",
+            "families": [
+              "llama"
+            ],
+            "parameter_size": "8.0B",
+            "quantization_level": "Q4_K_M"
+          },
+          "expires_at": "2026-10-30T11:13:33.822607+05:00",
+          "size_vram": 0,
+          "context_length": 2048,
+          "runner": "llamacpp"
+        }
+      ],
+      "actual_model": "llama3.1:8b",
+      "content": "{\n  \"answer\": \"P1 requires a replacement bus to arrive within 30 minutes, while C1 requires it to arrive within 60 minutes.\",\n  \"source_ids\": [\"P1\", \"C1\"],\n  \"explanation\": \"Both sources have different time requirements for replacement bus arrival.\"\n}",
+      "validation": {
+        "valid": true,
+        "issues": []
+      },
+      "status": "passed"
+    },
+    {
+      "index": 3,
+      "condition": "warm",
+      "started_at": "2026-10-30T06:03:33.834959+00:00",
+      "wall_seconds": 16.5148,
+      "http_status": 200,
+      "timings_seconds": {
+        "total_duration": 15.5606778,
+        "load_duration": 0.0184381,
+        "prompt_eval_duration": 0.263539,
+        "eval_duration": 15.269298
+      },
+      "tokens": {
+        "prompt_eval_count": 205,
+        "eval_count": 63
+      },
+      "finish_reason": "stop",
+      "loaded_models": [
+        {
+          "name": "llama3.1:8b",
+          "model": "llama3.1:8b",
+          "size": 5313983937,
+          "digest": "46e0c10c039e019119339687c3c1757cc81b9da49709a3b3924863ba87ca666e",
+          "details": {
+            "parent_model": "",
+            "format": "gguf",
+            "family": "llama",
+            "families": [
+              "llama"
+            ],
+            "parameter_size": "8.0B",
+            "quantization_level": "Q4_K_M"
+          },
+          "expires_at": "2026-10-30T11:13:50.3500614+05:00",
+          "size_vram": 0,
+          "context_length": 2048,
+          "runner": "llamacpp"
+        }
+      ],
+      "actual_model": "llama3.1:8b",
+      "content": "{\n  \"answer\": \"P1 requires a replacement bus to arrive within 30 minutes, while C1 requires it to arrive within 60 minutes.\",\n  \"source_ids\": [\"P1\", \"C1\"],\n  \"explanation\": \"Both sources have different time requirements for replacement bus arrival.\"\n}",
+      "validation": {
+        "valid": true,
+        "issues": []
+      },
+      "status": "passed"
+    }
+  ],
+  "status": "passed",
+  "blockers": [],
+  "quality_scope": "synthetic_fixture_checks_only",
+  "configured_model": "llama3.2:1b",
+  "candidate_override": true,
+  "installed_model": {
+    "name": "llama3.1:8b",
+    "model": "llama3.1:8b",
+    "modified_at": "2026-07-15T12:30:28.196607+05:00",
+    "size": 4920753328,
+    "digest": "46e0c10c039e019119339687c3c1757cc81b9da49709a3b3924863ba87ca666e",
+    "details": {
+      "parent_model": "",
+      "format": "gguf",
+      "family": "llama",
+      "families": [
+        "llama"
+      ],
+      "parameter_size": "8.0B",
+      "quantization_level": "Q4_K_M",
+      "context_length": 131072,
+      "embedding_length": 4096,
+      "runner": "ggml"
+    },
+    "capabilities": [
+      "completion",
+      "tools"
+    ]
+  },
+  "license_sha256": "0ba8f0e314b4264dfd19df045cde9d4c394a52474bf92ed6a3de22a4ca31a177",
+  "license_file": "docs\\model_licenses\\llama3.1-8b-46e0c10c039e.txt",
+  "cleanup": "requested_own_model_unload",
+  "finished_at": "2026-10-30T06:03:51.341082+00:00"
+}

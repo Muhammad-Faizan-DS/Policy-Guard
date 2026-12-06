@@ -79,6 +79,13 @@ GOOGLE_API_KEY = os.getenv("GOOGLE_API_KEY", "")
 # ──────────────────────────────────────────────
 MAX_ITERATIONS = 15                    # Max ReAct loop iterations
 RECURSION_LIMIT = 30                   # LangGraph recursion guard
+AUDIT_MAX_CALLS = 5                    # extractor, auditor, critic, one revision + critic
+AUDIT_TIMEOUT_SECONDS = 120
+AUDIT_CONTEXT_WINDOW = 8192
+AUDIT_MAX_OUTPUT_TOKENS = 1400
+AUDIT_MAX_INPUT_BYTES = 6000           # conservative upper bound, including schema/instructions
+AUDIT_MAX_DOCUMENT_CHARS = 2400        # full normalized text required for absence assessment
+AUDIT_MAX_REQUIREMENTS = 3
 
 # ──────────────────────────────────────────────
 #  Supported Compliance Frameworks
@@ -165,6 +172,13 @@ HITL_MIN_RERANK_SCORE = 0.0
 UPLOADED_DOCS_COLLECTION = "uploaded_documents"  # Separate ChromaDB collection for user docs
 CHUNK_SIZE = 512                                  # Characters per chunk
 CHUNK_OVERLAP = 50                                # Overlap between chunks
+POLICYGUARD_DATA_DIR = _env_str("POLICYGUARD_DATA_DIR", "./policyguard_data")
+MAX_UPLOAD_BYTES = 10 * 1024 * 1024
+MAX_EXTRACTED_CHARS = 1_000_000
+MAX_DOCUMENT_PAGES = 300
+# Pin the new evidence index; legacy regulation retrieval remains compatible.
+EVIDENCE_EMBEDDING_MODEL = "sentence-transformers/all-MiniLM-L6-v2"
+EVIDENCE_EMBEDDING_REVISION = "1110a243fdf4706b3f48f1d95db1a4f5529b4d41"
 UPLOAD_DIR = _env_str("UPLOAD_DIR", "./uploads")             # Directory for uploaded files
 
 # ──────────────────────────────────────────────

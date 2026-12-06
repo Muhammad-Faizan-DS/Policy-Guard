@@ -1,134 +1,65 @@
-"""
-Document upload and listing endpoints for the Compliance Audit Agent API.
-
-Accepts PDF, DOCX, and TXT files, ingests them into a dedicated ChromaDB
-collection via the document ingestor pipeline, and provides a listing of
-all previously ingested documents.
-"""
-
-import logging
-import os
-
-from fastapi import APIRouter, File, HTTPException, UploadFile
-
+"""Bounded uploads and read-only version/original inspection."""
+from urllib.parse import quote
+from fastapi import APIRouter, File, Form, HTTPException, UploadFile
+from fastapi.responses import Response
+from starlette.concurrency import run_in_threadpool
 from api.schemas import DocumentUploadResponse
-
-logger = logging.getLogger(__name__)
+from config import MAX_UPLOAD_BYTES
+from domain.evidence import EvidenceError
+from rag.document_ingestor import get_ingestor
 
 router = APIRouter(prefix="/api/v1", tags=["Documents"])
 
-# Allowed MIME types mapped to document types
-_ALLOWED_EXTENSIONS: dict[str, str] = {
-    ".pdf": "pdf",
-    ".docx": "docx",
-    ".txt": "txt",
-    ".text": "txt",
-}
-
 
 @router.post("/documents", response_model=DocumentUploadResponse)
-async def upload_document(file: UploadFile = File(...)) -> DocumentUploadResponse:
-    """Upload and ingest a compliance document.
-
-    Accepts **PDF**, **DOCX**, or **TXT** files. The document is chunked
-    and indexed into the ``uploaded_documents`` ChromaDB collection for
-    RAG retrieval.
-
-    Parameters
-    ----------
-    file : UploadFile
-        The uploaded file (multipart/form-data).
-
-    Returns
-    -------
-    DocumentUploadResponse
-        Confirmation with the number of chunks indexed.
-    """
-    if not file.filename:
-        raise HTTPException(status_code=400, detail="Filename is required.")
-
-    ext = os.path.splitext(file.filename)[1].lower()
-    if ext not in _ALLOWED_EXTENSIONS:
-        raise HTTPException(
-            status_code=400,
-            detail=(
-                f"Unsupported file type '{ext}'. "
-                f"Allowed: {list(_ALLOWED_EXTENSIONS.keys())}"
-            ),
-        )
-
-    doc_type = _ALLOWED_EXTENSIONS[ext]
-
+async def upload_document(file: UploadFile = File(...), document_id: str | None = Form(None),
+                          parent_version_id: str | None = Form(None)):
     try:
-        content = await file.read()
-    except Exception as exc:
-        logger.error("Failed to read uploaded file '%s': %s", file.filename, exc)
-        raise HTTPException(status_code=400, detail=f"Failed to read file: {exc}")
-
-    if not content:
-        raise HTTPException(status_code=400, detail="Uploaded file is empty.")
-
+        content = await file.read(MAX_UPLOAD_BYTES + 1)
+    finally:
+        await file.close()
+    if len(content) > MAX_UPLOAD_BYTES:
+        raise HTTPException(413, "Upload exceeds the 10 MB limit")
     try:
-        from rag.document_ingestor import get_ingestor
-
         ingestor = get_ingestor()
-        chunks_indexed = ingestor.ingest_bytes(
-            content=content,
-            filename=file.filename,
-            doc_type=doc_type,
-        )
-    except ImportError as exc:
-        logger.error("Missing dependency for document ingestion: %s", exc)
-        raise HTTPException(
-            status_code=503,
-            detail=f"Document ingestion dependency missing: {exc}",
-        )
-    except ValueError as exc:
-        raise HTTPException(status_code=400, detail=str(exc))
+        result = await run_in_threadpool(ingestor.ingest_document, content, file.filename or "",
+                    ingestor._detect_doc_type(file.filename or ""), document_id, parent_version_id)
+    except EvidenceError as exc:
+        raise HTTPException(400, str(exc)) from exc
     except Exception as exc:
-        logger.error("Document ingestion failed for '%s': %s", file.filename, exc)
-        raise HTTPException(
-            status_code=500,
-            detail=f"Ingestion error: {exc}",
-        )
-
-    logger.info(
-        "Ingested document '%s' (%s) → %d chunks.",
-        file.filename,
-        doc_type,
-        chunks_indexed,
-    )
-
-    return DocumentUploadResponse(
-        filename=file.filename,
-        chunks_indexed=chunks_indexed,
-        doc_type=doc_type,
-        message=f"Successfully ingested '{file.filename}' ({chunks_indexed} chunks indexed).",
-    )
+        raise HTTPException(503, "Document indexing unavailable; check the local embedding model and storage. A preserved upload can be retried.") from exc
+    return DocumentUploadResponse(**result.model_dump(),
+        message="Existing version reused." if result.duplicate else "Original preserved and version indexed.")
 
 
 @router.get("/documents")
-async def list_documents() -> list[dict]:
-    """List all previously ingested documents.
+def list_documents():
+    return get_ingestor().list_ingested_documents()
 
-    Returns a summary of each document including source filename,
-    document type, and the number of chunks stored in ChromaDB.
 
-    Returns
-    -------
-    list[dict]
-        Each dict has keys: ``source_file``, ``doc_type``, ``chunk_count``.
-    """
+@router.get("/documents/{document_id}/versions")
+def versions(document_id: str):
+    values = get_ingestor().repository.versions(document_id)
+    if not values:
+        raise HTTPException(404, "Unknown document")
+    return [v.model_dump(exclude={"normalized_text", "spans"}) | {"chunk_count": len(v.spans)} for v in values]
+
+
+@router.get("/document-versions/{version_id}")
+def version(version_id: str):
     try:
-        from rag.document_ingestor import get_ingestor
+        return get_ingestor().repository.get(version_id).model_dump()
+    except EvidenceError as exc:
+        raise HTTPException(404, str(exc)) from exc
 
-        ingestor = get_ingestor()
-        documents = ingestor.list_ingested_documents()
-    except Exception as exc:
-        logger.error("Failed to list ingested documents: %s", exc)
-        raise HTTPException(
-            status_code=500,
-            detail=f"Failed to list documents: {exc}",
-        )
 
-    return documents
+@router.get("/document-versions/{version_id}/original")
+def original(version_id: str):
+    repo = get_ingestor().repository
+    try:
+        record = repo.get(version_id)
+        content = repo.original(version_id)
+    except EvidenceError as exc:
+        raise HTTPException(400, str(exc)) from exc
+    return Response(content, media_type="application/octet-stream",
+        headers={"Content-Disposition": "attachment; filename*=utf-8''" + quote(record.filename, safe="")})

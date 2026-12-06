@@ -1,0 +1,36 @@
+{
+  "job": {
+    "id": "3861e381-c541-416a-8e26-3e5f384a97f3",
+    "state": "waiting_review",
+    "last_error": null
+  },
+  "runs": [
+    {
+      "role": "extractor",
+      "actual_model": "qwen2.5:3b",
+      "prompt_version": "audit-v2",
+      "output": "{\"requirements\": [{\"source_id\": \"S1\", \"quote\": \"School policy: a replacement bus must arrive within 30 minutes of a breakdown.\"}], \"complete\": false, \"explanation\": \"The provided policy text is clear and specific, but the completeness of the contract scope is uncertain as no further details are given.\"}",
+      "validation": "{\"stage\": \"extract:67af8118-9c63-551e-b880-f9c80a338b2c\", \"attempt\": 1, \"valid\": true, \"fallback\": false}",
+      "timing": "{\"seconds\": 28.24313440005062, \"first_token_seconds\": 17.629435100010596, \"usage\": {\"input_tokens\": 143, \"output_tokens\": 82}}",
+      "error_code": null
+    },
+    {
+      "role": "auditor",
+      "actual_model": "openai/gpt-oss-120b",
+      "prompt_version": "audit-v2",
+      "output": "{\"classification\": \"conflicting\", \"quotes\": [{\"source_id\": \"P1\", \"quote\": \"a replacement bus must arrive within 30 minutes of a breakdown.\"}, {\"source_id\": \"C1\", \"quote\": \"the provider will supply a replacement bus within 60 minutes of a breakdown.\"}], \"explanation\": \"The contract's 60\\u2011minute replacement window exceeds the policy's 30\\u2011minute requirement, creating a conflict.\"}",
+      "validation": "{\"stage\": \"audit:ad749609-4760-5b29-8cb4-807d8d9e1a8d\", \"attempt\": 1, \"valid\": true, \"fallback\": false}",
+      "timing": "{\"seconds\": 2.2981403000303544, \"usage\": {\"input_tokens\": 386, \"output_tokens\": 170, \"rate_limits\": {\"x-ratelimit-remaining-requests\": \"999\", \"x-ratelimit-remaining-tokens\": \"7281\", \"x-ratelimit-reset-requests\": \"1m26.4s\", \"x-ratelimit-reset-tokens\": \"5.392s\"}}}",
+      "error_code": null
+    },
+    {
+      "role": "critic",
+      "actual_model": "gemma3:4b",
+      "prompt_version": "audit-v2",
+      "output": "{\"classification\": \"conflicting\", \"quotes\": [{\"source_id\": \"P1\", \"quote\": \"a replacement bus must arrive within 30 minutes of a breakdown.\"}, {\"source_id\": \"C1\", \"quote\": \"the provider will supply a replacement bus within 60 minutes of a breakdown.\"}], \"explanation\": \"The policy requires a replacement bus within 30 minutes, while the contract stipulates 60 minutes. This represents a clear conflict between the two documents.\"}",
+      "validation": "{\"stage\": \"critic:ad749609-4760-5b29-8cb4-807d8d9e1a8d\", \"attempt\": 1, \"valid\": true, \"fallback\": false}",
+      "timing": "{\"seconds\": 44.9802059000358, \"first_token_seconds\": 26.957944600027986, \"usage\": {\"input_tokens\": 196, \"output_tokens\": 112}}",
+      "error_code": null
+    }
+  ]
+}

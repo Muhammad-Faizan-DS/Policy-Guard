@@ -1,0 +1,155 @@
+[
+  {
+    "id": "013d4ca9-48ec-49c1-b2a5-4a61458e917d",
+    "role": "critic",
+    "provider": "ollama",
+    "actual_model": "gemma3:4b",
+    "prompt_version": "audit-v9",
+    "input_hash": "5cb7194988b5af63cd38ba51d854e44f66d507030f93e603464a842b412a1492",
+    "output": {
+      "classification": "not_applicable",
+      "quotes": [
+        {
+          "source_id": "P1",
+          "quote": "a replacement bus must arrive within 30 minutes of a breakdown."
+        },
+        {
+          "source_id": "C1",
+          "quote": "the provider will supply a replacement bus within 30 minutes of a breakdown."
+        }
+      ],
+      "explanation": "The policy and contract both state that a replacement bus must arrive within 30 minutes of a breakdown. The contract scope is complete, covering this requirement."
+    },
+    "validation": {
+      "stage": "critic:436f8490-82a6-5f98-9f03-f0eb3f0aef74:window:0",
+      "attempt": 1,
+      "valid": true,
+      "fallback": false
+    },
+    "timing": {
+      "seconds": 52.40751829999499,
+      "first_token_seconds": 29.727833199998713,
+      "usage": {
+        "input_tokens": 234,
+        "output_tokens": 119
+      }
+    },
+    "error": null
+  },
+  {
+    "id": "404d9b4c-b9eb-438b-a55e-27b67cffa94b",
+    "role": "extractor",
+    "provider": "ollama",
+    "actual_model": "qwen2.5:3b",
+    "prompt_version": "audit-v9",
+    "input_hash": "6f11100164b152c2bd0e32f00633e1eefbd16235c696dddf39b8b78694b6060c",
+    "output": {
+      "requirements": [
+        {
+          "source_id": "S1",
+          "quote": "a replacement bus must arrive within 30 minutes of a breakdown."
+        }
+      ],
+      "complete": true,
+      "explanation": "The policy text specifies a clear requirement without any uncertainty or omission."
+    },
+    "validation": {
+      "stage": "extract:4954ccf1-9adb-5058-8e37-90552917e320",
+      "attempt": 1,
+      "valid": true,
+      "fallback": false
+    },
+    "timing": {
+      "seconds": 28.376837299991166,
+      "first_token_seconds": 19.578207899990957,
+      "usage": {
+        "input_tokens": 156,
+        "output_tokens": 67
+      }
+    },
+    "error": null
+  },
+  {
+    "id": "9eb645ca-224f-4451-a329-a9fad0564de6",
+    "role": "auditor",
+    "provider": "groq",
+    "actual_model": "openai/gpt-oss-120b",
+    "prompt_version": "audit-v9",
+    "input_hash": "1e25d7703e939a37ae7c6979a4ecad01b3431684f1fd3ac3d0a3aba9739632f3",
+    "output": {
+      "classification": "aligned",
+      "quotes": [
+        {
+          "source_id": "P1",
+          "quote": "a replacement bus must arrive within 30 minutes of a breakdown."
+        },
+        {
+          "source_id": "C1",
+          "quote": "the provider will supply a replacement bus within 30 minutes of a breakdown."
+        }
+      ],
+      "explanation": "The contract matches the policy requirement for replacement bus arrival time."
+    },
+    "validation": {
+      "stage": "audit:436f8490-82a6-5f98-9f03-f0eb3f0aef74:window:0",
+      "attempt": 1,
+      "valid": true,
+      "fallback": false
+    },
+    "timing": {
+      "seconds": 2.2678675999923144,
+      "usage": {
+        "input_tokens": 449,
+        "output_tokens": 148,
+        "rate_limits": {
+          "x-ratelimit-remaining-requests": "999",
+          "x-ratelimit-remaining-tokens": "7039",
+          "x-ratelimit-reset-requests": "1m26.4s",
+          "x-ratelimit-reset-tokens": "7.207s"
+        }
+      }
+    },
+    "error": null
+  },
+  {
+    "id": "d69df2fc-3ced-42fc-a9d1-a8f8fad1b18a",
+    "role": "repair_writer",
+    "provider": "groq",
+    "actual_model": "openai/gpt-oss-20b",
+    "prompt_version": "revision-v1",
+    "input_hash": "dc7fe07c8ce51a4e8b4862327d914b2f1547bf2a8f900431f00664ee4318c2e6",
+    "output": {
+      "edits": [
+        {
+          "source_id": "C1",
+          "before": "within 60 minutes",
+          "after": "within 30 minutes"
+        }
+      ],
+      "decision_ids": [
+        "D1"
+      ],
+      "explanation": "Updated the replacement bus deadline to 30 minutes as per the decision, preserving all other contract terms."
+    },
+    "validation": {
+      "stage": "revision:e14b4425-6b8e-4895-ab12-beb9fc7f6015",
+      "attempt": 1,
+      "valid": true,
+      "fallback": false
+    },
+    "timing": {
+      "seconds": 2.1712578000006033,
+      "usage": {
+        "input_tokens": 411,
+        "output_tokens": 95,
+        "rate_limits": {
+          "x-ratelimit-remaining-requests": "999",
+          "x-ratelimit-remaining-tokens": "7077",
+          "x-ratelimit-reset-requests": "1m26.4s",
+          "x-ratelimit-reset-tokens": "6.922s"
+        }
+      }
+    },
+    "error": null
+  }
+]

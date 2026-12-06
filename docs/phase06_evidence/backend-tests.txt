@@ -1,0 +1,32 @@
+============================= test session starts =============================
+platform win32 -- Python 3.13.3, pytest-9.1.1, pluggy-1.7.0
+rootdir: C:\Users\hafiz\OneDrive\Desktop\gen ai\compliance-audit-agent
+configfile: pytest.ini
+plugins: anyio-4.15.1, langsmith-0.14.16
+collected 89 items
+
+backend\tests\test_audit_scope.py ....                                   [  4%]
+backend\tests\test_audits.py ........F.....                              [ 20%]
+backend\tests\test_business.py ...........                               [ 32%]
+backend\tests\test_chat.py .........                                     [ 42%]
+backend\tests\test_embedding_setup.py ..                                 [ 44%]
+backend\tests\test_foundation.py ................                        [ 62%]
+backend\tests\test_ingestion.py ....                                     [ 67%]
+backend\tests\test_ingestion_live.py .                                   [ 68%]
+backend\tests\test_local_retrieval.py ..                                 [ 70%]
+backend\tests\test_model_adapters.py ........                            [ 79%]
+backend\tests\test_parsing.py ...........                                [ 92%]
+backend\tests\test_process_lock.py .                                     [ 93%]
+backend\tests\test_reviews.py ......                                     [100%]
+
+================================== FAILURES ===================================
+___________ test_actual_worker_process_kill_resumes_persisted_graph ___________
+backend\tests\test_audits.py:248: in test_actual_worker_process_kill_resumes_persisted_graph
+    assert marker.exists(),'Worker did not reach persisted auditor checkpoint'
+E   AssertionError: Worker did not reach persisted auditor checkpoint
+E   assert False
+E    +  where False = exists()
+E    +    where exists = WindowsPath('C:/Users/hafiz/AppData/Local/Temp/pytest-of-hafiz/pytest-100/test_actual_worker_process_kil0/critic-started').exists
+=========================== short test summary info ===========================
+FAILED backend/tests/test_audits.py::test_actual_worker_process_kill_resumes_persisted_graph
+================== 1 failed, 88 passed in 899.21s (0:14:59) ===================

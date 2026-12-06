@@ -167,6 +167,7 @@ class ComplianceVectorStore:
                     "section": metadata.get("section", ""),
                     "title": metadata.get("title", ""),
                     "summary": summary,
+                    "provenance": "legacy_explanatory_summary",
                     "similarity_score": round(similarity, 4),
                 })
 
@@ -176,7 +177,7 @@ class ComplianceVectorStore:
                 from rag.reranker import get_reranker
                 reranker = get_reranker()
                 if reranker.is_available:
-                    matches = reranker.rerank(query, matches, text_key="summary")
+                    matches = reranker.rerank(query, matches, text_key="summary", top_k=n_results)
                 else:
                     logger.debug("Cross-encoder reranker unavailable, returning bi-encoder results.")
             except Exception as exc:

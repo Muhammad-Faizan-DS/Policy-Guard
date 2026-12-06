@@ -1,0 +1,182 @@
+{
+  "fixture": "fictional bus 30/60",
+  "seconds": 86.174,
+  "detail": {
+    "id": "e5b64366-3689-471b-8668-7f7f5f7f249b",
+    "state": "review_required",
+    "version": {
+      "id": "5f2ae181-b538-4149-a91b-d2323c7e6273",
+      "version": 1,
+      "state": "review_required",
+      "content_hash": "cc965a559495bdfe18c60706fe0525295b9d52f4e589eff4578873e231acf183",
+      "document_version_ids": [
+        "7e95e21d-5902-4d75-b688-9631f9992638",
+        "e33a2206-6be6-4dff-a911-727a4b884145"
+      ]
+    },
+    "job": {
+      "id": "b1eecb1c-2c54-4f14-9f36-693c68b6789d",
+      "kind": "audit.run",
+      "state": "waiting_review",
+      "payload": {
+        "contract_version_id": "5f2ae181-b538-4149-a91b-d2323c7e6273",
+        "audit_run_id": "e5b64366-3689-471b-8668-7f7f5f7f249b"
+      },
+      "result": {
+        "audit_run_id": "e5b64366-3689-471b-8668-7f7f5f7f249b",
+        "source_sections": 2,
+        "requirements": 1,
+        "inventory_complete": true,
+        "coverage_complete": true,
+        "approval": "human_review_required"
+      },
+      "progress": 5,
+      "attempts": 1,
+      "max_attempts": 3,
+      "cancel_requested": false,
+      "next_attempt_at": 0,
+      "last_error": null,
+      "created_at": 1793534679.5832694,
+      "updated_at": 1793534763.390864
+    },
+    "inventory": [
+      {
+        "id": "e5b884c4-9e81-4773-9a16-4ab8c4b62386",
+        "source_section_id": "67af8118-9c63-551e-b880-f9c80a338b2c",
+        "document_version_id": "7e95e21d-5902-4d75-b688-9631f9992638",
+        "location": {
+          "kind": "txt",
+          "line_start": 1,
+          "line_end": 1
+        },
+        "state": "processed",
+        "reason": "The policy text specifies a clear requirement without any uncertainty or omission."
+      },
+      {
+        "id": "a72de645-a744-47ce-9e47-126697980a9e",
+        "source_section_id": "3878fb8b-b02d-5dad-a0ce-1f7c17adeccb",
+        "document_version_id": "e33a2206-6be6-4dff-a911-727a4b884145",
+        "location": {
+          "kind": "txt",
+          "line_start": 1,
+          "line_end": 1
+        },
+        "state": "processed",
+        "reason": "Contract section retained for comparison."
+      }
+    ],
+    "coverage": [
+      {
+        "id": "06db8d2f-d419-50e2-9718-973d6d9e182b",
+        "requirement": "a replacement bus must arrive within 30 minutes of a breakdown.",
+        "source_id": "6950deb0-9b3b-5dd3-b721-72abb7e023f4",
+        "state": "checked",
+        "searched_scope": {
+          "document_version_ids": [
+            "e33a2206-6be6-4dff-a911-727a4b884145"
+          ],
+          "chunk_ids": [
+            "0b7a5e9e-ffd5-549b-bd04-f111a5428d85"
+          ],
+          "total_contract_chunks": 1,
+          "exhaustive": true,
+          "strategy": "full_bounded_contract"
+        },
+        "finding": {
+          "id": "f070e8ee-4c6c-5ae0-a3c3-8c39e936c541",
+          "classification": "conflicting",
+          "explanation": "The contract promises a replacement bus within 60 minutes, which does not meet the policy's requirement of arrival within 30 minutes.",
+          "source_ids": [
+            "6950deb0-9b3b-5dd3-b721-72abb7e023f4",
+            "0b7a5e9e-ffd5-549b-bd04-f111a5428d85"
+          ]
+        },
+        "critics": [
+          {
+            "judgment": "confirmed",
+            "explanation": "The policy requires a replacement bus within 30 minutes, while the contract stipulates 60 minutes. This represents a clear conflict.",
+            "source_ids": [
+              "6950deb0-9b3b-5dd3-b721-72abb7e023f4",
+              "0b7a5e9e-ffd5-549b-bd04-f111a5428d85"
+            ]
+          }
+        ]
+      }
+    ],
+    "inventory_complete": true,
+    "coverage_complete": true,
+    "models": [
+      {
+        "id": "659c01c4-6a84-46bc-90a9-d5924557c336",
+        "role": "extractor",
+        "provider": "ollama",
+        "requested_model": "qwen2.5:3b",
+        "actual_model": "qwen2.5:3b",
+        "validation": {
+          "stage": "extract:67af8118-9c63-551e-b880-f9c80a338b2c",
+          "attempt": 1,
+          "valid": true,
+          "fallback": false
+        },
+        "timing": {
+          "seconds": 24.266710299998522,
+          "first_token_seconds": 16.597373500000685,
+          "usage": {
+            "input_tokens": 156,
+            "output_tokens": 67
+          }
+        },
+        "error": null
+      },
+      {
+        "id": "77495523-0549-4241-b3b8-cdf4c7f9bde1",
+        "role": "auditor",
+        "provider": "groq",
+        "requested_model": "openai/gpt-oss-120b",
+        "actual_model": "openai/gpt-oss-120b",
+        "validation": {
+          "stage": "audit:06db8d2f-d419-50e2-9718-973d6d9e182b",
+          "attempt": 1,
+          "valid": true,
+          "fallback": false
+        },
+        "timing": {
+          "seconds": 2.3620808999985456,
+          "usage": {
+            "input_tokens": 383,
+            "output_tokens": 179,
+            "rate_limits": {
+              "x-ratelimit-remaining-requests": "999",
+              "x-ratelimit-remaining-tokens": "7105",
+              "x-ratelimit-reset-requests": "1m26.4s",
+              "x-ratelimit-reset-tokens": "6.712s"
+            }
+          }
+        },
+        "error": null
+      },
+      {
+        "id": "0e557951-3c45-4e9d-9dc9-83b58bf160e6",
+        "role": "critic",
+        "provider": "ollama",
+        "requested_model": "gemma3:4b",
+        "actual_model": "gemma3:4b",
+        "validation": {
+          "stage": "critic:06db8d2f-d419-50e2-9718-973d6d9e182b",
+          "attempt": 1,
+          "valid": true,
+          "fallback": false
+        },
+        "timing": {
+          "seconds": 45.13417219999246,
+          "first_token_seconds": 26.635471199988388,
+          "usage": {
+            "input_tokens": 193,
+            "output_tokens": 108
+          }
+        },
+        "error": null
+      }
+    ]
+  }
+}

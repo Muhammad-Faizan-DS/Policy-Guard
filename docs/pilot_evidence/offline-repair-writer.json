@@ -1,0 +1,28 @@
+{
+  "started_at": "2026-10-23T09:36:48.575696+00:00",
+  "role": "repair_writer",
+  "profile": "offline",
+  "provider": "ollama",
+  "requested_model": "granite3.3:2b",
+  "prompt_version": "bus-v1",
+  "source_versions": {
+    "P1": "School policy v1: a replacement bus must arrive within 30 minutes of a breakdown.",
+    "C1": "Transport contract v1: the provider will supply a replacement bus within 60 minutes of a breakdown.",
+    "D1": "Fictional human decision v1: revise the contract deadline to 30 minutes; change no other term."
+  },
+  "budgets": {
+    "context_tokens": 4096,
+    "output_tokens": 512,
+    "timeout_seconds": 120,
+    "temperature": 0,
+    "local_threads": 4
+  },
+  "input_sha256": "12d5cb73c10b35e1ac2f2fda61e7419c59d81ebbbc034012dc466bd77f8b3e20",
+  "runs": [],
+  "status": "blocked",
+  "blockers": [
+    "model_not_installed"
+  ],
+  "quality_scope": "synthetic_fixture_checks_only",
+  "finished_at": "2026-10-23T09:36:50.400266+00:00"
+}

@@ -1,0 +1,49 @@
+[WebServer] INFO:     Started server process [20972]
+[WebServer] INFO:     Waiting for application startup.
+[WebServer] INFO:     Application startup complete.
+[WebServer] INFO:     Uvicorn running on http://127.0.0.1:8765 (Press CTRL+C to quit)
+[WebServer] (node:15636) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:10968) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 1 test using 1 worker
+
+(node:20072) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  x  1 e2e\reviews.spec.ts:15:1 › actual repair, immutable re-audit, carried review, two accounts and scoped exports (2.4m)
+
+
+  1) e2e\reviews.spec.ts:15:1 › actual repair, immutable re-audit, carried review, two accounts and scoped exports 
+
+    Error: expect(locator).toBeEnabled() failed
+
+    Locator:  locator('.review-panel').getByRole('button', { name: 'Request both-party approval', exact: true })
+    Expected: enabled
+    Received: disabled
+    Timeout:  5000ms
+
+    Call log:
+      - Expect "toBeEnabled" locator('.review-panel').getByRole('button', { name: 'Request both-party approval', exact: true }) with timeout 5000ms
+      - waiting for locator('.review-panel').getByRole('button', { name: 'Request both-party approval', exact: true })
+        14 × locator resolved to <button disabled>Request both-party approval</button>
+           - unexpected value "disabled"
+
+
+      46 |   await expect(panel.getByRole('heading',{name:'Version 2 · review required',exact:true})).toBeVisible()
+      47 |   await resolveCarried()
+    > 48 |   await expect(panel.getByRole('button',{name:'Request both-party approval',exact:true})).toBeEnabled()
+         |                                                                                           ^
+      49 |   await panel.getByRole('button',{name:'Request both-party approval',exact:true}).click()
+      50 |   await panel.getByRole('button',{name:'Approve this exact version',exact:true}).click()
+      51 |   await expect(panel.locator('.approval-box')).toContainText('Approved')
+        at C:\Users\hafiz\OneDrive\Desktop\gen ai\compliance-audit-agent\frontend\e2e\reviews.spec.ts:48:91
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    ..\logs\v3-phase05\browser-results\reviews-actual-repair-immu-76d83-accounts-and-scoped-exports\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: ..\logs\v3-phase05\browser-results\reviews-actual-repair-immu-76d83-accounts-and-scoped-exports\error-context.md
+
+  1 failed
+    e2e\reviews.spec.ts:15:1 › actual repair, immutable re-audit, carried review, two accounts and scoped exports 

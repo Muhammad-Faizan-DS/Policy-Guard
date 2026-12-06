@@ -1,0 +1,13 @@
+Implement Phase 00 of PolicyGuard AI: repository inventory and feasibility pilot. Follow CODEX_MASTER_PROMPT and docs/ARCHITECTURE.md. Read current project state first.
+
+Tasks:
+1. Inventory repository structure, existing features, dependency versions, Python/Node/Ollama availability and installed model tags. Identify whether you are running on my actual Lenovo T480s or a remote development host. Never label a remote machine's CPU/RAM as my laptop.
+2. Create scripts/doctor.py plus a PowerShell-friendly wrapper or documented command. Report OS, CPU, installed/available RAM, free disk, Ollama reachability/version, installed model digests and available acceleration from actual runtime information. Do not collect secrets. Report unavailable facts explicitly.
+3. Create config/models.yaml with the exact hybrid and offline mappings in the architecture, per-role context/output budgets, provider/model allowlists and clearly unverified readiness fields. Create .env.example with cloud disabled by default, local endpoints, server-only key placeholder and documented Free-plan operator confirmation. Never expose the key.
+4. Implement a small reusable pilot that calls one role/model at a time with a fictional 30-versus-60-minute replacement-bus example. Check valid structured output, source IDs and a short explanation. List available Groq models and make minimal real requests only when locally configured and permitted; a catalog listing alone is not a successful inference test.
+5. Inventory storage before downloading missing weights. Use explicit model pulls, one at a time; do not delete existing weights. Explain the download and memory distinction. If running remotely, supply the laptop commands rather than pretending a remote download installed models on my laptop.
+6. Record one cold and three warm pilot runs per tested candidate, output quality issues, model load/inference time and any failed or blocked calls. This is preliminary feasibility, not the final percentile benchmark. Preserve licenses/notices and official source links.
+
+Deliver docs/PILOT_REPORT.md, diagnostic/pilot scripts, model configuration and setup instructions. Mark target-laptop verification pending if you cannot access the laptop. If a candidate is unavailable or too slow, record a reasoned replacement proposal; do not silently change the five-model requirement or require payment.
+
+Acceptance: diagnostics run without revealing secrets; actual provider calls are distinguishable from blocked checks; model counts reflect successful real calls; a missing Groq key leaves local work usable. State what has and has not been established about speed. Update project state and stop after Phase 00.

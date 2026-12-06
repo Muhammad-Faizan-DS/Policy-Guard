@@ -25,6 +25,8 @@ env/
 chroma_db/
 *.db
 checkpoints.db
+policyguard_data/
+uploads/
 
 # ──────────────────────────────────────────────
 #  Logs & generated artifacts
@@ -38,3 +40,22 @@ reports/*.pdf
 #  Claude Code local tooling (changes every session)
 # ──────────────────────────────────────────────
 .claude/
+
+# v3 isolated application and local-only runtime
+.venv-v3*/
+.runtime-v3/
+node_modules/
+frontend/dist/
+*.sqlite3
+*.sqlite3-shm
+*.sqlite3-wal
+*.db-shm
+*.db-wal
+development.json
+# Published evaluation results for fictional cases.
+!/docs/phase08_evidence/development.json
+demo-accounts.json
+*.pem
+*.key
+*.gguf
+*.safetensors

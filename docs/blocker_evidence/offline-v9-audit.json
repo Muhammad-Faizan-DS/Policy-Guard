@@ -1,0 +1,386 @@
+{
+  "fixture": "fictional bus 30/60 minutes",
+  "large_contract": false,
+  "offline": true,
+  "seconds": 257.83976339999936,
+  "detail": {
+    "id": "2500b131-6e26-4ee2-8d2f-57e43281d6ab",
+    "state": "review_required",
+    "version": {
+      "id": "098f2297-bbe8-421b-aff1-a628ca62c797",
+      "version": 1,
+      "state": "review_required",
+      "content_hash": "cc965a559495bdfe18c60706fe0525295b9d52f4e589eff4578873e231acf183",
+      "document_version_ids": [
+        "84198ac9-3f26-4275-8d04-b367396eefd8",
+        "e785f312-b40c-4c67-b0be-3a65db63d305"
+      ]
+    },
+    "job": {
+      "id": "24bb8526-e318-4cb7-bcca-1d77e2c27ae5",
+      "kind": "audit.run",
+      "state": "waiting_review",
+      "payload": {
+        "contract_version_id": "098f2297-bbe8-421b-aff1-a628ca62c797",
+        "audit_run_id": "2500b131-6e26-4ee2-8d2f-57e43281d6ab"
+      },
+      "result": {
+        "audit_run_id": "2500b131-6e26-4ee2-8d2f-57e43281d6ab",
+        "source_sections": 2,
+        "requirements": 1,
+        "inventory_complete": true,
+        "coverage_complete": true,
+        "approval": "human_review_required"
+      },
+      "progress": 6,
+      "attempts": 1,
+      "max_attempts": 3,
+      "cancel_requested": false,
+      "next_attempt_at": 0.0,
+      "last_error": null,
+      "created_at": 1793878522.462071,
+      "updated_at": 1793878780.1867537
+    },
+    "inventory": [
+      {
+        "id": "d064c236-368a-4b06-b923-9d55f30a3662",
+        "source_section_id": "54556dc2-a5f4-5035-abbe-246f574e02a2",
+        "document_version_id": "84198ac9-3f26-4275-8d04-b367396eefd8",
+        "location": {
+          "kind": "txt",
+          "line_start": 1,
+          "line_end": 1
+        },
+        "state": "processed",
+        "reason": "Contract section retained for comparison."
+      },
+      {
+        "id": "72819380-503d-4f5e-b81a-784c1ebfd3a3",
+        "source_section_id": "4954ccf1-9adb-5058-8e37-90552917e320",
+        "document_version_id": "e785f312-b40c-4c67-b0be-3a65db63d305",
+        "location": {
+          "kind": "txt",
+          "line_start": 1,
+          "line_end": 1
+        },
+        "state": "processed",
+        "reason": "The policy text specifies a clear requirement without any uncertainty or omission."
+      }
+    ],
+    "coverage": [
+      {
+        "id": "70f94758-3f8f-54e5-bdd7-fc2b916be324",
+        "requirement": "a replacement bus must arrive within 30 minutes of a breakdown.",
+        "source_id": "83c8ded0-2494-5f40-bb8b-8ce6a9de0630",
+        "state": "checked",
+        "searched_scope": {
+          "document_version_ids": [
+            "84198ac9-3f26-4275-8d04-b367396eefd8"
+          ],
+          "chunk_ids": [
+            "d2e28bb8-049e-5bb1-8692-0e67e93220ae"
+          ],
+          "total_contract_chunks": 1,
+          "total_windows": 1,
+          "windows": [
+            {
+              "index": 0,
+              "spans": [
+                {
+                  "source_id": "d2e28bb8-049e-5bb1-8692-0e67e93220ae",
+                  "start": 0,
+                  "end": 96
+                }
+              ],
+              "auditor": {
+                "classification": "conflicting",
+                "explanation": "The policy dictates a 30-minute arrival time for a replacement bus post-breakdown, while the contract stipulates a 60-minute window. This discrepancy indicates a conflict between the policy and the contract terms.",
+                "source_ids": [
+                  "83c8ded0-2494-5f40-bb8b-8ce6a9de0630",
+                  "d2e28bb8-049e-5bb1-8692-0e67e93220ae"
+                ],
+                "model_run_id": "524f7f0d-ce04-4f32-8209-d3f002758053"
+              },
+              "critic": {
+                "classification": "conflicting",
+                "explanation": "The policy requires a replacement bus to arrive within 30 minutes, while the contract specifies 60 minutes. This represents a conflict.",
+                "source_ids": [
+                  "83c8ded0-2494-5f40-bb8b-8ce6a9de0630",
+                  "d2e28bb8-049e-5bb1-8692-0e67e93220ae"
+                ],
+                "model_run_id": "a8dfecde-669e-4994-baa2-6fef532feee0"
+              }
+            }
+          ],
+          "exhaustive": true,
+          "strategy": "all_contract_windows_v1"
+        },
+        "finding": {
+          "id": "d4e96c6b-b504-5e7f-9afc-d03c36acdc2f",
+          "classification": "conflicting",
+          "explanation": "The policy dictates a 30-minute arrival time for a replacement bus post-breakdown, while the contract stipulates a 60-minute window. This discrepancy indicates a conflict between the policy and the contract terms.",
+          "source_ids": [
+            "83c8ded0-2494-5f40-bb8b-8ce6a9de0630",
+            "d2e28bb8-049e-5bb1-8692-0e67e93220ae"
+          ]
+        },
+        "critics": [
+          {
+            "judgment": "confirmed",
+            "explanation": "The policy requires a replacement bus to arrive within 30 minutes, while the contract specifies 60 minutes. This represents a conflict.",
+            "source_ids": [
+              "83c8ded0-2494-5f40-bb8b-8ce6a9de0630",
+              "d2e28bb8-049e-5bb1-8692-0e67e93220ae"
+            ]
+          }
+        ]
+      }
+    ],
+    "inventory_complete": true,
+    "coverage_complete": true,
+    "models": [
+      {
+        "id": "33c30b1a-4ec4-47af-8a42-55a0945f3179",
+        "role": "extractor",
+        "provider": "ollama",
+        "requested_model": "qwen2.5:3b",
+        "actual_model": "qwen2.5:3b",
+        "validation": {
+          "stage": "extract:4954ccf1-9adb-5058-8e37-90552917e320",
+          "attempt": 1,
+          "valid": true,
+          "fallback": false
+        },
+        "timing": {
+          "seconds": 34.248359600002004,
+          "first_token_seconds": 20.24264850000327,
+          "usage": {
+            "input_tokens": 156,
+            "output_tokens": 67
+          }
+        },
+        "error": null
+      },
+      {
+        "id": "ce021341-469f-4ed1-9a50-7d8f0e818688",
+        "role": "auditor",
+        "provider": "ollama",
+        "requested_model": "phi3:mini",
+        "actual_model": "phi3:mini",
+        "validation": {
+          "stage": "audit:70f94758-3f8f-54e5-bdd7-fc2b916be324:window:0",
+          "attempt": 1,
+          "valid": false,
+          "fallback": false,
+          "issue": "fabricated_source_or_quote"
+        },
+        "timing": {
+          "seconds": 73.80177149999508,
+          "first_token_seconds": 33.436330099997576,
+          "usage": {
+            "input_tokens": 248,
+            "output_tokens": 172
+          }
+        },
+        "error": "invalid_model_evidence"
+      },
+      {
+        "id": "524f7f0d-ce04-4f32-8209-d3f002758053",
+        "role": "auditor",
+        "provider": "ollama",
+        "requested_model": "phi3:mini",
+        "actual_model": "phi3:mini",
+        "validation": {
+          "stage": "audit:70f94758-3f8f-54e5-bdd7-fc2b916be324:window:0",
+          "attempt": 2,
+          "valid": true,
+          "fallback": false
+        },
+        "timing": {
+          "seconds": 76.74156539999967,
+          "first_token_seconds": 35.51661219999369,
+          "usage": {
+            "input_tokens": 292,
+            "output_tokens": 170
+          }
+        },
+        "error": null
+      },
+      {
+        "id": "a8dfecde-669e-4994-baa2-6fef532feee0",
+        "role": "critic",
+        "provider": "ollama",
+        "requested_model": "gemma3:4b",
+        "actual_model": "gemma3:4b",
+        "validation": {
+          "stage": "critic:70f94758-3f8f-54e5-bdd7-fc2b916be324:window:0",
+          "attempt": 1,
+          "valid": true,
+          "fallback": false
+        },
+        "timing": {
+          "seconds": 64.0994114999994,
+          "first_token_seconds": 32.619266900001094,
+          "usage": {
+            "input_tokens": 234,
+            "output_tokens": 115
+          }
+        },
+        "error": null
+      }
+    ]
+  },
+  "runs": [
+    {
+      "role": "extractor",
+      "provider": "ollama",
+      "requested_model": "qwen2.5:3b",
+      "actual_model": "qwen2.5:3b",
+      "prompt_version": "audit-v9",
+      "input_hash": "cfadb0d01db9e57703ac50e60c358d8c8e10f3687e63b7483a5e93fb40564df5",
+      "source_hashes": {
+        "84198ac9-3f26-4275-8d04-b367396eefd8": "cc965a559495bdfe18c60706fe0525295b9d52f4e589eff4578873e231acf183",
+        "e785f312-b40c-4c67-b0be-3a65db63d305": "56fdaf3af3d8c67a57c68c8101dde912dea8a1558cf32dbd5436d6128d1b7fd6"
+      },
+      "output": {
+        "requirements": [
+          {
+            "source_id": "S1",
+            "quote": "a replacement bus must arrive within 30 minutes of a breakdown."
+          }
+        ],
+        "complete": true,
+        "explanation": "The policy text specifies a clear requirement without any uncertainty or omission."
+      },
+      "validation": {
+        "stage": "extract:4954ccf1-9adb-5058-8e37-90552917e320",
+        "attempt": 1,
+        "valid": true,
+        "fallback": false
+      },
+      "timing": {
+        "seconds": 34.248359600002004,
+        "first_token_seconds": 20.24264850000327,
+        "usage": {
+          "input_tokens": 156,
+          "output_tokens": 67
+        }
+      },
+      "error": null
+    },
+    {
+      "role": "auditor",
+      "provider": "ollama",
+      "requested_model": "phi3:mini",
+      "actual_model": "phi3:mini",
+      "prompt_version": "audit-v9",
+      "input_hash": "af0afebcc9da0571361ea8f72fec75b249259de2729f17a11ae9cace7f8e1fdb",
+      "source_hashes": {
+        "84198ac9-3f26-4275-8d04-b367396eefd8": "cc965a559495bdfe18c60706fe0525295b9d52f4e589eff4578873e231acf183",
+        "e785f312-b40c-4c67-b0be-3a65db63d305": "56fdaf3af3d8c67a57c68c8101dde912dea8a1558cf32dbd5436d6128d1b7fd6"
+      },
+      "output": {
+        "rejected_content": "{\n  \"classification\": \"conflicting\",\n  \"quotes\": [\n    {\n      \"source_id\": \"P1\",\n      \"quote\": \"\\\"a replacement bus must arrive within 30 minutes of a breakdown.\\\"\"\n    },\n    {\n      \"source_id\": \"C1\",\n      \"quote\": \"\\\"the provider will supply a replacement bus within 60 minutes of a breakdown.\\\"\"\n    }\n  ],\n  \"explanation\": \"The policy and contract have conflicting terms regarding the time frame for the arrival of a replacement bus after a breakdown. The policy requires a bus to arrive within 30 minutes, while the contract stipulates a 60-minute window.\"\n}"
+      },
+      "validation": {
+        "stage": "audit:70f94758-3f8f-54e5-bdd7-fc2b916be324:window:0",
+        "attempt": 1,
+        "valid": false,
+        "fallback": false,
+        "issue": "fabricated_source_or_quote"
+      },
+      "timing": {
+        "seconds": 73.80177149999508,
+        "first_token_seconds": 33.436330099997576,
+        "usage": {
+          "input_tokens": 248,
+          "output_tokens": 172
+        }
+      },
+      "error": "invalid_model_evidence"
+    },
+    {
+      "role": "auditor",
+      "provider": "ollama",
+      "requested_model": "phi3:mini",
+      "actual_model": "phi3:mini",
+      "prompt_version": "audit-v9",
+      "input_hash": "af0afebcc9da0571361ea8f72fec75b249259de2729f17a11ae9cace7f8e1fdb",
+      "source_hashes": {
+        "84198ac9-3f26-4275-8d04-b367396eefd8": "cc965a559495bdfe18c60706fe0525295b9d52f4e589eff4578873e231acf183",
+        "e785f312-b40c-4c67-b0be-3a65db63d305": "56fdaf3af3d8c67a57c68c8101dde912dea8a1558cf32dbd5436d6128d1b7fd6"
+      },
+      "output": {
+        "classification": "conflicting",
+        "quotes": [
+          {
+            "source_id": "P1",
+            "quote": "a replacement bus must arrive within 30 minutes of a breakdown."
+          },
+          {
+            "source_id": "C1",
+            "quote": "Transport contract: the provider will supply a replacement bus within 60 minutes of a breakdown."
+          }
+        ],
+        "explanation": "The policy dictates a 30-minute arrival time for a replacement bus post-breakdown, while the contract stipulates a 60-minute window. This discrepancy indicates a conflict between the policy and the contract terms."
+      },
+      "validation": {
+        "stage": "audit:70f94758-3f8f-54e5-bdd7-fc2b916be324:window:0",
+        "attempt": 2,
+        "valid": true,
+        "fallback": false
+      },
+      "timing": {
+        "seconds": 76.74156539999967,
+        "first_token_seconds": 35.51661219999369,
+        "usage": {
+          "input_tokens": 292,
+          "output_tokens": 170
+        }
+      },
+      "error": null
+    },
+    {
+      "role": "critic",
+      "provider": "ollama",
+      "requested_model": "gemma3:4b",
+      "actual_model": "gemma3:4b",
+      "prompt_version": "audit-v9",
+      "input_hash": "259bbb72da5fd440157ff7cc094fcc36ecaf63633edb6c42a834cfc5403fb48c",
+      "source_hashes": {
+        "84198ac9-3f26-4275-8d04-b367396eefd8": "cc965a559495bdfe18c60706fe0525295b9d52f4e589eff4578873e231acf183",
+        "e785f312-b40c-4c67-b0be-3a65db63d305": "56fdaf3af3d8c67a57c68c8101dde912dea8a1558cf32dbd5436d6128d1b7fd6"
+      },
+      "output": {
+        "classification": "conflicting",
+        "quotes": [
+          {
+            "source_id": "P1",
+            "quote": "a replacement bus must arrive within 30 minutes of a breakdown."
+          },
+          {
+            "source_id": "C1",
+            "quote": "the provider will supply a replacement bus within 60 minutes of a breakdown."
+          }
+        ],
+        "explanation": "The policy requires a replacement bus to arrive within 30 minutes, while the contract specifies 60 minutes. This represents a conflict."
+      },
+      "validation": {
+        "stage": "critic:70f94758-3f8f-54e5-bdd7-fc2b916be324:window:0",
+        "attempt": 1,
+        "valid": true,
+        "fallback": false
+      },
+      "timing": {
+        "seconds": 64.0994114999994,
+        "first_token_seconds": 32.619266900001094,
+        "usage": {
+          "input_tokens": 234,
+          "output_tokens": 115
+        }
+      },
+      "error": null
+    }
+  ],
+  "cloud_scope": "isolated fictional records only; application defaults unchanged"
+}

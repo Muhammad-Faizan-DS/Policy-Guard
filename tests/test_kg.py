@@ -5,19 +5,22 @@ Ported from the root-level scratch script test_kg.py.
 
 import os
 import unittest
+import tempfile
 
 from kg_store import KnowledgeGraphStore
 
 
 class TestKnowledgeGraphStore(unittest.TestCase):
     def setUp(self):
-        self.test_file = "test_knowledge_graph.json"
+        self.temp_dir = tempfile.TemporaryDirectory(prefix="kg_test_")
+        self.test_file = os.path.join(self.temp_dir.name, "knowledge_graph.json")
         self.store = KnowledgeGraphStore(self.test_file)
         self.store.clear()
 
     def tearDown(self):
         if os.path.exists(self.test_file):
             os.remove(self.test_file)
+        self.temp_dir.cleanup()
 
     def test_add_and_persistence(self):
         self.store.add_triplet("Employee", "REQUIRES", "MFA", {"reason": "secure logins"})

@@ -1,0 +1,14 @@
+
+> policyguard-foundation@0.1.0 build
+> tsc --noEmit && vite build
+
+vite v8.3.5 building client environment for production...
+transforming...
+✓ 23 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                   0.41 kB │ gzip:  0.29 kB
+dist/assets/index-88V3SIQS.css   16.55 kB │ gzip:  4.46 kB
+dist/assets/index-Cc4EVPU9.js   292.36 kB │ gzip: 86.56 kB
+
+✓ built in 1.05s

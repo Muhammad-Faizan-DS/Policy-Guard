@@ -1,0 +1,246 @@
+[
+  {
+    "job_id": "bc4c85d4-dd40-4259-9210-ec0090368633",
+    "role": "extractor",
+    "provider": "ollama",
+    "actual_model": "qwen2.5:3b",
+    "prompt_version": "audit-v8",
+    "output": {
+      "requirements": [
+        {
+          "source_id": "S1",
+          "quote": "a replacement bus must arrive within 30 minutes of a breakdown."
+        }
+      ],
+      "complete": true,
+      "explanation": "The policy text specifies a clear requirement without any uncertainty or omission."
+    },
+    "validation": {
+      "stage": "extract:fe268b91-d539-551d-906c-6b2b5899b5ea",
+      "attempt": 1,
+      "valid": true,
+      "fallback": false
+    },
+    "timing": {
+      "seconds": 28.07805659999576,
+      "first_token_seconds": 18.526096399997186,
+      "usage": {
+        "input_tokens": 156,
+        "output_tokens": 67
+      }
+    },
+    "error_code": null
+  },
+  {
+    "job_id": "bc4c85d4-dd40-4259-9210-ec0090368633",
+    "role": "auditor",
+    "provider": "groq",
+    "actual_model": "openai/gpt-oss-120b",
+    "prompt_version": "audit-v8",
+    "output": {
+      "match": null,
+      "explanation": "The contract text only addresses administrative record retention and does not contain any clause related to the requirement that a replacement bus must arrive within 30 minutes of a breakdown."
+    },
+    "validation": {
+      "stage": "audit:1cae506f-4b96-5bba-b409-bd25a9115bf7:window:0",
+      "attempt": 1,
+      "valid": true,
+      "fallback": false
+    },
+    "timing": {
+      "seconds": 1.8856845999980578,
+      "usage": {
+        "input_tokens": 687,
+        "output_tokens": 82,
+        "rate_limits": {
+          "x-ratelimit-remaining-requests": "999",
+          "x-ratelimit-remaining-tokens": "6801",
+          "x-ratelimit-reset-requests": "1m26.4s",
+          "x-ratelimit-reset-tokens": "8.992s"
+        }
+      }
+    },
+    "error_code": null
+  },
+  {
+    "job_id": "bc4c85d4-dd40-4259-9210-ec0090368633",
+    "role": "critic",
+    "provider": "ollama",
+    "actual_model": "gemma3:4b",
+    "prompt_version": "audit-v8",
+    "output": {
+      "match": null,
+      "explanation": "The contract contains only administrative record retention details and does not address the bus replacement time requirement outlined in the policy."
+    },
+    "validation": {
+      "stage": "critic:1cae506f-4b96-5bba-b409-bd25a9115bf7:window:0",
+      "attempt": 1,
+      "valid": true,
+      "fallback": false
+    },
+    "timing": {
+      "seconds": 47.59822059999715,
+      "first_token_seconds": 41.78060540000297,
+      "usage": {
+        "input_tokens": 464,
+        "output_tokens": 33
+      }
+    },
+    "error_code": null
+  },
+  {
+    "job_id": "bc4c85d4-dd40-4259-9210-ec0090368633",
+    "role": "auditor",
+    "provider": "groq",
+    "actual_model": "openai/gpt-oss-120b",
+    "prompt_version": "audit-v8",
+    "output": {
+      "match": null,
+      "explanation": "The contract text (C1) only discusses retention of administrative records in an office archive and contains no clause related to bus replacement timing, so there is no relevant contract clause addressing the policy requirement."
+    },
+    "validation": {
+      "stage": "audit:1cae506f-4b96-5bba-b409-bd25a9115bf7:window:1",
+      "attempt": 1,
+      "valid": true,
+      "fallback": false
+    },
+    "timing": {
+      "seconds": 2.244975000001432,
+      "usage": {
+        "input_tokens": 690,
+        "output_tokens": 101,
+        "rate_limits": {
+          "x-ratelimit-remaining-requests": "998",
+          "x-ratelimit-remaining-tokens": "6798",
+          "x-ratelimit-reset-requests": "2m52.8s",
+          "x-ratelimit-reset-tokens": "9.015s"
+        }
+      }
+    },
+    "error_code": null
+  },
+  {
+    "job_id": "bc4c85d4-dd40-4259-9210-ec0090368633",
+    "role": "critic",
+    "provider": "ollama",
+    "actual_model": "gemma3:4b",
+    "prompt_version": "audit-v8",
+    "output": {
+      "match": null,
+      "explanation": "The contract contains repetitive administrative records retention clauses, none of which address the bus replacement time requirement."
+    },
+    "validation": {
+      "stage": "critic:1cae506f-4b96-5bba-b409-bd25a9115bf7:window:1",
+      "attempt": 1,
+      "valid": true,
+      "fallback": false
+    },
+    "timing": {
+      "seconds": 42.00794339999993,
+      "first_token_seconds": 36.73602760000358,
+      "usage": {
+        "input_tokens": 467,
+        "output_tokens": 30
+      }
+    },
+    "error_code": null
+  },
+  {
+    "job_id": "bc4c85d4-dd40-4259-9210-ec0090368633",
+    "role": "auditor",
+    "provider": "groq",
+    "actual_model": "openai/gpt-oss-120b",
+    "prompt_version": "audit-v8",
+    "output": {
+      "match": {
+        "quotes": [
+          {
+            "source_id": "C1",
+            "quote": "the provider will supply a replacement bus within 60 minutes of a breakdown."
+          }
+        ],
+        "classification": "conflicting"
+      },
+      "explanation": "The contract permits a replacement bus up to 60 minutes after a breakdown, which exceeds the policy's 30\u2011minute maximum, creating a conflict."
+    },
+    "validation": {
+      "stage": "audit:1cae506f-4b96-5bba-b409-bd25a9115bf7:window:2",
+      "attempt": 1,
+      "valid": true,
+      "fallback": false
+    },
+    "timing": {
+      "seconds": 2.092828200002259,
+      "usage": {
+        "input_tokens": 519,
+        "output_tokens": 162,
+        "rate_limits": {
+          "x-ratelimit-remaining-requests": "997",
+          "x-ratelimit-remaining-tokens": "6969",
+          "x-ratelimit-reset-requests": "4m19.2s",
+          "x-ratelimit-reset-tokens": "7.732s"
+        }
+      }
+    },
+    "error_code": null
+  },
+  {
+    "job_id": "bc4c85d4-dd40-4259-9210-ec0090368633",
+    "role": "critic",
+    "provider": "ollama",
+    "actual_model": "gemma3:4b",
+    "prompt_version": "audit-v8",
+    "output": {
+      "rejected_content": "{\"match\": {\"quotes\": [\n        {\"source_id\": \"C1\", \"quote\": \"Transport contract: the provider will supply a replacement bus within 60 minutes of a breakdown.\"},\n        {\"source_id\": \"C1\", \"quote\": \"Transport contract: the provider will supply a replacement bus within 60 minutes of a breakdown.\"}\n    ],\n    \"classification\": \"conflicting\"\n},\"explanation\": \"The contract clause states a 60-minute response time, which is longer than the policy requirement of 30 minutes.\"}"
+    },
+    "validation": {
+      "stage": "critic:1cae506f-4b96-5bba-b409-bd25a9115bf7:window:2",
+      "attempt": 1,
+      "valid": false,
+      "fallback": false
+    },
+    "timing": {
+      "seconds": 53.59749300000112,
+      "first_token_seconds": 31.32395869999891,
+      "usage": {
+        "input_tokens": 297,
+        "output_tokens": 122
+      }
+    },
+    "error_code": "invalid_model_evidence"
+  },
+  {
+    "job_id": "bc4c85d4-dd40-4259-9210-ec0090368633",
+    "role": "critic",
+    "provider": "ollama",
+    "actual_model": "gemma3:4b",
+    "prompt_version": "audit-v8",
+    "output": {
+      "match": {
+        "quotes": [
+          {
+            "source_id": "C1",
+            "quote": "Transport contract: the provider will supply a replacement bus within 60 minutes of a breakdown."
+          }
+        ],
+        "classification": "conflicting"
+      },
+      "explanation": "The contract clause states a 60-minute response time, which conflicts with the policy requirement of a 30-minute response time."
+    },
+    "validation": {
+      "stage": "critic:1cae506f-4b96-5bba-b409-bd25a9115bf7:window:2",
+      "attempt": 2,
+      "valid": true,
+      "fallback": false
+    },
+    "timing": {
+      "seconds": 49.57560530000046,
+      "first_token_seconds": 33.0878784000015,
+      "usage": {
+        "input_tokens": 330,
+        "output_tokens": 92
+      }
+    },
+    "error_code": null
+  }
+]

@@ -1,0 +1,49 @@
+version: 1
+architecture: "3.0"
+readiness: development_hybrid_lifecycle_verified_offline_lifecycle_pending
+verified_fallback_models: [phi3:mini, granite3.3:2b]
+cloud:
+  enabled_by_default: false
+  allowlist: [openai/gpt-oss-120b, openai/gpt-oss-20b]
+  concurrency: 1
+  request_interval_seconds: 10
+  tokens_per_minute: 6000
+  pilot_requests_per_minute: 6
+  pilot_request_limit: 4
+  retries: 0
+local:
+  allowlist: [qwen2.5:3b, gemma3:4b, llama3.2:1b, llama3.1:8b, phi3:mini, granite3.3:2b]
+  concurrency: 1
+  timeout_seconds: 120
+  keep_alive: 10m
+roles:
+  extractor:
+    hybrid: {provider: ollama, model: "qwen2.5:3b"}
+    offline: {provider: ollama, model: "qwen2.5:3b"}
+    context_tokens: 4096
+    output_tokens: 384
+    readiness: development_audit_verified
+  auditor:
+    hybrid: {provider: groq, model: openai/gpt-oss-120b}
+    offline: {provider: ollama, model: "phi3:mini"}
+    context_tokens: 4096
+    output_tokens: 512
+    readiness: development_hybrid_and_offline_audit_verified
+  critic:
+    hybrid: {provider: ollama, model: "gemma3:4b"}
+    offline: {provider: ollama, model: "gemma3:4b"}
+    context_tokens: 4096
+    output_tokens: 384
+    readiness: development_audit_verified
+  repair_writer:
+    hybrid: {provider: groq, model: openai/gpt-oss-20b}
+    offline: {provider: ollama, model: "granite3.3:2b"}
+    context_tokens: 4096
+    output_tokens: 512
+    readiness: development_hybrid_revision_verified_offline_pilot_verified
+  explainer:
+    hybrid: {provider: ollama, model: "llama3.1:8b"}
+    offline: {provider: ollama, model: "llama3.1:8b"}
+    context_tokens: 4096
+    output_tokens: 128
+    readiness: development_quality_verified_latency_pending

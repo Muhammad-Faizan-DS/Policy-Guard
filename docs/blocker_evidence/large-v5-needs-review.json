@@ -1,0 +1,360 @@
+{
+  "job": {
+    "id": "654a21d0-4ea2-4f00-86d1-f51a4261d220",
+    "state": "waiting_review",
+    "last_error": null
+  },
+  "runs": [
+    {
+      "role": "extractor",
+      "actual_model": "qwen2.5:3b",
+      "prompt_version": "audit-v5",
+      "output": {
+        "requirements": [
+          {
+            "source_id": "S1",
+            "quote": "a replacement bus must arrive within 30 minutes of a breakdown."
+          }
+        ],
+        "complete": true,
+        "explanation": "The policy text specifies a clear requirement without any uncertainty or omission."
+      },
+      "validation": {
+        "stage": "extract:fe268b91-d539-551d-906c-6b2b5899b5ea",
+        "attempt": 1,
+        "valid": true,
+        "fallback": false
+      },
+      "timing": {
+        "seconds": 32.37880330000189,
+        "first_token_seconds": 21.36283760000515,
+        "usage": {
+          "input_tokens": 156,
+          "output_tokens": 67
+        }
+      },
+      "error_code": null
+    },
+    {
+      "role": "auditor",
+      "actual_model": "openai/gpt-oss-120b",
+      "prompt_version": "audit-v5",
+      "output": {
+        "classification": "missing",
+        "quotes": [
+          {
+            "source_id": "P1",
+            "quote": "a replacement bus must arrive within 30 minutes of a breakdown."
+          },
+          {
+            "source_id": "C1",
+            "quote": "Administrative records are retained in the office archive."
+          }
+        ],
+        "explanation": "The contract window only addresses administrative record retention and does not contain any clause about providing a replacement bus within 30 minutes of a breakdown, which is required by the policy."
+      },
+      "validation": {
+        "stage": "audit:811d573b-382c-5ef5-8246-e4da0435d6fb:window:0",
+        "attempt": 1,
+        "valid": true,
+        "fallback": false
+      },
+      "timing": {
+        "seconds": 2.8689646999991965,
+        "usage": {
+          "input_tokens": 678,
+          "output_tokens": 238,
+          "rate_limits": {
+            "x-ratelimit-remaining-requests": "999",
+            "x-ratelimit-remaining-tokens": "6810",
+            "x-ratelimit-reset-requests": "1m26.4s",
+            "x-ratelimit-reset-tokens": "8.924s"
+          }
+        }
+      },
+      "error_code": null
+    },
+    {
+      "role": "critic",
+      "actual_model": "gemma3:4b",
+      "prompt_version": "audit-v5",
+      "output": {
+        "classification": "unclear",
+        "quotes": [
+          {
+            "source_id": "P1",
+            "quote": "a replacement bus must arrive within 30 minutes of a breakdown."
+          },
+          {
+            "source_id": "C1",
+            "quote": "Administrative records are retained in the office archive."
+          }
+        ],
+        "explanation": "The contract solely focuses on record retention and does not address the timeframe for replacement bus arrival as stipulated in the policy. The policy requires a 30-minute arrival window, but the contract provides no information on this aspect. The contract scope is incomplete."
+      },
+      "validation": {
+        "stage": "critic:811d573b-382c-5ef5-8246-e4da0435d6fb:window:0",
+        "attempt": 1,
+        "valid": true,
+        "fallback": false
+      },
+      "timing": {
+        "seconds": 75.8205095999947,
+        "first_token_seconds": 46.84203179999895,
+        "usage": {
+          "input_tokens": 488,
+          "output_tokens": 131
+        }
+      },
+      "error_code": null
+    },
+    {
+      "role": "auditor",
+      "actual_model": "openai/gpt-oss-120b",
+      "prompt_version": "audit-v5",
+      "output": {
+        "classification": "missing",
+        "quotes": [
+          {
+            "source_id": "P1",
+            "quote": "a replacement bus must arrive within 30 minutes of a breakdown."
+          },
+          {
+            "source_id": "C1",
+            "quote": "Administrative records are retained in the office archive."
+          }
+        ],
+        "explanation": "The contract window does not contain any clause addressing the required replacement bus response time, so the policy requirement is not covered."
+      },
+      "validation": {
+        "stage": "audit:811d573b-382c-5ef5-8246-e4da0435d6fb:window:1",
+        "attempt": 1,
+        "valid": true,
+        "fallback": false
+      },
+      "timing": {
+        "seconds": 2.7687745000002906,
+        "usage": {
+          "input_tokens": 681,
+          "output_tokens": 202,
+          "rate_limits": {
+            "x-ratelimit-remaining-requests": "998",
+            "x-ratelimit-remaining-tokens": "6807",
+            "x-ratelimit-reset-requests": "2m52.8s",
+            "x-ratelimit-reset-tokens": "8.947s"
+          }
+        }
+      },
+      "error_code": null
+    },
+    {
+      "role": "critic",
+      "actual_model": "gemma3:4b",
+      "prompt_version": "audit-v5",
+      "output": {
+        "classification": "unclear",
+        "quotes": [
+          {
+            "source_id": "P1",
+            "quote": "a replacement bus must arrive within 30 minutes of a breakdown."
+          },
+          {
+            "source_id": "C1",
+            "quote": "Administrative records are retained in the office archive."
+          }
+        ],
+        "explanation": "The policy requires a replacement bus to arrive within 30 minutes of a breakdown. Contract C1 only contains information about record retention and does not address response times or service standards. The contract scope is incomplete."
+      },
+      "validation": {
+        "stage": "critic:811d573b-382c-5ef5-8246-e4da0435d6fb:window:1",
+        "attempt": 1,
+        "valid": true,
+        "fallback": false
+      },
+      "timing": {
+        "seconds": 74.58672410000145,
+        "first_token_seconds": 47.5278982000018,
+        "usage": {
+          "input_tokens": 491,
+          "output_tokens": 122
+        }
+      },
+      "error_code": null
+    },
+    {
+      "role": "auditor",
+      "actual_model": "openai/gpt-oss-120b",
+      "prompt_version": "audit-v5",
+      "output": {
+        "classification": "conflicting",
+        "quotes": [
+          {
+            "source_id": "P1",
+            "quote": "a replacement bus must arrive within 30 minutes of a breakdown."
+          },
+          {
+            "source_id": "C1",
+            "quote": "the provider will supply a replacement bus within 60 minutes of a breakdown."
+          }
+        ],
+        "explanation": "The contract requires a replacement bus within 60 minutes, which exceeds the policy's 30\u2011minute maximum."
+      },
+      "validation": {
+        "stage": "audit:811d573b-382c-5ef5-8246-e4da0435d6fb:window:2",
+        "attempt": 1,
+        "valid": true,
+        "fallback": false
+      },
+      "timing": {
+        "seconds": 2.608059099999082,
+        "usage": {
+          "input_tokens": 510,
+          "output_tokens": 173,
+          "rate_limits": {
+            "x-ratelimit-remaining-requests": "997",
+            "x-ratelimit-remaining-tokens": "7252",
+            "x-ratelimit-reset-requests": "4m19.2s",
+            "x-ratelimit-reset-tokens": "5.61s"
+          }
+        }
+      },
+      "error_code": null
+    },
+    {
+      "role": "critic",
+      "actual_model": "gemma3:4b",
+      "prompt_version": "audit-v5",
+      "output": {
+        "classification": "conflicting",
+        "quotes": [
+          {
+            "source_id": "P1",
+            "quote": "a replacement bus must arrive within 30 minutes of a breakdown."
+          },
+          {
+            "source_id": "C1",
+            "quote": "Transport contract: the provider will supply a replacement bus within 60 minutes of a breakdown."
+          }
+        ],
+        "explanation": "The policy requires a replacement bus within 30 minutes, while the contract specifies 60 minutes. This represents a conflict."
+      },
+      "validation": {
+        "stage": "critic:811d573b-382c-5ef5-8246-e4da0435d6fb:window:2",
+        "attempt": 1,
+        "valid": true,
+        "fallback": false
+      },
+      "timing": {
+        "seconds": 60.762519700001576,
+        "first_token_seconds": 35.72239969999646,
+        "usage": {
+          "input_tokens": 321,
+          "output_tokens": 116
+        }
+      },
+      "error_code": null
+    }
+  ],
+  "scope": [
+    {
+      "document_version_ids": [
+        "188e3bde-62f4-470a-ac2a-63ecb6870649"
+      ],
+      "chunk_ids": [
+        "5b2afe45-a409-5df4-8eb5-611f1960470b",
+        "e73cf3f5-a0c5-5551-9977-df9729be14f6",
+        "a0896db0-6d69-5ed6-bfe3-58b6f9af3d84"
+      ],
+      "total_contract_chunks": 3,
+      "total_windows": 3,
+      "windows": [
+        {
+          "index": 0,
+          "spans": [
+            {
+              "source_id": "5b2afe45-a409-5df4-8eb5-611f1960470b",
+              "start": 0,
+              "end": 1415
+            }
+          ],
+          "auditor": {
+            "classification": "missing",
+            "explanation": "The contract window only addresses administrative record retention and does not contain any clause about providing a replacement bus within 30 minutes of a breakdown, which is required by the policy.",
+            "source_ids": [
+              "cf229173-98e6-5446-859f-f36d2a3e308e",
+              "5b2afe45-a409-5df4-8eb5-611f1960470b"
+            ],
+            "model_run_id": "fdd39e2a-79c9-4b87-a999-6b9c912622f5"
+          },
+          "critic": {
+            "classification": "unclear",
+            "explanation": "The contract solely focuses on record retention and does not address the timeframe for replacement bus arrival as stipulated in the policy. The policy requires a 30-minute arrival window, but the contract provides no information on this aspect. The contract scope is incomplete.",
+            "source_ids": [
+              "cf229173-98e6-5446-859f-f36d2a3e308e",
+              "5b2afe45-a409-5df4-8eb5-611f1960470b"
+            ],
+            "model_run_id": "9bc82c77-b9f4-4daf-bb12-3ce434cfc4be"
+          }
+        },
+        {
+          "index": 1,
+          "spans": [
+            {
+              "source_id": "e73cf3f5-a0c5-5551-9977-df9729be14f6",
+              "start": 0,
+              "end": 1431
+            }
+          ],
+          "auditor": {
+            "classification": "missing",
+            "explanation": "The contract window does not contain any clause addressing the required replacement bus response time, so the policy requirement is not covered.",
+            "source_ids": [
+              "cf229173-98e6-5446-859f-f36d2a3e308e",
+              "e73cf3f5-a0c5-5551-9977-df9729be14f6"
+            ],
+            "model_run_id": "60228a24-5aa3-4619-9973-275dcb565d0a"
+          },
+          "critic": {
+            "classification": "unclear",
+            "explanation": "The policy requires a replacement bus to arrive within 30 minutes of a breakdown. Contract C1 only contains information about record retention and does not address response times or service standards. The contract scope is incomplete.",
+            "source_ids": [
+              "cf229173-98e6-5446-859f-f36d2a3e308e",
+              "e73cf3f5-a0c5-5551-9977-df9729be14f6"
+            ],
+            "model_run_id": "21bcbe11-49ac-4490-a82d-ac2407edf7fc"
+          }
+        },
+        {
+          "index": 2,
+          "spans": [
+            {
+              "source_id": "a0896db0-6d69-5ed6-bfe3-58b6f9af3d84",
+              "start": 0,
+              "end": 289
+            }
+          ],
+          "auditor": {
+            "classification": "conflicting",
+            "explanation": "The contract requires a replacement bus within 60 minutes, which exceeds the policy's 30\u2011minute maximum.",
+            "source_ids": [
+              "cf229173-98e6-5446-859f-f36d2a3e308e",
+              "a0896db0-6d69-5ed6-bfe3-58b6f9af3d84"
+            ],
+            "model_run_id": "0ed619ae-ac75-475d-81c6-761d9784200d"
+          },
+          "critic": {
+            "classification": "conflicting",
+            "explanation": "The policy requires a replacement bus within 30 minutes, while the contract specifies 60 minutes. This represents a conflict.",
+            "source_ids": [
+              "cf229173-98e6-5446-859f-f36d2a3e308e",
+              "a0896db0-6d69-5ed6-bfe3-58b6f9af3d84"
+            ],
+            "model_run_id": "7b523cde-ddd2-45db-82b6-07dce83ebdd2"
+          }
+        }
+      ],
+      "exhaustive": true,
+      "strategy": "all_contract_windows_v1"
+    }
+  ]
+}

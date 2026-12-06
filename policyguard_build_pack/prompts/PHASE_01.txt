@@ -1,0 +1,11 @@
+Implement Phase 01 of PolicyGuard AI: reproducible application foundation. Follow the master prompt, architecture and current project state. Preserve Phase 00 pilot evidence.
+
+Tasks:
+1. Create or adapt the React/TypeScript frontend and Python FastAPI backend. Use one API process and one worker process. Pin compatible dependencies and include lockfiles. Provide separate Windows PowerShell startup commands and a reliable optional launcher; do not require Docker.
+2. Create Pydantic request/response schemas, SQLAlchemy models and Alembic migrations for the architecture's identity, company, contract, version, source, review, approval, job, event and model-run record groups. Add foreign keys and uniqueness constraints. Use SQLite WAL, short transactions and explicit migrations. Design records for later phases without implementing every feature now.
+3. Implement liveness/readiness endpoints and config validation. Readiness must report missing providers as degraded/blocked without stopping basic record access. Keep data paths configurable and local; ignore database files, private logs, uploads, downloaded weights and secrets in git.
+4. Build a durable queue foundation with transactional job claiming, lease/heartbeat, cancellation flag, retry metadata, idempotency key and persisted event IDs. The worker handles expensive operations. Implement event streaming/reconnection to the browser with correct cleanup.
+5. Add a basic frontend shell, API client, typed errors and a system-status page. Status comes from the backend; no hardcoded green provider badges or invented audit completion. Configure a same-origin development proxy.
+6. Create idempotent fictional seed infrastructure and a concise README for installation, migration, development startup and shutdown. Seed credentials must be local development-only and documented as such.
+
+Acceptance: a fresh empty data directory migrates and starts; repeated migrations are safe; the frontend shows actual backend health; a small non-LLM worker job survives process restart and does not execute twice after a duplicate submission. Verify production frontend build and backend smoke checks. Do not treat a placeholder model adapter as live inference. Update state and stop after Phase 01.

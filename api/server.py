@@ -15,6 +15,8 @@ from config import API_TITLE, API_VERSION, API_HOST, API_PORT
 from agent import LLMUnavailableError
 from api.routes.health import set_startup_time
 from api.routes import health, search, documents, knowledge_graph, audit
+from api.routes import evidence
+from api.routes import structured_audit
 
 # Set up logging
 logging.basicConfig(
@@ -68,6 +70,8 @@ app.include_router(search.router)
 app.include_router(documents.router)
 app.include_router(knowledge_graph.router)
 app.include_router(audit.router)
+app.include_router(evidence.router)
+app.include_router(structured_audit.router)
 
 
 @app.get("/", tags=["Root"])

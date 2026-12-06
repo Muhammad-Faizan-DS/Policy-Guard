@@ -63,6 +63,7 @@ def get_chat_model(
     temperature: float = OLLAMA_TEMPERATURE,
     max_tokens: int | None = None,
     context_window: int | None = OLLAMA_NUM_CTX,
+    timeout: float = 120,
 ):
     """Build a chat model for the configured provider.
 
@@ -89,6 +90,8 @@ def get_chat_model(
             google_api_key=GOOGLE_API_KEY,
             temperature=temperature,
             max_output_tokens=max_tokens,
+            timeout=timeout,
+            max_retries=0,
         )
 
     from langchain_ollama import ChatOllama
@@ -98,6 +101,7 @@ def get_chat_model(
         "model": OLLAMA_MODEL,
         "base_url": OLLAMA_BASE_URL,
         "temperature": temperature,
+        "client_kwargs": {"timeout": timeout},
     }
     if context_window is not None:
         kwargs["num_ctx"] = context_window

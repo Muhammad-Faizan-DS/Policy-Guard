@@ -1,0 +1,12 @@
+============================= test session starts =============================
+platform win32 -- Python 3.13.3, pytest-9.1.1, pluggy-1.7.0
+rootdir: C:\Users\hafiz\OneDrive\Desktop\gen ai\compliance-audit-agent
+configfile: pytest.ini
+plugins: anyio-4.15.1, langsmith-0.14.16
+collected 24 items
+
+backend\tests\test_audit_scope.py ....                                   [ 16%]
+backend\tests\test_model_adapters.py ........                            [ 50%]
+backend\tests\test_audits.py ............                                [100%]
+
+======================= 24 passed in 201.94s (0:03:21) ========================

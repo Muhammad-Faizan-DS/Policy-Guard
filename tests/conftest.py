@@ -7,6 +7,21 @@ import sys
 import shutil
 import tempfile
 import pytest
+import atexit
+
+# Configure isolated stores BEFORE application imports during test collection.
+_run_root = tempfile.mkdtemp(prefix="policyguard_tests_")
+for _key, _relative in {
+    "CHROMA_DIR": "chroma", "CHECKPOINT_DB": "checkpoints.db", "KG_FILE": "graph.json",
+    "LOG_DIR": "logs", "REPORTS_DIR": "reports", "UPLOAD_DIR": "uploads",
+    "POLICYGUARD_DATA_DIR": "policyguard",
+}.items():
+    os.environ[_key] = os.path.join(_run_root, _relative)
+os.environ["LLM_PROVIDER"] = "ollama"
+os.environ["HF_HUB_OFFLINE"] = "1"
+os.environ["TRANSFORMERS_OFFLINE"] = "1"
+os.environ["ANONYMIZED_TELEMETRY"] = "False"
+atexit.register(shutil.rmtree, _run_root, ignore_errors=True)
 
 # Ensure the project root is on the Python path
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))

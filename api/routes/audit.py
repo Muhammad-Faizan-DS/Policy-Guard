@@ -2,7 +2,7 @@
 Compliance audit endpoint for the Compliance Audit Agent API.
 
 Integrates:
-  1. Semantic Caching: Bypasses LLM for similar past queries (TTL/similarity checked)
+  1. Unscoped answer caching is disabled; evidence retrieval has versioned caching.
   2. LangGraph Agent: Executes full ReAct reasoning loop
   3. Observability: Emits trace records and tracks execution metrics
 """
@@ -26,11 +26,11 @@ router = APIRouter(prefix="/api/v1", tags=["Audit"])
 
 @router.post("/audit", response_model=AuditResponse)
 @trace(component="api")
-async def run_compliance_audit(request: AuditRequest) -> AuditResponse:
+def run_compliance_audit(request: AuditRequest) -> AuditResponse:
     """Run a compliance audit query against the agent pipeline.
 
     Processes the user compliance question. Includes:
-      - Optional semantic cache lookup to return instant cached responses.
+      - Explicit rejection of unsafe query-only answer caching.
       - LangGraph agent invocation for real-time ReAct loop and reasoning.
       - Automatically logs structured traces and metrics.
 
@@ -53,31 +53,11 @@ async def run_compliance_audit(request: AuditRequest) -> AuditResponse:
         trace_id = generate_trace_id()
         set_trace_id(trace_id)
 
-    # 1. Semantic Cache Lookup
     if request.use_cache:
-        try:
-            from rag.cache import get_cache
-            cache = get_cache()
-            cached_item = cache.get(request.query)
-            if cached_item:
-                elapsed_ms = (time.perf_counter() - start) * 1000
-                metrics.record_cache_event(hit=True)
-                metrics.record_latency("api", "audit_cached", elapsed_ms)
-
-                return AuditResponse(
-                    trace_id=trace_id,
-                    query=request.query,
-                    response=cached_item["response"],
-                    confidence_score=cached_item["metadata"].get("confidence_score", 0.90),
-                    framework=request.framework or cached_item["metadata"].get("framework"),
-                    cached=True,
-                    latency_ms=round(elapsed_ms, 2),
-                    timestamp=datetime.now(timezone.utc),
-                )
-            else:
-                metrics.record_cache_event(hit=False)
-        except Exception as exc:
-            logger.warning("Semantic cache lookup failed: %s", exc)
+        raise HTTPException(400, 'Unscoped answer caching is disabled. Use version-scoped evidence search.')
+    from config import SUPPORTED_FRAMEWORKS
+    if request.framework and request.framework not in SUPPORTED_FRAMEWORKS:
+        raise HTTPException(400, "Unknown legacy framework; use /frameworks and /audits for a version-bound document audit")
 
     # 2. Agent Execution
     try:
@@ -88,7 +68,7 @@ async def run_compliance_audit(request: AuditRequest) -> AuditResponse:
         
         # Invoke agent
         agent_result = run_agent_with_events(
-            user_input=request.query,
+            user_input=(f"Target framework: {request.framework}.\n" if request.framework else "") + request.query,
             thread_id=thread_id,
         )
 
@@ -116,23 +96,6 @@ async def run_compliance_audit(request: AuditRequest) -> AuditResponse:
             detail=f"Agent workflow error: {exc}",
         )
 
-    # 3. Store in Semantic Cache
-    if request.use_cache and response_text and "error" not in response_text.lower():
-        try:
-            from rag.cache import get_cache
-            cache = get_cache()
-            cache.put(
-                query=request.query,
-                response=response_text,
-                metadata={
-                    "confidence_score": confidence_score,
-                    "framework": request.framework,
-                    "critic_status": agent_result.get("critic_status", "PASSED"),
-                }
-            )
-        except Exception as exc:
-            logger.warning("Failed to write to semantic cache: %s", exc)
-
     elapsed_ms = (time.perf_counter() - start) * 1000
     metrics.record_latency("api", "audit", elapsed_ms)
 
@@ -145,4 +108,10 @@ async def run_compliance_audit(request: AuditRequest) -> AuditResponse:
         cached=False,
         latency_ms=round(elapsed_ms, 2),
         timestamp=datetime.now(timezone.utc),
+        audit_id=agent_result["audit_id"],
+        status=agent_result["status"],
+        requires_human_review=agent_result["requires_human_review"],
+        critic_status=agent_result["critic_status"],
+        critic_feedback=agent_result["critic_feedback"],
+        error=agent_result.get("error"),
     )

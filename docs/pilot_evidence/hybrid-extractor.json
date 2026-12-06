@@ -1,0 +1,246 @@
+{
+  "started_at": "2026-10-23T09:31:21.295776+00:00",
+  "role": "extractor",
+  "profile": "hybrid",
+  "provider": "ollama",
+  "requested_model": "qwen2.5:3b",
+  "prompt_version": "bus-v1",
+  "source_versions": {
+    "P1": "School policy v1: a replacement bus must arrive within 30 minutes of a breakdown.",
+    "C1": "Transport contract v1: the provider will supply a replacement bus within 60 minutes of a breakdown.",
+    "D1": "Fictional human decision v1: revise the contract deadline to 30 minutes; change no other term."
+  },
+  "input_sha256": "0f054c293e57b57b2af729ab2964ed15245f4b17e0d4cb20fb5209eb350d7edf",
+  "runs": [
+    {
+      "index": 0,
+      "condition": "cold",
+      "started_at": "2026-10-23T09:31:23.169784+00:00",
+      "wall_seconds": 27.6532,
+      "http_status": 200,
+      "timings_seconds": {
+        "total_duration": 26.5289644,
+        "load_duration": 9.9831722,
+        "prompt_eval_duration": 6.579906,
+        "eval_duration": 9.939448
+      },
+      "tokens": {
+        "prompt_eval_count": 206,
+        "eval_count": 87
+      },
+      "finish_reason": "stop",
+      "loaded_models": [
+        {
+          "name": "qwen2.5:3b",
+          "model": "qwen2.5:3b",
+          "size": 2168371280,
+          "digest": "357c53fb659c5076de1d65ccb0b397446227b71a42be9d1603d46168015c9e4b",
+          "details": {
+            "parent_model": "",
+            "format": "gguf",
+            "family": "qwen2",
+            "families": [
+              "qwen2"
+            ],
+            "parameter_size": "3.1B",
+            "quantization_level": "Q4_K_M"
+          },
+          "expires_at": "2026-10-23T14:41:50.821851+05:00",
+          "size_vram": 0,
+          "context_length": 4096,
+          "runner": "llamacpp"
+        }
+      ],
+      "actual_model": "qwen2.5:3b",
+      "content": "{\n  \"obligations\": [\n    {\n      \"source_id\": \"C1\",\n      \"deadline_minutes\": 60\n    }\n  ],\n  \"explanation\": \"The Transport contract v1 states that the provider must supply a replacement bus within 60 minutes of a breakdown, excluding the obligation for a replacement bus to arrive within 30 minutes of a breakdown as per School policy v1.\"\n}",
+      "validation": {
+        "valid": false,
+        "issues": [
+          "missing_duplicate_or_unknown_source_ids",
+          "incorrect_deadlines"
+        ]
+      },
+      "status": "failed_validation"
+    },
+    {
+      "index": 1,
+      "condition": "warm",
+      "started_at": "2026-10-23T09:31:50.834953+00:00",
+      "wall_seconds": 9.9131,
+      "http_status": 200,
+      "timings_seconds": {
+        "total_duration": 8.794662,
+        "load_duration": 0.0136862,
+        "prompt_eval_duration": 0.113946,
+        "eval_duration": 8.658244
+      },
+      "tokens": {
+        "prompt_eval_count": 206,
+        "eval_count": 80
+      },
+      "finish_reason": "stop",
+      "loaded_models": [
+        {
+          "name": "qwen2.5:3b",
+          "model": "qwen2.5:3b",
+          "size": 2168371280,
+          "digest": "357c53fb659c5076de1d65ccb0b397446227b71a42be9d1603d46168015c9e4b",
+          "details": {
+            "parent_model": "",
+            "format": "gguf",
+            "family": "qwen2",
+            "families": [
+              "qwen2"
+            ],
+            "parameter_size": "3.1B",
+            "quantization_level": "Q4_K_M"
+          },
+          "expires_at": "2026-10-23T14:42:00.7471703+05:00",
+          "size_vram": 0,
+          "context_length": 4096,
+          "runner": "llamacpp"
+        }
+      ],
+      "actual_model": "qwen2.5:3b",
+      "content": "{\n  \"obligations\": [\n    {\n      \"source_id\": \"C1\",\n      \"deadline_minutes\": 60\n    }\n  ],\n  \"explanation\": \"The Transport contract v1 states that the provider must supply a replacement bus within 60 minutes of a breakdown, which is the only deadline relevant to the obligations after excluding D1 from the obligations.\"\n}",
+      "validation": {
+        "valid": false,
+        "issues": [
+          "missing_duplicate_or_unknown_source_ids",
+          "incorrect_deadlines"
+        ]
+      },
+      "status": "failed_validation"
+    },
+    {
+      "index": 2,
+      "condition": "warm",
+      "started_at": "2026-10-23T09:32:00.764706+00:00",
+      "wall_seconds": 9.5755,
+      "http_status": 200,
+      "timings_seconds": {
+        "total_duration": 8.6402844,
+        "load_duration": 0.0081165,
+        "prompt_eval_duration": 0.112815,
+        "eval_duration": 8.511214
+      },
+      "tokens": {
+        "prompt_eval_count": 206,
+        "eval_count": 80
+      },
+      "finish_reason": "stop",
+      "loaded_models": [
+        {
+          "name": "qwen2.5:3b",
+          "model": "qwen2.5:3b",
+          "size": 2168371280,
+          "digest": "357c53fb659c5076de1d65ccb0b397446227b71a42be9d1603d46168015c9e4b",
+          "details": {
+            "parent_model": "",
+            "format": "gguf",
+            "family": "qwen2",
+            "families": [
+              "qwen2"
+            ],
+            "parameter_size": "3.1B",
+            "quantization_level": "Q4_K_M"
+          },
+          "expires_at": "2026-10-23T14:42:10.3393232+05:00",
+          "size_vram": 0,
+          "context_length": 4096,
+          "runner": "llamacpp"
+        }
+      ],
+      "actual_model": "qwen2.5:3b",
+      "content": "{\n  \"obligations\": [\n    {\n      \"source_id\": \"C1\",\n      \"deadline_minutes\": 60\n    }\n  ],\n  \"explanation\": \"The Transport contract v1 states that the provider must supply a replacement bus within 60 minutes of a breakdown, which is the only deadline relevant to the obligations after excluding D1 from the obligations.\"\n}",
+      "validation": {
+        "valid": false,
+        "issues": [
+          "missing_duplicate_or_unknown_source_ids",
+          "incorrect_deadlines"
+        ]
+      },
+      "status": "failed_validation"
+    },
+    {
+      "index": 3,
+      "condition": "warm",
+      "started_at": "2026-10-23T09:32:10.372587+00:00",
+      "wall_seconds": 10.3731,
+      "http_status": 200,
+      "timings_seconds": {
+        "total_duration": 9.1463181,
+        "load_duration": 0.009341,
+        "prompt_eval_duration": 0.128037,
+        "eval_duration": 9.000255
+      },
+      "tokens": {
+        "prompt_eval_count": 206,
+        "eval_count": 80
+      },
+      "finish_reason": "stop",
+      "loaded_models": [
+        {
+          "name": "qwen2.5:3b",
+          "model": "qwen2.5:3b",
+          "size": 2168371280,
+          "digest": "357c53fb659c5076de1d65ccb0b397446227b71a42be9d1603d46168015c9e4b",
+          "details": {
+            "parent_model": "",
+            "format": "gguf",
+            "family": "qwen2",
+            "families": [
+              "qwen2"
+            ],
+            "parameter_size": "3.1B",
+            "quantization_level": "Q4_K_M"
+          },
+          "expires_at": "2026-10-23T14:42:20.7460055+05:00",
+          "size_vram": 0,
+          "context_length": 4096,
+          "runner": "llamacpp"
+        }
+      ],
+      "actual_model": "qwen2.5:3b",
+      "content": "{\n  \"obligations\": [\n    {\n      \"source_id\": \"C1\",\n      \"deadline_minutes\": 60\n    }\n  ],\n  \"explanation\": \"The Transport contract v1 states that the provider must supply a replacement bus within 60 minutes of a breakdown, which is the only deadline relevant to the obligations after excluding D1 from the obligations.\"\n}",
+      "validation": {
+        "valid": false,
+        "issues": [
+          "missing_duplicate_or_unknown_source_ids",
+          "incorrect_deadlines"
+        ]
+      },
+      "status": "failed_validation"
+    }
+  ],
+  "status": "failed_validation",
+  "blockers": [],
+  "quality_scope": "synthetic_fixture_checks_only",
+  "installed_model": {
+    "name": "qwen2.5:3b",
+    "model": "qwen2.5:3b",
+    "modified_at": "2026-10-22T17:12:03.2468121+05:00",
+    "size": 1929912432,
+    "digest": "357c53fb659c5076de1d65ccb0b397446227b71a42be9d1603d46168015c9e4b",
+    "details": {
+      "parent_model": "",
+      "format": "gguf",
+      "family": "qwen2",
+      "families": [
+        "qwen2"
+      ],
+      "parameter_size": "3.1B",
+      "quantization_level": "Q4_K_M",
+      "context_length": 32768,
+      "embedding_length": 2048,
+      "runner": "ggml"
+    },
+    "capabilities": [
+      "completion",
+      "tools"
+    ]
+  },
+  "license_sha256": "b5c0e5cf74cf51af1ecbc4af597cfcd13fd9925611838884a681070838a14a50",
+  "cleanup": "requested_own_model_unload",
+  "finished_at": "2026-10-23T09:32:21.794629+00:00"
+}

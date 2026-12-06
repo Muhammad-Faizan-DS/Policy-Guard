@@ -1,0 +1,253 @@
+{
+  "started_at": "2026-10-27T15:22:05.034694+00:00",
+  "role": "explainer",
+  "profile": "hybrid",
+  "provider": "ollama",
+  "requested_model": "llama3.2:1b",
+  "prompt_version": "bus-v1",
+  "source_versions": {
+    "P1": "School policy v1: a replacement bus must arrive within 30 minutes of a breakdown.",
+    "C1": "Transport contract v1: the provider will supply a replacement bus within 60 minutes of a breakdown."
+  },
+  "budgets": {
+    "context_tokens": 2048,
+    "output_tokens": 128,
+    "timeout_seconds": 120,
+    "temperature": 0,
+    "local_threads": 4
+  },
+  "input_sha256": "58b6cbeab08e333634b87677f11e74725c0bfe8cb940b1ef47090b9ce5374182",
+  "runs": [
+    {
+      "index": 0,
+      "condition": "cold",
+      "started_at": "2026-10-27T15:22:07.477128+00:00",
+      "wall_seconds": 19.2926,
+      "http_status": 200,
+      "timings_seconds": {
+        "total_duration": 18.0921312,
+        "load_duration": 5.2019304,
+        "prompt_eval_duration": 5.816685,
+        "eval_duration": 7.04871
+      },
+      "tokens": {
+        "prompt_eval_count": 197,
+        "eval_count": 62
+      },
+      "finish_reason": "stop",
+      "loaded_models": [
+        {
+          "name": "llama3.2:1b",
+          "model": "llama3.2:1b",
+          "size": 1454291025,
+          "digest": "baf6a787fdffd633537aa2eb51cfd54cb93ff08e28040095462bb63daf552878",
+          "details": {
+            "parent_model": "",
+            "format": "gguf",
+            "family": "llama",
+            "families": [
+              "llama"
+            ],
+            "parameter_size": "1.2B",
+            "quantization_level": "Q8_0"
+          },
+          "expires_at": "2026-10-27T20:32:26.7694319+05:00",
+          "size_vram": 0,
+          "context_length": 2048,
+          "runner": "llamacpp"
+        }
+      ],
+      "actual_model": "llama3.2:1b",
+      "content": "{\n  \"answer\": \"The Transport contract v1 requires a replacement bus to arrive within 60 minutes of a breakdown.\",\n  \"source_ids\": [],\n  \"explanation\": \"According to the Transport contract v1, the provider must supply a replacement bus within 60 minutes of a breakdown.\"\n}",
+      "validation": {
+        "valid": false,
+        "issues": [
+          "missing_duplicate_or_unknown_source_ids",
+          "deadline_difference_not_explained"
+        ]
+      },
+      "status": "failed_validation"
+    },
+    {
+      "index": 1,
+      "condition": "warm",
+      "started_at": "2026-10-27T15:22:26.789257+00:00",
+      "wall_seconds": 8.1875,
+      "http_status": 200,
+      "timings_seconds": {
+        "total_duration": 6.9606781,
+        "load_duration": 0.0195894,
+        "prompt_eval_duration": 0.164441,
+        "eval_duration": 6.749627
+      },
+      "tokens": {
+        "prompt_eval_count": 197,
+        "eval_count": 62
+      },
+      "finish_reason": "stop",
+      "loaded_models": [
+        {
+          "name": "llama3.2:1b",
+          "model": "llama3.2:1b",
+          "size": 1454291025,
+          "digest": "baf6a787fdffd633537aa2eb51cfd54cb93ff08e28040095462bb63daf552878",
+          "details": {
+            "parent_model": "",
+            "format": "gguf",
+            "family": "llama",
+            "families": [
+              "llama"
+            ],
+            "parameter_size": "1.2B",
+            "quantization_level": "Q8_0"
+          },
+          "expires_at": "2026-10-27T20:32:34.9804881+05:00",
+          "size_vram": 0,
+          "context_length": 2048,
+          "runner": "llamacpp"
+        }
+      ],
+      "actual_model": "llama3.2:1b",
+      "content": "{\n  \"answer\": \"The Transport contract v1 requires a replacement bus to arrive within 60 minutes of a breakdown.\",\n  \"source_ids\": [],\n  \"explanation\": \"According to the Transport contract v1, the provider must supply a replacement bus within 60 minutes of a breakdown.\"\n}",
+      "validation": {
+        "valid": false,
+        "issues": [
+          "missing_duplicate_or_unknown_source_ids",
+          "deadline_difference_not_explained"
+        ]
+      },
+      "status": "failed_validation"
+    },
+    {
+      "index": 2,
+      "condition": "warm",
+      "started_at": "2026-10-27T15:22:35.032307+00:00",
+      "wall_seconds": 8.9122,
+      "http_status": 200,
+      "timings_seconds": {
+        "total_duration": 6.6271071,
+        "load_duration": 0.0264121,
+        "prompt_eval_duration": 0.175147,
+        "eval_duration": 6.407915
+      },
+      "tokens": {
+        "prompt_eval_count": 197,
+        "eval_count": 62
+      },
+      "finish_reason": "stop",
+      "loaded_models": [
+        {
+          "name": "llama3.2:1b",
+          "model": "llama3.2:1b",
+          "size": 1454291025,
+          "digest": "baf6a787fdffd633537aa2eb51cfd54cb93ff08e28040095462bb63daf552878",
+          "details": {
+            "parent_model": "",
+            "format": "gguf",
+            "family": "llama",
+            "families": [
+              "llama"
+            ],
+            "parameter_size": "1.2B",
+            "quantization_level": "Q8_0"
+          },
+          "expires_at": "2026-10-27T20:32:43.9530135+05:00",
+          "size_vram": 0,
+          "context_length": 2048,
+          "runner": "llamacpp"
+        }
+      ],
+      "actual_model": "llama3.2:1b",
+      "content": "{\n  \"answer\": \"The Transport contract v1 requires a replacement bus to arrive within 60 minutes of a breakdown.\",\n  \"source_ids\": [],\n  \"explanation\": \"According to the Transport contract v1, the provider must supply a replacement bus within 60 minutes of a breakdown.\"\n}",
+      "validation": {
+        "valid": false,
+        "issues": [
+          "missing_duplicate_or_unknown_source_ids",
+          "deadline_difference_not_explained"
+        ]
+      },
+      "status": "failed_validation"
+    },
+    {
+      "index": 3,
+      "condition": "warm",
+      "started_at": "2026-10-27T15:22:43.991003+00:00",
+      "wall_seconds": 6.7832,
+      "http_status": 200,
+      "timings_seconds": {
+        "total_duration": 5.8405386,
+        "load_duration": 0.0119835,
+        "prompt_eval_duration": 0.16667,
+        "eval_duration": 5.654539
+      },
+      "tokens": {
+        "prompt_eval_count": 197,
+        "eval_count": 62
+      },
+      "finish_reason": "stop",
+      "loaded_models": [
+        {
+          "name": "llama3.2:1b",
+          "model": "llama3.2:1b",
+          "size": 1454291025,
+          "digest": "baf6a787fdffd633537aa2eb51cfd54cb93ff08e28040095462bb63daf552878",
+          "details": {
+            "parent_model": "",
+            "format": "gguf",
+            "family": "llama",
+            "families": [
+              "llama"
+            ],
+            "parameter_size": "1.2B",
+            "quantization_level": "Q8_0"
+          },
+          "expires_at": "2026-10-27T20:32:50.7738462+05:00",
+          "size_vram": 0,
+          "context_length": 2048,
+          "runner": "llamacpp"
+        }
+      ],
+      "actual_model": "llama3.2:1b",
+      "content": "{\n  \"answer\": \"The Transport contract v1 requires a replacement bus to arrive within 60 minutes of a breakdown.\",\n  \"source_ids\": [],\n  \"explanation\": \"According to the Transport contract v1, the provider must supply a replacement bus within 60 minutes of a breakdown.\"\n}",
+      "validation": {
+        "valid": false,
+        "issues": [
+          "missing_duplicate_or_unknown_source_ids",
+          "deadline_difference_not_explained"
+        ]
+      },
+      "status": "failed_validation"
+    }
+  ],
+  "status": "failed_validation",
+  "blockers": [],
+  "quality_scope": "synthetic_fixture_checks_only",
+  "installed_model": {
+    "name": "llama3.2:1b",
+    "model": "llama3.2:1b",
+    "modified_at": "2026-10-27T20:21:32.9918719+05:00",
+    "size": 1321098329,
+    "digest": "baf6a787fdffd633537aa2eb51cfd54cb93ff08e28040095462bb63daf552878",
+    "details": {
+      "parent_model": "",
+      "format": "gguf",
+      "family": "llama",
+      "families": [
+        "llama"
+      ],
+      "parameter_size": "1.2B",
+      "quantization_level": "Q8_0",
+      "context_length": 131072,
+      "embedding_length": 2048,
+      "runner": "ggml"
+    },
+    "capabilities": [
+      "completion",
+      "tools"
+    ]
+  },
+  "license_sha256": "6de58700b9be15ef328dc638041e16c5aee6c576ba971b64200ccacfc0a60b5f",
+  "license_file": "docs\\model_licenses\\llama3.2-1b-baf6a787fdff.txt",
+  "cleanup": "requested_own_model_unload",
+  "finished_at": "2026-10-27T15:22:51.607048+00:00"
+}

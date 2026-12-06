@@ -56,8 +56,10 @@ def stream_agent_response(agent, messages: list) -> str:
     Returns the final AI response text.
     """
     # thread_id is required by the SqliteSaver checkpointer used by the compiled graph.
+    from uuid import uuid4
+    audit_id = "cli_" + uuid4().hex
     config = {
-        "configurable": {"thread_id": "cli_default_thread"},
+        "configurable": {"thread_id": audit_id},
         "recursion_limit": RECURSION_LIMIT,
     }
     final_response = ""
@@ -65,7 +67,8 @@ def stream_agent_response(agent, messages: list) -> str:
     print("\n🤖 Agent: ", end="", flush=True)
 
     try:
-        for event in agent.stream({"messages": messages}, config=config):
+        for event in agent.stream({"messages": messages, "audit_id": audit_id, "human_approved": False,
+                                   "iterations": 0, "critic_revisions": 0}, config=config):
             # The event is a dict with node names as keys
             for node_name, node_output in event.items():
                 if node_name == "agent":
@@ -121,6 +124,8 @@ def stream_agent_response(agent, messages: list) -> str:
         return ""
 
     # Print the final response
+    if "human_gatekeeper" in agent.get_state(config).next:
+        print(f"\n[NEEDS_REVIEW] Legacy question draft; run ID: {audit_id}")
     if final_response:
         print(f"\n\n{final_response}")
     else:

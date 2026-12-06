@@ -1,0 +1,147 @@
+{
+  "started_at": "2026-10-29T17:07:18.174321+00:00",
+  "role": "auditor",
+  "profile": "hybrid",
+  "provider": "groq",
+  "requested_model": "openai/gpt-oss-120b",
+  "prompt_version": "bus-v1",
+  "source_versions": {
+    "P1": "School policy v1: a replacement bus must arrive within 30 minutes of a breakdown.",
+    "C1": "Transport contract v1: the provider will supply a replacement bus within 60 minutes of a breakdown."
+  },
+  "budgets": {
+    "context_tokens": 4096,
+    "output_tokens": 512,
+    "timeout_seconds": 120,
+    "temperature": 0,
+    "local_threads": 4
+  },
+  "input_sha256": "2f97da0027b7439a358b3097535f478b788cbca630ac2ef1579a697bbf50894e",
+  "runs": [
+    {
+      "index": 0,
+      "condition": "first_request",
+      "started_at": "2026-10-29T17:07:20.641064+00:00",
+      "wall_seconds": 1.8273,
+      "http_status": 200,
+      "tokens": {
+        "queue_time": 0.250166052,
+        "prompt_tokens": 394,
+        "prompt_time": 0.127452444,
+        "completion_tokens": 179,
+        "completion_time": 0.378490632,
+        "total_tokens": 573,
+        "total_time": 0.505943076,
+        "completion_tokens_details": {
+          "reasoning_tokens": 109
+        }
+      },
+      "finish_reason": "stop",
+      "actual_model": "openai/gpt-oss-120b",
+      "content": "{\"finding\":\"conflicting\",\"source_ids\":[\"P1\",\"C1\"],\"explanation\":\"P1 mandates a replacement bus within 30 minutes, while C1 only promises a replacement within 60 minutes, so the contract does not meet the stricter school policy requirement.\"}",
+      "validation": {
+        "valid": true,
+        "issues": []
+      },
+      "status": "passed"
+    },
+    {
+      "index": 1,
+      "condition": "repeat_request",
+      "started_at": "2026-10-29T17:07:32.484312+00:00",
+      "wall_seconds": 1.5326,
+      "http_status": 200,
+      "tokens": {
+        "queue_time": 0.247537822,
+        "prompt_tokens": 394,
+        "prompt_time": 0.02498756,
+        "completion_tokens": 178,
+        "completion_time": 0.377029652,
+        "total_tokens": 572,
+        "total_time": 0.402017212,
+        "completion_tokens_details": {
+          "reasoning_tokens": 108
+        }
+      },
+      "finish_reason": "stop",
+      "actual_model": "openai/gpt-oss-120b",
+      "content": "{\"finding\":\"conflicting\",\"source_ids\":[\"P1\",\"C1\"],\"explanation\":\"P1 mandates a replacement bus within 30 minutes, while C1 only guarantees a replacement within 60 minutes, so the contract does not meet the stricter school policy requirement.\"}",
+      "validation": {
+        "valid": true,
+        "issues": []
+      },
+      "status": "passed"
+    },
+    {
+      "index": 2,
+      "condition": "repeat_request",
+      "started_at": "2026-10-29T17:07:44.031341+00:00",
+      "wall_seconds": 1.7602,
+      "http_status": 200,
+      "tokens": {
+        "queue_time": 0.252205509,
+        "prompt_tokens": 394,
+        "prompt_time": 0.081454015,
+        "completion_tokens": 179,
+        "completion_time": 0.379966017,
+        "total_tokens": 573,
+        "total_time": 0.461420032,
+        "completion_tokens_details": {
+          "reasoning_tokens": 109
+        }
+      },
+      "finish_reason": "stop",
+      "actual_model": "openai/gpt-oss-120b",
+      "content": "{\"finding\":\"conflicting\",\"source_ids\":[\"P1\",\"C1\"],\"explanation\":\"P1 mandates a replacement bus within 30 minutes, while C1 only promises a replacement within 60 minutes, so the contract does not meet the stricter school policy requirement.\"}",
+      "validation": {
+        "valid": true,
+        "issues": []
+      },
+      "status": "passed"
+    },
+    {
+      "index": 3,
+      "condition": "repeat_request",
+      "started_at": "2026-10-29T17:07:55.807209+00:00",
+      "wall_seconds": 1.8115,
+      "http_status": 200,
+      "tokens": {
+        "queue_time": 0.007412831,
+        "prompt_tokens": 394,
+        "prompt_time": 0.018616213,
+        "completion_tokens": 179,
+        "completion_time": 0.378091454,
+        "total_tokens": 573,
+        "total_time": 0.396707667,
+        "completion_tokens_details": {
+          "reasoning_tokens": 109
+        }
+      },
+      "finish_reason": "stop",
+      "actual_model": "openai/gpt-oss-120b",
+      "content": "{\"finding\":\"conflicting\",\"source_ids\":[\"P1\",\"C1\"],\"explanation\":\"P1 mandates a replacement bus within 30 minutes, while C1 only guarantees a replacement within 60 minutes, so the contract does not meet the stricter school policy requirement.\"}",
+      "validation": {
+        "valid": true,
+        "issues": []
+      },
+      "status": "passed"
+    }
+  ],
+  "status": "passed",
+  "blockers": [],
+  "quality_scope": "synthetic_fixture_checks_only",
+  "catalog_model_ids": [
+    "allam-2-7b",
+    "canopylabs/orpheus-arabic-saudi",
+    "canopylabs/orpheus-v1-english",
+    "meta-llama/llama-prompt-guard-2-22m",
+    "meta-llama/llama-prompt-guard-2-86m",
+    "openai/gpt-oss-120b",
+    "openai/gpt-oss-20b",
+    "openai/gpt-oss-safeguard-20b",
+    "qwen/qwen3.8-27b",
+    "whisper-large-v3",
+    "whisper-large-v3-turbo"
+  ],
+  "finished_at": "2026-10-29T17:08:07.630822+00:00"
+}

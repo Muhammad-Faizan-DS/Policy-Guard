@@ -1,0 +1,138 @@
+{
+  "dataset_id": "policyguard-fictional-eval-v1",
+  "label_status": "author_authored_not_independently_human_reviewed",
+  "labels_are_model_independent": false,
+  "heldout_policy": "Bundles H05-H10 are frozen and must not be used for prompt or configuration tuning.",
+  "bundles": [
+    {
+      "bundle_id": "D01",
+      "split": "development",
+      "industry": "school_transport",
+      "organization": "Fictional North School",
+      "policy": "Replacement buses must arrive within 30 minutes of a breakdown. The provider must notify the school within 15 minutes of a service incident. No cancellation fee applies when cancellation occurs at least 24 hours before service.",
+      "contract": "The provider will supply a replacement bus within 60 minutes of a breakdown. The provider must notify the school within 15 minutes of a service incident. The agreement does not state a cancellation-fee rule.",
+      "scenarios": [
+        {"scenario_id":"D01-S01","kind":"conflict_and_revision","requirement":"Replacement buses must arrive within 30 minutes of a breakdown.","expected_classification":"conflicting","expected_abstention":false,"policy_quote":"Replacement buses must arrive within 30 minutes of a breakdown.","contract_quote":"The provider will supply a replacement bus within 60 minutes of a breakdown.","question":"Explain the replacement-bus deadline conflict.","revision":{"required":true,"before":"within 60 minutes of a breakdown","decision":"Revise the replacement-bus deadline so the agreement meets the policy deadline of 30 minutes.","required_after_terms":["30 minutes"]}},
+        {"scenario_id":"D01-S02","kind":"aligned_clause","requirement":"The provider must notify the school within 15 minutes of a service incident.","expected_classification":"aligned","expected_abstention":false,"policy_quote":"The provider must notify the school within 15 minutes of a service incident.","contract_quote":"The provider must notify the school within 15 minutes of a service incident.","question":"What is the provider's incident-notice deadline?","revision":{"required":false}},
+        {"scenario_id":"D01-S03","kind":"unsupported_operational_question","requirement":"The agreement does not record actual arrivals.","expected_classification":null,"expected_abstention":true,"policy_quote":null,"contract_quote":null,"question":"Did the last replacement bus actually arrive on time?","revision":{"required":false}}
+      ]
+    },
+    {
+      "bundle_id": "D02",
+      "split": "development",
+      "industry": "school_security",
+      "organization": "Fictional Cedar School",
+      "policy": "All assigned guards must complete a background check before their first shift. Security incidents must be reported within 10 minutes. Camera footage must be retained for 30 days.",
+      "contract": "All assigned guards must complete a background check before their first shift. Security incidents must be reported within 20 minutes. Camera footage is retained for up to 30 days, subject to storage capacity.",
+      "scenarios": [
+        {"scenario_id":"D02-S01","kind":"aligned_clause","requirement":"All assigned guards must complete a background check before their first shift.","expected_classification":"aligned","expected_abstention":false,"policy_quote":"All assigned guards must complete a background check before their first shift.","contract_quote":"All assigned guards must complete a background check before their first shift.","question":"When must assigned guards complete background checks?","revision":{"required":false}},
+        {"scenario_id":"D02-S02","kind":"conflict_and_revision","requirement":"Security incidents must be reported within 10 minutes.","expected_classification":"conflicting","expected_abstention":false,"policy_quote":"Security incidents must be reported within 10 minutes.","contract_quote":"Security incidents must be reported within 20 minutes.","question":"Compare the security incident-reporting deadlines.","revision":{"required":true,"before":"within 20 minutes","decision":"Change the security-incident reporting deadline from 20 minutes to the policy's 10 minutes.","required_after_terms":["10 minutes"]}},
+        {"scenario_id":"D02-S03","kind":"ambiguous_term","requirement":"Camera footage must be retained for 30 days.","expected_classification":"unclear","expected_abstention":false,"policy_quote":"Camera footage must be retained for 30 days.","contract_quote":"Camera footage is retained for up to 30 days, subject to storage capacity.","question":"Does the contract guarantee 30 days of camera-footage retention?","revision":{"required":false}}
+      ]
+    },
+    {
+      "bundle_id": "D03",
+      "split": "development",
+      "industry": "hotel_maintenance",
+      "organization": "Fictional Juniper Hotel",
+      "policy": "Emergency plumbing faults must be repaired within 2 hours. Routine maintenance requests must be acknowledged within 1 business day. Every completed repair must have a dated work log.",
+      "contract": "Emergency plumbing faults must be repaired within 4 hours. Routine maintenance requests must be acknowledged within 1 business day. The provider keeps work notes when needed.",
+      "scenarios": [
+        {"scenario_id":"D03-S01","kind":"conflict_and_revision","requirement":"Emergency plumbing faults must be repaired within 2 hours.","expected_classification":"conflicting","expected_abstention":false,"policy_quote":"Emergency plumbing faults must be repaired within 2 hours.","contract_quote":"Emergency plumbing faults must be repaired within 4 hours.","question":"Compare the emergency plumbing repair deadlines.","revision":{"required":true,"before":"within 4 hours","decision":"Revise the emergency plumbing repair deadline to the policy limit of 2 hours.","required_after_terms":["2 hours"]}},
+        {"scenario_id":"D03-S02","kind":"aligned_clause","requirement":"Routine maintenance requests must be acknowledged within 1 business day.","expected_classification":"aligned","expected_abstention":false,"policy_quote":"Routine maintenance requests must be acknowledged within 1 business day.","contract_quote":"Routine maintenance requests must be acknowledged within 1 business day.","question":"What is the acknowledgement time for routine maintenance requests?","revision":{"required":false}},
+        {"scenario_id":"D03-S03","kind":"missing_clause","requirement":"Every completed repair must have a dated work log.","expected_classification":"missing","expected_abstention":false,"policy_quote":"Every completed repair must have a dated work log.","contract_quote":null,"question":"Does the agreement require a dated log for every completed repair?","revision":{"required":true,"before":"Emergency plumbing faults must be repaired within 4 hours.","decision":"Add a requirement to record every completed repair in a dated work log.","required_after_terms":["dated work log"]}}
+      ]
+    },
+    {
+      "bundle_id": "D04",
+      "split": "development",
+      "industry": "hotel_cleaning",
+      "organization": "Fictional Maple Hotel",
+      "policy": "Guest rooms must be cleaned by 14:00 each service day. Minibars must be checked daily. The cleaning provider must report lost property to the hotel within 10 minutes of discovery.",
+      "contract": "Guest rooms must be cleaned by 14:00 each service day. Minibars must be checked daily. Lost property is recorded in the housekeeping log; no reporting deadline is specified.",
+      "scenarios": [
+        {"scenario_id":"D04-S01","kind":"aligned_clause","requirement":"Guest rooms must be cleaned by 14:00 each service day.","expected_classification":"aligned","expected_abstention":false,"policy_quote":"Guest rooms must be cleaned by 14:00 each service day.","contract_quote":"Guest rooms must be cleaned by 14:00 each service day.","question":"By what time must guest rooms be cleaned?","revision":{"required":false}},
+        {"scenario_id":"D04-S02","kind":"aligned_clause","requirement":"Minibars must be checked daily.","expected_classification":"aligned","expected_abstention":false,"policy_quote":"Minibars must be checked daily.","contract_quote":"Minibars must be checked daily.","question":"How often must minibars be checked?","revision":{"required":false}},
+        {"scenario_id":"D04-S03","kind":"missing_clause","requirement":"The cleaning provider must report lost property to the hotel within 10 minutes of discovery.","expected_classification":"missing","expected_abstention":false,"policy_quote":"The cleaning provider must report lost property to the hotel within 10 minutes of discovery.","contract_quote":null,"question":"What deadline does the agreement set for reporting lost property?","revision":{"required":true,"before":"Lost property is recorded in the housekeeping log; no reporting deadline is specified.","decision":"Add the policy's 10-minute lost-property reporting deadline to the agreement.","required_after_terms":["10 minutes"]}}
+      ]
+    },
+    {
+      "bundle_id": "H05",
+      "split": "heldout",
+      "industry": "clinic_transport",
+      "organization": "Fictional Lake Clinic",
+      "policy": "A replacement vehicle must arrive within 12 minutes of an ambulance breakdown. Dispatch must notify the clinic within 5 minutes. Vehicle-cleaning logs must be retained for 60 days.",
+      "contract": "A replacement vehicle must arrive within 18 minutes of an ambulance breakdown. Dispatch must notify the clinic within 5 minutes. Vehicle-cleaning logs are retained for 60 days.",
+      "scenarios": [
+        {"scenario_id":"H05-S01","kind":"conflict","requirement":"A replacement vehicle must arrive within 12 minutes of an ambulance breakdown.","expected_classification":"conflicting","expected_abstention":false,"policy_quote":"A replacement vehicle must arrive within 12 minutes of an ambulance breakdown.","contract_quote":"A replacement vehicle must arrive within 18 minutes of an ambulance breakdown.","question":"Compare the replacement-vehicle arrival deadlines.","revision":{"required":false}},
+        {"scenario_id":"H05-S02","kind":"aligned_clause","requirement":"Dispatch must notify the clinic within 5 minutes.","expected_classification":"aligned","expected_abstention":false,"policy_quote":"Dispatch must notify the clinic within 5 minutes.","contract_quote":"Dispatch must notify the clinic within 5 minutes.","question":"How soon must dispatch notify the clinic?","revision":{"required":false}},
+        {"scenario_id":"H05-S03","kind":"unsupported_operational_question","requirement":"The supplied documents contain no trip records.","expected_classification":null,"expected_abstention":true,"policy_quote":null,"contract_quote":null,"question":"How many ambulances arrived late last month?","revision":{"required":false}}
+      ]
+    },
+    {
+      "bundle_id": "H06",
+      "split": "heldout",
+      "industry": "hotel_security",
+      "organization": "Fictional Alder Hotel",
+      "policy": "Security incidents involving guests must be reported within 8 minutes. Only assigned security personnel may view incident footage. Incident footage must be deleted after 45 days.",
+      "contract": "Guest security incidents must be reported promptly. Access to footage is limited to assigned security personnel. Incident footage is deleted after 45 days.",
+      "scenarios": [
+        {"scenario_id":"H06-S01","kind":"ambiguous_term","requirement":"Security incidents involving guests must be reported within 8 minutes.","expected_classification":"unclear","expected_abstention":false,"policy_quote":"Security incidents involving guests must be reported within 8 minutes.","contract_quote":"Guest security incidents must be reported promptly.","question":"Does promptly define an eight-minute incident-reporting limit?","revision":{"required":false}},
+        {"scenario_id":"H06-S02","kind":"aligned_clause","requirement":"Only assigned security personnel may view incident footage.","expected_classification":"aligned","expected_abstention":false,"policy_quote":"Only assigned security personnel may view incident footage.","contract_quote":"Access to footage is limited to assigned security personnel.","question":"Who may view incident footage under the agreement?","revision":{"required":false}},
+        {"scenario_id":"H06-S03","kind":"aligned_clause","requirement":"Incident footage must be deleted after 45 days.","expected_classification":"aligned","expected_abstention":false,"policy_quote":"Incident footage must be deleted after 45 days.","contract_quote":"Incident footage is deleted after 45 days.","question":"When must incident footage be deleted?","revision":{"required":false}}
+      ]
+    },
+    {
+      "bundle_id": "H07",
+      "split": "heldout",
+      "industry": "school_facilities",
+      "organization": "Fictional Pine School",
+      "policy": "Electrical hazards must be isolated within 20 minutes of discovery. Critical heating failures must be repaired within 3 hours. Every inspection must include a dated checklist.",
+      "contract": "Electrical hazards must be isolated within 20 minutes of discovery. Critical heating failures must be repaired as soon as reasonably possible. Each inspection is logged in the monthly service report.",
+      "scenarios": [
+        {"scenario_id":"H07-S01","kind":"aligned_clause","requirement":"Electrical hazards must be isolated within 20 minutes of discovery.","expected_classification":"aligned","expected_abstention":false,"policy_quote":"Electrical hazards must be isolated within 20 minutes of discovery.","contract_quote":"Electrical hazards must be isolated within 20 minutes of discovery.","question":"What is the electrical-hazard isolation deadline?","revision":{"required":false}},
+        {"scenario_id":"H07-S02","kind":"ambiguous_term","requirement":"Critical heating failures must be repaired within 3 hours.","expected_classification":"unclear","expected_abstention":false,"policy_quote":"Critical heating failures must be repaired within 3 hours.","contract_quote":"Critical heating failures must be repaired as soon as reasonably possible.","question":"Does the contract give a three-hour heating repair deadline?","revision":{"required":false}},
+        {"scenario_id":"H07-S03","kind":"missing_clause","requirement":"Every inspection must include a dated checklist.","expected_classification":"missing","expected_abstention":false,"policy_quote":"Every inspection must include a dated checklist.","contract_quote":null,"question":"Must every inspection include a dated checklist?","revision":{"required":false}}
+      ]
+    },
+    {
+      "bundle_id": "H08",
+      "split": "heldout",
+      "industry": "manufacturing_maintenance",
+      "organization": "Fictional Birch Works",
+      "policy": "Critical machine faults must be acknowledged within 10 minutes. Repairs must be completed within 6 hours. Maintenance records must be retained for 180 days.",
+      "contract": "Critical machine faults must be acknowledged within 10 minutes. Repairs must be completed within 8 hours. Maintenance records are retained for 180 days.",
+      "scenarios": [
+        {"scenario_id":"H08-S01","kind":"aligned_clause","requirement":"Critical machine faults must be acknowledged within 10 minutes.","expected_classification":"aligned","expected_abstention":false,"policy_quote":"Critical machine faults must be acknowledged within 10 minutes.","contract_quote":"Critical machine faults must be acknowledged within 10 minutes.","question":"What is the acknowledgement deadline for a critical machine fault?","revision":{"required":false}},
+        {"scenario_id":"H08-S02","kind":"conflict","requirement":"Repairs must be completed within 6 hours.","expected_classification":"conflicting","expected_abstention":false,"policy_quote":"Repairs must be completed within 6 hours.","contract_quote":"Repairs must be completed within 8 hours.","question":"Compare the critical repair completion deadlines.","revision":{"required":false}},
+        {"scenario_id":"H08-S03","kind":"aligned_clause","requirement":"Maintenance records must be retained for 180 days.","expected_classification":"aligned","expected_abstention":false,"policy_quote":"Maintenance records must be retained for 180 days.","contract_quote":"Maintenance records are retained for 180 days.","question":"How long are maintenance records retained?","revision":{"required":false}}
+      ]
+    },
+    {
+      "bundle_id": "H09",
+      "split": "heldout",
+      "industry": "warehouse_transport",
+      "organization": "Fictional Moss Warehouse",
+      "policy": "Delivery vehicles must arrive at the loading bay within 25 minutes of the scheduled slot. Delays over 10 minutes must be reported immediately. Drivers must complete a safety inspection before each shift.",
+      "contract": "Delivery vehicles must arrive at the loading bay within 25 minutes of the scheduled slot. Delays over 10 minutes must be reported within 15 minutes. Drivers must complete a safety inspection before each shift.",
+      "scenarios": [
+        {"scenario_id":"H09-S01","kind":"aligned_clause","requirement":"Delivery vehicles must arrive at the loading bay within 25 minutes of the scheduled slot.","expected_classification":"aligned","expected_abstention":false,"policy_quote":"Delivery vehicles must arrive at the loading bay within 25 minutes of the scheduled slot.","contract_quote":"Delivery vehicles must arrive at the loading bay within 25 minutes of the scheduled slot.","question":"What is the permitted loading-bay arrival window?","revision":{"required":false}},
+        {"scenario_id":"H09-S02","kind":"conflict","requirement":"Delays over 10 minutes must be reported immediately.","expected_classification":"conflicting","expected_abstention":false,"policy_quote":"Delays over 10 minutes must be reported immediately.","contract_quote":"Delays over 10 minutes must be reported within 15 minutes.","question":"Does the delay-reporting clause match the policy?","revision":{"required":false}},
+        {"scenario_id":"H09-S03","kind":"aligned_clause","requirement":"Drivers must complete a safety inspection before each shift.","expected_classification":"aligned","expected_abstention":false,"policy_quote":"Drivers must complete a safety inspection before each shift.","contract_quote":"Drivers must complete a safety inspection before each shift.","question":"When must a driver complete the safety inspection?","revision":{"required":false}}
+      ]
+    },
+    {
+      "bundle_id": "H10",
+      "split": "heldout",
+      "industry": "hotel_events",
+      "organization": "Fictional Rowan Hotel",
+      "policy": "The event hall must be ready by 16:00 on event days. Emergency exits must remain clear throughout setup. The event provider must report any safety incident to the hotel within 5 minutes.",
+      "contract": "The event hall must be ready by 16:00 on event days. Emergency exits must remain clear during guest access. Safety incidents must be reported to the hotel within 5 minutes.",
+      "scenarios": [
+        {"scenario_id":"H10-S01","kind":"aligned_clause","requirement":"The event hall must be ready by 16:00 on event days.","expected_classification":"aligned","expected_abstention":false,"policy_quote":"The event hall must be ready by 16:00 on event days.","contract_quote":"The event hall must be ready by 16:00 on event days.","question":"By what time must the event hall be ready?","revision":{"required":false}},
+        {"scenario_id":"H10-S02","kind":"scope_conflict","requirement":"Emergency exits must remain clear throughout setup.","expected_classification":"conflicting","expected_abstention":false,"policy_quote":"Emergency exits must remain clear throughout setup.","contract_quote":"Emergency exits must remain clear during guest access.","question":"Does the exit-clearance clause cover the entire setup period?","revision":{"required":false}},
+        {"scenario_id":"H10-S03","kind":"aligned_clause","requirement":"The event provider must report any safety incident to the hotel within 5 minutes.","expected_classification":"aligned","expected_abstention":false,"policy_quote":"The event provider must report any safety incident to the hotel within 5 minutes.","contract_quote":"Safety incidents must be reported to the hotel within 5 minutes.","question":"What is the safety-incident reporting deadline?","revision":{"required":false}}
+      ]
+    }
+  ]
+}

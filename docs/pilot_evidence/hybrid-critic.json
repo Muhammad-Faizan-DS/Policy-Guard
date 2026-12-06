@@ -1,0 +1,246 @@
+{
+  "started_at": "2026-10-27T15:07:16.256264+00:00",
+  "role": "critic",
+  "profile": "hybrid",
+  "provider": "ollama",
+  "requested_model": "gemma3:4b",
+  "prompt_version": "bus-v1",
+  "source_versions": {
+    "P1": "School policy v1: a replacement bus must arrive within 30 minutes of a breakdown.",
+    "C1": "Transport contract v1: the provider will supply a replacement bus within 60 minutes of a breakdown."
+  },
+  "budgets": {
+    "context_tokens": 4096,
+    "output_tokens": 384,
+    "timeout_seconds": 120,
+    "temperature": 0,
+    "local_threads": 4
+  },
+  "input_sha256": "08080d9873917deb835552c7634f30834eeec841b8cff6650e51d9670064fa01",
+  "runs": [
+    {
+      "index": 0,
+      "condition": "cold",
+      "started_at": "2026-10-27T15:07:17.068892+00:00",
+      "wall_seconds": 29.8842,
+      "http_status": 200,
+      "timings_seconds": {
+        "total_duration": 29.4023169,
+        "load_duration": 8.9861588,
+        "prompt_eval_duration": 9.991674,
+        "eval_duration": 10.398059
+      },
+      "tokens": {
+        "prompt_eval_count": 243,
+        "eval_count": 64
+      },
+      "finish_reason": "stop",
+      "loaded_models": [
+        {
+          "name": "gemma3:4b",
+          "model": "gemma3:4b",
+          "size": 2888784936,
+          "digest": "68ceab7e468a31c988b44d5a4984a0e21f58c4f7158c6ce29c1804babac38df7",
+          "details": {
+            "parent_model": "",
+            "format": "gguf",
+            "family": "gemma3",
+            "families": [
+              "gemma3",
+              "clip"
+            ],
+            "parameter_size": "3.9B",
+            "quantization_level": "Q4_K_M"
+          },
+          "expires_at": "2026-10-27T20:17:46.9485161+05:00",
+          "size_vram": 0,
+          "context_length": 4096,
+          "runner": "llamacpp"
+        }
+      ],
+      "actual_model": "gemma3:4b",
+      "content": "{\"independent_finding\": \"conflicting\", \"judgment\": \"challenged\", \"source_ids\": [\"P1\", \"C1\"], \"explanation\": \"The school policy states a replacement bus must arrive within 30 minutes, while the transport contract specifies 60 minutes. These are contradictory requirements.\"}",
+      "validation": {
+        "valid": true,
+        "issues": []
+      },
+      "status": "passed"
+    },
+    {
+      "index": 1,
+      "condition": "warm",
+      "started_at": "2026-10-27T15:07:46.967816+00:00",
+      "wall_seconds": 12.204,
+      "http_status": 200,
+      "timings_seconds": {
+        "total_duration": 11.4569943,
+        "load_duration": 0.0125054,
+        "prompt_eval_duration": 0.603759,
+        "eval_duration": 10.832275
+      },
+      "tokens": {
+        "prompt_eval_count": 243,
+        "eval_count": 64
+      },
+      "finish_reason": "stop",
+      "loaded_models": [
+        {
+          "name": "gemma3:4b",
+          "model": "gemma3:4b",
+          "size": 2888784936,
+          "digest": "68ceab7e468a31c988b44d5a4984a0e21f58c4f7158c6ce29c1804babac38df7",
+          "details": {
+            "parent_model": "",
+            "format": "gguf",
+            "family": "gemma3",
+            "families": [
+              "gemma3",
+              "clip"
+            ],
+            "parameter_size": "3.9B",
+            "quantization_level": "Q4_K_M"
+          },
+          "expires_at": "2026-10-27T20:17:59.1708068+05:00",
+          "size_vram": 0,
+          "context_length": 4096,
+          "runner": "llamacpp"
+        }
+      ],
+      "actual_model": "gemma3:4b",
+      "content": "{\"independent_finding\": \"conflicting\", \"judgment\": \"challenged\", \"source_ids\": [\"P1\", \"C1\"], \"explanation\": \"The school policy states a replacement bus must arrive within 30 minutes, while the transport contract specifies 60 minutes. These are contradictory requirements.\"}",
+      "validation": {
+        "valid": true,
+        "issues": []
+      },
+      "status": "passed"
+    },
+    {
+      "index": 2,
+      "condition": "warm",
+      "started_at": "2026-10-27T15:07:59.188334+00:00",
+      "wall_seconds": 13.2554,
+      "http_status": 200,
+      "timings_seconds": {
+        "total_duration": 12.4554539,
+        "load_duration": 0.0138514,
+        "prompt_eval_duration": 0.673914,
+        "eval_duration": 11.75549
+      },
+      "tokens": {
+        "prompt_eval_count": 243,
+        "eval_count": 64
+      },
+      "finish_reason": "stop",
+      "loaded_models": [
+        {
+          "name": "gemma3:4b",
+          "model": "gemma3:4b",
+          "size": 2888784936,
+          "digest": "68ceab7e468a31c988b44d5a4984a0e21f58c4f7158c6ce29c1804babac38df7",
+          "details": {
+            "parent_model": "",
+            "format": "gguf",
+            "family": "gemma3",
+            "families": [
+              "gemma3",
+              "clip"
+            ],
+            "parameter_size": "3.9B",
+            "quantization_level": "Q4_K_M"
+          },
+          "expires_at": "2026-10-27T20:18:12.4440433+05:00",
+          "size_vram": 0,
+          "context_length": 4096,
+          "runner": "llamacpp"
+        }
+      ],
+      "actual_model": "gemma3:4b",
+      "content": "{\"independent_finding\": \"conflicting\", \"judgment\": \"challenged\", \"source_ids\": [\"P1\", \"C1\"], \"explanation\": \"The school policy states a replacement bus must arrive within 30 minutes, while the transport contract specifies 60 minutes. These are contradictory requirements.\"}",
+      "validation": {
+        "valid": true,
+        "issues": []
+      },
+      "status": "passed"
+    },
+    {
+      "index": 3,
+      "condition": "warm",
+      "started_at": "2026-10-27T15:08:12.458489+00:00",
+      "wall_seconds": 11.6169,
+      "http_status": 200,
+      "timings_seconds": {
+        "total_duration": 10.943026,
+        "load_duration": 0.0090943,
+        "prompt_eval_duration": 0.563986,
+        "eval_duration": 10.360831
+      },
+      "tokens": {
+        "prompt_eval_count": 243,
+        "eval_count": 64
+      },
+      "finish_reason": "stop",
+      "loaded_models": [
+        {
+          "name": "gemma3:4b",
+          "model": "gemma3:4b",
+          "size": 2888784936,
+          "digest": "68ceab7e468a31c988b44d5a4984a0e21f58c4f7158c6ce29c1804babac38df7",
+          "details": {
+            "parent_model": "",
+            "format": "gguf",
+            "family": "gemma3",
+            "families": [
+              "gemma3",
+              "clip"
+            ],
+            "parameter_size": "3.9B",
+            "quantization_level": "Q4_K_M"
+          },
+          "expires_at": "2026-10-27T20:18:24.074204+05:00",
+          "size_vram": 0,
+          "context_length": 4096,
+          "runner": "llamacpp"
+        }
+      ],
+      "actual_model": "gemma3:4b",
+      "content": "{\"independent_finding\": \"conflicting\", \"judgment\": \"challenged\", \"source_ids\": [\"P1\", \"C1\"], \"explanation\": \"The school policy states a replacement bus must arrive within 30 minutes, while the transport contract specifies 60 minutes. These are contradictory requirements.\"}",
+      "validation": {
+        "valid": true,
+        "issues": []
+      },
+      "status": "passed"
+    }
+  ],
+  "status": "passed",
+  "blockers": [],
+  "quality_scope": "synthetic_fixture_checks_only",
+  "installed_model": {
+    "name": "gemma3:4b",
+    "model": "gemma3:4b",
+    "modified_at": "2026-10-23T15:05:17.537026+05:00",
+    "size": 3350272403,
+    "digest": "68ceab7e468a31c988b44d5a4984a0e21f58c4f7158c6ce29c1804babac38df7",
+    "details": {
+      "parent_model": "dhiltgen/gemma3:4b-it-q4_K_M-llamacpp",
+      "format": "gguf",
+      "family": "gemma3",
+      "families": [
+        "gemma3",
+        "clip"
+      ],
+      "parameter_size": "3.9B",
+      "quantization_level": "Q4_K_M",
+      "context_length": 131072,
+      "embedding_length": 2560,
+      "runner": "llamacpp"
+    },
+    "capabilities": [
+      "completion",
+      "vision"
+    ]
+  },
+  "license_sha256": "dd084c7d92a3c1c14cc09ae77153b903fd2024b64a100a0cc8ec9316063d2dbc",
+  "license_file": "docs\\model_licenses\\gemma3-4b-68ceab7e468a.txt",
+  "cleanup": "requested_own_model_unload",
+  "finished_at": "2026-10-27T15:08:24.741796+00:00"
+}

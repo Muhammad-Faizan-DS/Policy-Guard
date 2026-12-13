@@ -11,6 +11,7 @@ import sys
 import tempfile
 import threading
 import types
+import uuid
 
 from pydantic import SecretStr
 
@@ -33,7 +34,8 @@ from backend.app.at_risk.service import enqueue
 from backend.app.db import at_risk_ready, make_engine, write_transaction
 from backend.app.main import create_app
 from backend.app.manage import migrate, seed
-from backend.app.models import AtRiskRun, Organization, User
+from backend.app.models import AtRiskRun, Membership, Office, Organization, ProfileVersion, User
+from backend.app import security as sec
 from backend.app.settings import Settings
 
 RUNTIME_DIR = Path(os.environ.get("PG_DATA_DIR") or (Path(tempfile.gettempdir()) / "policyguard-vercel-v3"))
@@ -45,6 +47,48 @@ DEMO_USERS = {
 }
 
 _BOOT_LOCK = threading.Lock()
+
+
+def _det_id(kind: str, key: str) -> str:
+    return str(uuid.uuid5(uuid.NAMESPACE_DNS, f"policyguard.vercel.{kind}.{key}"))
+
+
+def _preseed_deterministic(engine):
+    fixtures = [
+        ("demo-school", "Demo Cedar School", "education"),
+        ("demo-transport", "Demo Blue Bus", "transport"),
+        ("demo-hotel", "Demo Garden Hotel", "hospitality"),
+    ]
+    with write_transaction(engine) as session:
+        for slug, name, industry in fixtures:
+            email = slug + "@example.test"
+            user = session.scalar(select(User).where(User.email == email))
+            if not user:
+                user = User(
+                    id=_det_id("user", email),
+                    email=email,
+                    display_name=name + " administrator",
+                    password_hash=sec.hash_password(DEMO_USERS[email]),
+                )
+                session.add(user)
+                session.flush()
+            org = session.scalar(select(Organization).where(Organization.slug == slug))
+            if not org:
+                org = Organization(id=_det_id("org", slug), slug=slug, name=name, industry=industry)
+                session.add(org)
+                session.flush()
+                session.add(ProfileVersion(
+                    id=_det_id("profile", slug), organization_id=org.id, version=1,
+                    shared_fields={"fictional": True, "name": name}, private_fields={},
+                ))
+                session.add(Office(
+                    id=_det_id("office", slug), organization_id=org.id,
+                    label="Demo office", official_address="Fictional address for local testing",
+                ))
+            if not session.scalar(select(Membership).where(Membership.user_id == user.id, Membership.organization_id == org.id)):
+                session.add(Membership(
+                    id=_det_id("membership", slug), user_id=user.id, organization_id=org.id, role="org_admin",
+                ))
 
 
 def _bootstrap(settings: Settings):
@@ -61,6 +105,7 @@ def _bootstrap(settings: Settings):
         try:
             if not at_risk_ready(engine):
                 migrate(engine)
+            _preseed_deterministic(engine)
             seed(settings, engine)
             with write_transaction(engine) as session:
                 has_run = session.scalar(select(AtRiskRun.id).limit(1))

@@ -106,9 +106,12 @@ def login(data: Login, request: Request, response: Response):
         valid = sec.verify_password(data.password, encoded)
     if not valid or not user_id:
         raise QueueError("invalid_credentials", 401)
-    token = secrets.token_urlsafe(48)
-    csrf = sec.csrf_for(token)
     expiry = time.time() + request.app.state.settings.session_hours * 3600
+    if request.app.state.settings.allow_same_origin:
+        token = sec.make_stateless_token(data.email.strip().lower(), expiry, request.app.state.settings.operator_token())
+    else:
+        token = secrets.token_urlsafe(48)
+    csrf = sec.csrf_for(token)
     with write_transaction(engine) as session:
         user = session.get(User, user_id)
         if not user.active or not hmac.compare_digest(user.password_hash, encoded):

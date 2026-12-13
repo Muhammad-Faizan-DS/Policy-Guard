@@ -1,4 +1,6 @@
-# PolicyGuard AI — Multi-Agent Compliance Auditor
+# PolicyGuard AI — At-Risk Student Agent & Compliance Workspace
+
+> **New here? Start with [QUICKSTART.md](QUICKSTART.md)** — a 1-page plain-English guide to running the app in 3 commands and finding the files that matter.
 
 PolicyGuard compares a contract with the policies of the organizations signing it. A reviewer can open the source passage behind a finding, inspect a revised clause, and export the version both parties approved.
 

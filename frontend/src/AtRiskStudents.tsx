@@ -1,4 +1,4 @@
-import React, {useCallback, useEffect, useState} from 'react'
+import React, {useCallback, useEffect, useRef, useState} from 'react'
 import {call, Org} from './workspace-api'
 import './at-risk.css'
 
@@ -66,12 +66,16 @@ function figureText(c: CaseItem) {
   return `${c.figures.incident_count} incident(s)${c.figures.latest_incident ? ' · ' + c.figures.latest_incident : ''}`
 }
 
-export default function AtRiskStudents({org}: {org: Org}) {
+export default function AtRiskStudents({org, initialTab = 'list'}: {
+  org: Org
+  initialTab?: 'list' | 'review' | 'history' | 'settings'
+}) {
   const base = `/organizations/${org.id}/at-risk`
-  const [tab, setTab] = useState<'list' | 'review' | 'history' | 'settings'>('list')
+  const [tab, setTab] = useState<'list' | 'review' | 'history' | 'settings'>(initialTab)
   const [settings, setSettings] = useState<SettingsResp | null>(null)
   const [runs, setRuns] = useState<Run[]>([])
   const [selectedRunId, setSelectedRunId] = useState('')
+  const selectedRunRef = useRef('')
   const [runDetail, setRunDetail] = useState<Run | null>(null)
   const [cases, setCases] = useState<CaseItem[]>([])
   const [pending, setPending] = useState<CaseItem[]>([])
@@ -91,8 +95,9 @@ export default function AtRiskStudents({org}: {org: Org}) {
       ])
       setSettings(s)
       setRuns(r)
-      const activeId = runOverride ?? selectedRunId ?? r[0]?.id ?? ''
+      const activeId = runOverride !== undefined ? runOverride : (selectedRunRef.current || r[0]?.id || '')
       const chosen = activeId && r.some(x => x.id === activeId) ? activeId : (r[0]?.id || '')
+      selectedRunRef.current = chosen
       setSelectedRunId(chosen)
       const q = new URLSearchParams()
       if (chosen) q.set('run_id', chosen)
@@ -112,7 +117,7 @@ export default function AtRiskStudents({org}: {org: Org}) {
     } catch (e) {
       setError(errMsg(e))
     }
-  }, [base, selectedRunId, reasonFilter, levelFilter])
+  }, [base, reasonFilter, levelFilter])
 
   useEffect(() => {
     void loadAll()
@@ -190,7 +195,7 @@ export default function AtRiskStudents({org}: {org: Org}) {
         </div>
         {runs.length > 0 && <label className="field" style={{maxWidth: 420}}>
           <span>Viewing check</span>
-          <select value={selectedRunId} onChange={e => {setSelectedRunId(e.target.value); void loadAll(e.target.value)}}>
+          <select value={selectedRunId} onChange={e => void loadAll(e.target.value)}>
             {runs.map(r => <option key={r.id} value={r.id}>
               {r.run_date} · {friendly(r.trigger)} · {friendly(r.state)} ({r.live.students ?? 0} students)
             </option>)}
@@ -247,11 +252,12 @@ export default function AtRiskStudents({org}: {org: Org}) {
             <thead><tr><th>Student</th><th>Reason</th><th>Level</th><th>Figures</th><th>Account</th><th>Status</th></tr></thead>
             <tbody>{cases.map(c => <tr key={c.id}>
               <td><strong>{c.student_name}</strong><br/><small>{c.student_ref} · {c.student_email || 'missing email'}</small></td>
-              <td>{c.reason}</td>
+              <td><span className="ar-reason-tag">{c.reason}</span></td>
               <td><span className={'pill ar-pill-' + c.level}>{c.level_name}</span></td>
               <td>{figureText(c)}</td>
               <td>{c.account_label}<br/><small>{c.sender_email}</small></td>
               <td><span className={'pill neutral ar-pill-' + c.state}>{friendly(c.state)}</span>
+                {c.state === 'pending_review' && <> <button type="button" className="text-button" onClick={() => setTab('review')}>Review →</button></>}
                 {c.skip_reason && <><br/><small>{friendly(c.skip_reason)}</small></>}</td>
             </tr>)}</tbody>
           </table></div>}
@@ -349,9 +355,9 @@ function DraftReview({base, cases, canReview, onChanged, onError}: {
           <p><strong>Subject:</strong> {c.subject}</p>
           <div className="ar-draft-body">{c.body}</div>
           {canReview && <div className="ar-actions">
-            <button disabled={busy} onClick={() => void approve(c)}>{busy ? 'Sending…' : 'Approve & send'}</button>
+            <button className="mint-btn" disabled={busy} onClick={() => void approve(c)}>{busy ? 'Sending…' : 'Approve & send'}</button>
             <button className="secondary" disabled={busy} onClick={() => beginEdit(c)}>Edit</button>
-            <button className="secondary" disabled={busy} onClick={() => void reject(c)}>Reject</button>
+            <button className="danger-btn" disabled={busy} onClick={() => void reject(c)}>Reject</button>
           </div>}
         </>}
       </article>
@@ -404,171 +410,182 @@ function SettingsScreen({base, settings, onSaved, onError}: {
   return <form onSubmit={save} className="panel">
     <div className="panel-heading">
       <div><h2>At-risk settings</h2><p>Thresholds, templates, schedule, accounts and safety controls. Passwords stay in local environment variables only.</p></div>
-      <span className="pill neutral">V{settings.version}</span>
+      <div className="ar-actions" style={{marginTop: 0}}>
+        <span className="pill neutral">V{settings.version}</span>
+        {!ro && <button disabled={busy}>{busy ? 'Saving…' : 'Save settings'}</button>}
+      </div>
     </div>
 
-    <fieldset className="ar-fieldset" disabled={ro}>
-      <legend>Review mode, cool-down & daily report</legend>
-      <label className="ar-check">
-        <input type="checkbox" checked={cfg.review_required}
-          onChange={e => setCfg({...cfg, review_required: e.target.checked})}/>
-        Require Madam’s approval before sending (uncheck only once drafts are proven reliable)
-      </label>
-      <div className="form-grid">
-        <label className="field"><span>Cool-down days (no repeat email for same reason)</span>
-          <input type="number" min={0} max={365} value={cfg.cooldown_days}
-            onChange={e => setCfg({...cfg, cooldown_days: Number(e.target.value)})}/>
-        </label>
-        <label className="field"><span>Report email for Madam (optional)</span>
-          <input type="email" value={cfg.report_recipient}
-            onChange={e => setCfg({...cfg, report_recipient: e.target.value})}/>
-        </label>
-        <label className="field"><span>Daily schedule time (24h HH:MM)</span>
-          <input value={cfg.schedule.time} onChange={e => setCfg({...cfg, schedule: {...cfg.schedule, time: e.target.value}})}/>
-        </label>
+    <details className="ar-section" open>
+      <summary><span>1. Review mode, cool-down &amp; daily schedule</span><small>{cfg.review_required ? 'Review ON' : 'Auto-send ON'} · {cfg.cooldown_days}d cool-down · {cfg.schedule.enabled ? cfg.schedule.time : 'Manual'}</small></summary>
+      <fieldset className="ar-fieldset" disabled={ro}>
         <label className="ar-check">
-          <input type="checkbox" checked={cfg.schedule.enabled}
-            onChange={e => setCfg({...cfg, schedule: {...cfg.schedule, enabled: e.target.checked}})}/>
-          Enable daily automatic check
+          <input type="checkbox" checked={cfg.review_required}
+            onChange={e => setCfg({...cfg, review_required: e.target.checked})}/>
+          Require Madam’s approval before sending (uncheck only once drafts are proven reliable)
         </label>
-      </div>
-    </fieldset>
-
-    <fieldset className="ar-fieldset" disabled={ro}>
-      <legend>Risk rules & level names (fixed rules — not decided by AI)</legend>
-      <div className="form-grid">
-        <label className="field"><span>High level label</span>
-          <input value={cfg.rules.level_names.high} onChange={e => setCfg({...cfg, rules: {...cfg.rules, level_names: {...cfg.rules.level_names, high: e.target.value}}})}/>
-        </label>
-        <label className="field"><span>Medium level label</span>
-          <input value={cfg.rules.level_names.medium} onChange={e => setCfg({...cfg, rules: {...cfg.rules, level_names: {...cfg.rules.level_names, medium: e.target.value}}})}/>
-        </label>
-        <label className="field"><span>Third level label</span>
-          <input value={cfg.rules.level_names.low} onChange={e => setCfg({...cfg, rules: {...cfg.rules, level_names: {...cfg.rules.level_names, low: e.target.value}}})}/>
-        </label>
-        <label className="field"><span>Attendance minimum (%)</span>
-          <input type="number" step="0.5" value={cfg.rules.attendance.minimum}
-            onChange={e => setCfg({...cfg, rules: {...cfg.rules, attendance: {...cfg.rules.attendance, minimum: Number(e.target.value)}}})}/>
-        </label>
-        <label className="field"><span>Attendance Medium below (%)</span>
-          <input type="number" step="0.5" value={cfg.rules.attendance.medium_below}
-            onChange={e => setCfg({...cfg, rules: {...cfg.rules, attendance: {...cfg.rules.attendance, medium_below: Number(e.target.value)}}})}/>
-        </label>
-        <label className="field"><span>Attendance High below (%)</span>
-          <input type="number" step="0.5" value={cfg.rules.attendance.high_below}
-            onChange={e => setCfg({...cfg, rules: {...cfg.rules, attendance: {...cfg.rules.attendance, high_below: Number(e.target.value)}}})}/>
-        </label>
-        <label className="field"><span>CGPA minimum</span>
-          <input type="number" step="0.05" value={cfg.rules.cgpa.minimum}
-            onChange={e => setCfg({...cfg, rules: {...cfg.rules, cgpa: {...cfg.rules.cgpa, minimum: Number(e.target.value)}}})}/>
-        </label>
-        <label className="field"><span>CGPA Medium below</span>
-          <input type="number" step="0.05" value={cfg.rules.cgpa.medium_below}
-            onChange={e => setCfg({...cfg, rules: {...cfg.rules, cgpa: {...cfg.rules.cgpa, medium_below: Number(e.target.value)}}})}/>
-        </label>
-        <label className="field"><span>CGPA High below</span>
-          <input type="number" step="0.05" value={cfg.rules.cgpa.high_below}
-            onChange={e => setCfg({...cfg, rules: {...cfg.rules, cgpa: {...cfg.rules.cgpa, high_below: Number(e.target.value)}}})}/>
-        </label>
-        <label className="field"><span>Behaviour lookback (days)</span>
-          <input type="number" value={cfg.rules.behaviour.lookback_days}
-            onChange={e => setCfg({...cfg, rules: {...cfg.rules, behaviour: {...cfg.rules.behaviour, lookback_days: Number(e.target.value)}}})}/>
-        </label>
-        <label className="field"><span>Behaviour Medium incidents</span>
-          <input type="number" value={cfg.rules.behaviour.medium_incidents}
-            onChange={e => setCfg({...cfg, rules: {...cfg.rules, behaviour: {...cfg.rules.behaviour, medium_incidents: Number(e.target.value)}}})}/>
-        </label>
-        <label className="field"><span>Behaviour High incidents</span>
-          <input type="number" value={cfg.rules.behaviour.high_incidents}
-            onChange={e => setCfg({...cfg, rules: {...cfg.rules, behaviour: {...cfg.rules.behaviour, high_incidents: Number(e.target.value)}}})}/>
-        </label>
-      </div>
-    </fieldset>
-
-    <fieldset className="ar-fieldset" disabled={ro}>
-      <legend>Portal, local drafting & delivery</legend>
-      <div className="form-grid">
-        <label className="field"><span>Portal source</span>
-          <select value={cfg.portal.kind} onChange={e => setCfg({...cfg, portal: {...cfg.portal, kind: e.target.value as 'fixture' | 'ssa'}})}>
-            <option value="fixture">60 made-up test students (safe fixture)</option>
-            <option value="ssa">Real SSA portal (requires permission)</option>
-          </select>
-        </label>
-        <label className="field"><span>SSA portal URL</span>
-          <input value={cfg.portal.base_url} onChange={e => setCfg({...cfg, portal: {...cfg.portal, base_url: e.target.value}})}/>
-        </label>
-        <label className="field"><span>Drafting mode</span>
-          <select value={cfg.drafting.mode} onChange={e => setCfg({...cfg, drafting: {...cfg.drafting, mode: e.target.value as 'ollama' | 'template'}})}>
-            <option value="ollama">Local Ollama model (with template fallback)</option>
-            <option value="template">Templates only</option>
-          </select>
-        </label>
-        <label className="field"><span>Local Ollama model</span>
-          <select value={cfg.drafting.model} onChange={e => setCfg({...cfg, drafting: {...cfg.drafting, model: e.target.value}})}>
-            {LOCAL_MODELS.map(m => <option key={m} value={m}>{m}</option>)}
-          </select>
-        </label>
-        <label className="field"><span>Email delivery</span>
-          <select value={cfg.delivery.mode} onChange={e => setCfg({...cfg, delivery: {...cfg.delivery, mode: e.target.value as 'outbox' | 'smtp'}})}>
-            <option value="outbox">Local test outbox (.eml files, no real mail)</option>
-            <option value="smtp">SMTP per account</option>
-          </select>
-        </label>
-        <label className="field"><span>Test redirect address (optional)</span>
-          <input type="email" value={cfg.delivery.test_recipient}
-            onChange={e => setCfg({...cfg, delivery: {...cfg.delivery, test_recipient: e.target.value}})}
-            placeholder="Redirect all student emails here while testing"/>
-        </label>
-      </div>
-      <label className="ar-check">
-        <input type="checkbox" checked={cfg.portal.permission_confirmed}
-          onChange={e => setCfg({...cfg, portal: {...cfg.portal, permission_confirmed: e.target.checked}})}/>
-        University permission confirmed in writing before automating real SSA portal login
-      </label>
-    </fieldset>
-
-    <fieldset className="ar-fieldset" disabled={ro}>
-      <legend>Reason accounts & email templates</legend>
-      {REASONS.map(reason => <div key={reason} style={{marginBottom: 16}}>
-        <h3>{reason.toUpperCase()} account</h3>
-        <p className="hint">
-          Passwords are read from environment variables: <code>PG_AR_{reason.toUpperCase()}_PORTAL_PASSWORD</code> ({settings.secrets[reason].portal ? 'set' : 'not set'}) ·{' '}
-          <code>PG_AR_{reason.toUpperCase()}_SMTP_PASSWORD</code> ({settings.secrets[reason].smtp ? 'set' : 'not set'}).
-        </p>
         <div className="form-grid">
-          <label className="field"><span>Account label</span>
-            <input value={cfg.accounts[reason].label} onChange={e => setCfg({...cfg, accounts: {...cfg.accounts, [reason]: {...cfg.accounts[reason], label: e.target.value}}})}/>
+          <label className="field"><span>Cool-down days (no repeat email for same reason)</span>
+            <input type="number" min={0} max={365} value={cfg.cooldown_days}
+              onChange={e => setCfg({...cfg, cooldown_days: Number(e.target.value)})}/>
           </label>
-          <label className="field"><span>Sender name</span>
-            <input value={cfg.accounts[reason].sender_name} onChange={e => setCfg({...cfg, accounts: {...cfg.accounts, [reason]: {...cfg.accounts[reason], sender_name: e.target.value}}})}/>
+          <label className="field"><span>Report email for Madam (optional)</span>
+            <input type="email" value={cfg.report_recipient}
+              onChange={e => setCfg({...cfg, report_recipient: e.target.value})}/>
           </label>
-          <label className="field"><span>Sender email</span>
-            <input type="email" value={cfg.accounts[reason].sender_email} onChange={e => setCfg({...cfg, accounts: {...cfg.accounts, [reason]: {...cfg.accounts[reason], sender_email: e.target.value}}})}/>
+          <label className="field"><span>Daily schedule time (24h HH:MM)</span>
+            <input value={cfg.schedule.time} onChange={e => setCfg({...cfg, schedule: {...cfg.schedule, time: e.target.value}})}/>
           </label>
-          <label className="field"><span>Portal username</span>
-            <input value={cfg.accounts[reason].portal_username} onChange={e => setCfg({...cfg, accounts: {...cfg.accounts, [reason]: {...cfg.accounts[reason], portal_username: e.target.value}}})}/>
-          </label>
-          <label className="field"><span>SMTP host</span>
-            <input value={cfg.accounts[reason].smtp_host} onChange={e => setCfg({...cfg, accounts: {...cfg.accounts, [reason]: {...cfg.accounts[reason], smtp_host: e.target.value}}})}/>
-          </label>
-          <label className="field"><span>SMTP port</span>
-            <input type="number" value={cfg.accounts[reason].smtp_port} onChange={e => setCfg({...cfg, accounts: {...cfg.accounts, [reason]: {...cfg.accounts[reason], smtp_port: Number(e.target.value)}}})}/>
-          </label>
-          <label className="field"><span>SMTP username</span>
-            <input value={cfg.accounts[reason].smtp_username} onChange={e => setCfg({...cfg, accounts: {...cfg.accounts, [reason]: {...cfg.accounts[reason], smtp_username: e.target.value}}})}/>
-          </label>
-          <label className="field"><span>Next step / support guidance</span>
-            <input value={cfg.guidance[reason]} onChange={e => setCfg({...cfg, guidance: {...cfg.guidance, [reason]: e.target.value}})}/>
+          <label className="ar-check">
+            <input type="checkbox" checked={cfg.schedule.enabled}
+              onChange={e => setCfg({...cfg, schedule: {...cfg.schedule, enabled: e.target.checked}})}/>
+            Enable daily automatic check
           </label>
         </div>
-        <label className="field"><span>Template subject</span>
-          <input value={cfg.templates[reason].subject} onChange={e => setCfg({...cfg, templates: {...cfg.templates, [reason]: {...cfg.templates[reason], subject: e.target.value}}})}/>
+      </fieldset>
+    </details>
+
+    <details className="ar-section">
+      <summary><span>2. Risk thresholds &amp; level names (fixed rules — not decided by AI)</span><small>Attendance &lt; {cfg.rules.attendance.minimum}% · CGPA &lt; {cfg.rules.cgpa.minimum}</small></summary>
+      <fieldset className="ar-fieldset" disabled={ro}>
+        <div className="form-grid">
+          <label className="field"><span>High level label</span>
+            <input value={cfg.rules.level_names.high} onChange={e => setCfg({...cfg, rules: {...cfg.rules, level_names: {...cfg.rules.level_names, high: e.target.value}}})}/>
+          </label>
+          <label className="field"><span>Medium level label</span>
+            <input value={cfg.rules.level_names.medium} onChange={e => setCfg({...cfg, rules: {...cfg.rules, level_names: {...cfg.rules.level_names, medium: e.target.value}}})}/>
+          </label>
+          <label className="field"><span>Third level label</span>
+            <input value={cfg.rules.level_names.low} onChange={e => setCfg({...cfg, rules: {...cfg.rules, level_names: {...cfg.rules.level_names, low: e.target.value}}})}/>
+          </label>
+          <label className="field"><span>Attendance minimum (%)</span>
+            <input type="number" step="0.5" value={cfg.rules.attendance.minimum}
+              onChange={e => setCfg({...cfg, rules: {...cfg.rules, attendance: {...cfg.rules.attendance, minimum: Number(e.target.value)}}})}/>
+          </label>
+          <label className="field"><span>Attendance Medium below (%)</span>
+            <input type="number" step="0.5" value={cfg.rules.attendance.medium_below}
+              onChange={e => setCfg({...cfg, rules: {...cfg.rules, attendance: {...cfg.rules.attendance, medium_below: Number(e.target.value)}}})}/>
+          </label>
+          <label className="field"><span>Attendance High below (%)</span>
+            <input type="number" step="0.5" value={cfg.rules.attendance.high_below}
+              onChange={e => setCfg({...cfg, rules: {...cfg.rules, attendance: {...cfg.rules.attendance, high_below: Number(e.target.value)}}})}/>
+          </label>
+          <label className="field"><span>CGPA minimum</span>
+            <input type="number" step="0.05" value={cfg.rules.cgpa.minimum}
+              onChange={e => setCfg({...cfg, rules: {...cfg.rules, cgpa: {...cfg.rules.cgpa, minimum: Number(e.target.value)}}})}/>
+          </label>
+          <label className="field"><span>CGPA Medium below</span>
+            <input type="number" step="0.05" value={cfg.rules.cgpa.medium_below}
+              onChange={e => setCfg({...cfg, rules: {...cfg.rules, cgpa: {...cfg.rules.cgpa, medium_below: Number(e.target.value)}}})}/>
+          </label>
+          <label className="field"><span>CGPA High below</span>
+            <input type="number" step="0.05" value={cfg.rules.cgpa.high_below}
+              onChange={e => setCfg({...cfg, rules: {...cfg.rules, cgpa: {...cfg.rules.cgpa, high_below: Number(e.target.value)}}})}/>
+          </label>
+          <label className="field"><span>Behaviour lookback (days)</span>
+            <input type="number" value={cfg.rules.behaviour.lookback_days}
+              onChange={e => setCfg({...cfg, rules: {...cfg.rules, behaviour: {...cfg.rules.behaviour, lookback_days: Number(e.target.value)}}})}/>
+          </label>
+          <label className="field"><span>Behaviour Medium incidents</span>
+            <input type="number" value={cfg.rules.behaviour.medium_incidents}
+              onChange={e => setCfg({...cfg, rules: {...cfg.rules, behaviour: {...cfg.rules.behaviour, medium_incidents: Number(e.target.value)}}})}/>
+          </label>
+          <label className="field"><span>Behaviour High incidents</span>
+            <input type="number" value={cfg.rules.behaviour.high_incidents}
+              onChange={e => setCfg({...cfg, rules: {...cfg.rules, behaviour: {...cfg.rules.behaviour, high_incidents: Number(e.target.value)}}})}/>
+          </label>
+        </div>
+      </fieldset>
+    </details>
+
+    <details className="ar-section">
+      <summary><span>3. Portal source, local Ollama model &amp; email delivery</span><small>{cfg.portal.kind === 'fixture' ? '60 test students' : 'SSA portal'} · {cfg.drafting.mode} · {cfg.delivery.mode}</small></summary>
+      <fieldset className="ar-fieldset" disabled={ro}>
+        <div className="form-grid">
+          <label className="field"><span>Portal source</span>
+            <select value={cfg.portal.kind} onChange={e => setCfg({...cfg, portal: {...cfg.portal, kind: e.target.value as 'fixture' | 'ssa'}})}>
+              <option value="fixture">60 made-up test students (safe fixture)</option>
+              <option value="ssa">Real SSA portal (requires permission)</option>
+            </select>
+          </label>
+          <label className="field"><span>SSA portal URL</span>
+            <input value={cfg.portal.base_url} onChange={e => setCfg({...cfg, portal: {...cfg.portal, base_url: e.target.value}})}/>
+          </label>
+          <label className="field"><span>Drafting mode</span>
+            <select value={cfg.drafting.mode} onChange={e => setCfg({...cfg, drafting: {...cfg.drafting, mode: e.target.value as 'ollama' | 'template'}})}>
+              <option value="ollama">Local Ollama model (with template fallback)</option>
+              <option value="template">Templates only</option>
+            </select>
+          </label>
+          <label className="field"><span>Local Ollama model</span>
+            <select value={cfg.drafting.model} onChange={e => setCfg({...cfg, drafting: {...cfg.drafting, model: e.target.value}})}>
+              {LOCAL_MODELS.map(m => <option key={m} value={m}>{m}</option>)}
+            </select>
+          </label>
+          <label className="field"><span>Email delivery</span>
+            <select value={cfg.delivery.mode} onChange={e => setCfg({...cfg, delivery: {...cfg.delivery, mode: e.target.value as 'outbox' | 'smtp'}})}>
+              <option value="outbox">Local test outbox (.eml files, no real mail)</option>
+              <option value="smtp">SMTP per account</option>
+            </select>
+          </label>
+          <label className="field"><span>Test redirect address (optional)</span>
+            <input type="email" value={cfg.delivery.test_recipient}
+              onChange={e => setCfg({...cfg, delivery: {...cfg.delivery, test_recipient: e.target.value}})}
+              placeholder="Redirect all student emails here while testing"/>
+          </label>
+        </div>
+        <label className="ar-check">
+          <input type="checkbox" checked={cfg.portal.permission_confirmed}
+            onChange={e => setCfg({...cfg, portal: {...cfg.portal, permission_confirmed: e.target.checked}})}/>
+          University permission confirmed in writing before automating real SSA portal login
         </label>
-        <label className="field"><span>Template body</span>
-          <textarea className="ar-textarea" value={cfg.templates[reason].body} onChange={e => setCfg({...cfg, templates: {...cfg.templates, [reason]: {...cfg.templates[reason], body: e.target.value}}})}/>
-        </label>
-      </div>)}
-    </fieldset>
+      </fieldset>
+    </details>
+
+    <details className="ar-section">
+      <summary><span>4. Reason accounts &amp; email templates (Behaviour, Attendance, CGPA)</span><small>3 accounts</small></summary>
+      <fieldset className="ar-fieldset" disabled={ro}>
+        {REASONS.map(reason => <div key={reason} className="ar-account-card">
+          <h3>{reason.toUpperCase()} account</h3>
+          <p className="hint">
+            Passwords are read from environment variables: <code>PG_AR_{reason.toUpperCase()}_PORTAL_PASSWORD</code> ({settings.secrets[reason].portal ? 'set' : 'not set'}) ·{' '}
+            <code>PG_AR_{reason.toUpperCase()}_SMTP_PASSWORD</code> ({settings.secrets[reason].smtp ? 'set' : 'not set'}).
+          </p>
+          <div className="form-grid">
+            <label className="field"><span>Account label</span>
+              <input value={cfg.accounts[reason].label} onChange={e => setCfg({...cfg, accounts: {...cfg.accounts, [reason]: {...cfg.accounts[reason], label: e.target.value}}})}/>
+            </label>
+            <label className="field"><span>Sender name</span>
+              <input value={cfg.accounts[reason].sender_name} onChange={e => setCfg({...cfg, accounts: {...cfg.accounts, [reason]: {...cfg.accounts[reason], sender_name: e.target.value}}})}/>
+            </label>
+            <label className="field"><span>Sender email</span>
+              <input type="email" value={cfg.accounts[reason].sender_email} onChange={e => setCfg({...cfg, accounts: {...cfg.accounts, [reason]: {...cfg.accounts[reason], sender_email: e.target.value}}})}/>
+            </label>
+            <label className="field"><span>Portal username</span>
+              <input value={cfg.accounts[reason].portal_username} onChange={e => setCfg({...cfg, accounts: {...cfg.accounts, [reason]: {...cfg.accounts[reason], portal_username: e.target.value}}})}/>
+            </label>
+            <label className="field"><span>SMTP host</span>
+              <input value={cfg.accounts[reason].smtp_host} onChange={e => setCfg({...cfg, accounts: {...cfg.accounts, [reason]: {...cfg.accounts[reason], smtp_host: e.target.value}}})}/>
+            </label>
+            <label className="field"><span>SMTP port</span>
+              <input type="number" value={cfg.accounts[reason].smtp_port} onChange={e => setCfg({...cfg, accounts: {...cfg.accounts, [reason]: {...cfg.accounts[reason], smtp_port: Number(e.target.value)}}})}/>
+            </label>
+            <label className="field"><span>SMTP username</span>
+              <input value={cfg.accounts[reason].smtp_username} onChange={e => setCfg({...cfg, accounts: {...cfg.accounts, [reason]: {...cfg.accounts[reason], smtp_username: e.target.value}}})}/>
+            </label>
+            <label className="field"><span>Next step / support guidance</span>
+              <input value={cfg.guidance[reason]} onChange={e => setCfg({...cfg, guidance: {...cfg.guidance, [reason]: e.target.value}})}/>
+            </label>
+          </div>
+          <label className="field"><span>Template subject</span>
+            <input value={cfg.templates[reason].subject} onChange={e => setCfg({...cfg, templates: {...cfg.templates, [reason]: {...cfg.templates[reason], subject: e.target.value}}})}/>
+          </label>
+          <label className="field"><span>Template body</span>
+            <textarea className="ar-textarea" value={cfg.templates[reason].body} onChange={e => setCfg({...cfg, templates: {...cfg.templates, [reason]: {...cfg.templates[reason], body: e.target.value}}})}/>
+          </label>
+        </div>)}
+      </fieldset>
+    </details>
 
     {!ro && <button disabled={busy}>{busy ? 'Saving…' : 'Save settings'}</button>}
   </form>

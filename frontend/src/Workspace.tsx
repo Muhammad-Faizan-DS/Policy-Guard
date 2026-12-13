@@ -6,6 +6,7 @@ import Audits from './Audits'
 import Reviews from './Reviews'
 import Chat from './Chat'
 import AtRiskStudents from './AtRiskStudents'
+import DashboardOverview from './DashboardOverview'
 import PresentationLogins, {initialPresentationLogins} from './PresentationLogins'
 
 const friendly = (value: string) => value.replaceAll('_', ' ')
@@ -26,7 +27,7 @@ function Field({name, label, value = '', type = 'text', required = false, max = 
   return <label className="field"><span>{label}</span><input name={name} defaultValue={value} type={type} required={required} maxLength={max} autoComplete={type === 'password' ? 'new-password' : undefined}/></label>
 }
 
-export default function Workspace({diagnostics}: {diagnostics: React.ReactNode}) {
+export default function Workspace({diagnostics}: {diagnostics: React.ReactNode | ((onBack: () => void) => React.ReactNode)}) {
   const [demoLogins,setDemoLogins]=useState(initialPresentationLogins)
   const loginForm=React.useRef<HTMLFormElement>(null)
   const [me, setMe] = useState<Me | null>(null), [loading, setLoading] = useState(true), [error, setError] = useState('')
@@ -41,9 +42,9 @@ export default function Workspace({diagnostics}: {diagnostics: React.ReactNode})
       .finally(() => {if (!controller.signal.aborted) setLoading(false)})
     return () => {controller.abort(); window.removeEventListener('pg-session-expired', expire)}
   }, [])
-  if (status) return <><button className="back-workspace" onClick={() => setStatus(false)}>← Return to workspace</button>{diagnostics}</>
+  if (status) return typeof diagnostics === 'function' ? <>{diagnostics(() => setStatus(false))}</> : <><button className="back-workspace" onClick={() => setStatus(false)}>← Return to workspace</button>{diagnostics}</>
   if (loading) return <main className="loading-workspace" role="status">Opening your workspace…</main>
-  if (!me) return <div className="login-layout"><section className="login-story"><div className="login-brand"><span className="mark" aria-hidden="true">P</span>PolicyGuard</div><div className="folio" aria-hidden="true"><span className="folio-back"/><span className="folio-page"><i/><b>✓</b></span></div><div className="login-caption"><h1>Contract review<br/><em>workspace</em></h1><p>Review agreements, trace findings to their sources and record each party’s approval.</p></div></section>
+  if (!me) return <div className="login-layout"><section className="login-story"><div className="login-brand"><span className="mark" aria-hidden="true">P</span>PolicyGuard</div><div className="login-caption"><h1>Student &amp; policy<br/><em>admin workspace</em></h1><p>Monitor at-risk students with local email drafting, or review contracts and policy compliance in one place.</p></div></section>
     <section className="login-form"><h2>Welcome back</h2><p>Sign in with your organization account.</p>{error && <p role="alert" className="error-text">{error}</p>}{action.feedback}
       <form ref={loginForm} onSubmit={e => {e.preventDefault(); const data = values(e); void action.run(async () => {const result = await call<Me>('/auth/login','POST',data); setCsrf(result.csrf_token); setMe(await call<Me>('/auth/me')); setError('')})}}>
         <label className="field"><span>Email</span><input name="email" type="email" required autoComplete="username"/></label>
@@ -62,8 +63,18 @@ export default function Workspace({diagnostics}: {diagnostics: React.ReactNode})
   return <SignedWorkspace key={me.user.id} initialMe={me} onStatus={() => setStatus(true)} onLogout={async () => {await call('/auth/logout','POST'); setCsrf(''); setMe(null); setError('')}}/>
 }
 
+function NavIcon({id}: {id: string}) {
+  if (id === 'overview') return <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+  if (id === 'at_risk') return <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c0 1.7 2.7 3 6 3s6-1.3 6-3v-5"/></svg>
+  if (id === 'contracts') return <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="13" y2="17"/></svg>
+  if (id === 'company') return <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M3 21h18"/><path d="M5 21V7l7-4 7 4v14"/><path d="M9 21v-4h6v4"/></svg>
+  if (id === 'people') return <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+  if (id === 'access') return <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="8" r="4"/><path d="M6 21v-2a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v2"/></svg>
+  return <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 15"/></svg>
+}
+
 function SignedWorkspace({initialMe, onStatus, onLogout}: {initialMe: Me; onStatus: () => void; onLogout: () => Promise<void>}) {
-  const [me, setMe] = useState(initialMe), [page, setPage] = useState('contracts'), [orgId, setOrgId] = useState(initialMe.memberships[0]?.organization.id || '')
+  const [me, setMe] = useState(initialMe), [page, setPage] = useState('overview'), [arTab, setArTab] = useState<'list' | 'review' | 'history' | 'settings'>('list'), [orgId, setOrgId] = useState(initialMe.memberships[0]?.organization.id || '')
   const [profileId, setProfileId] = useState(''), [revision, setRevision] = useState(0)
   const action = useAction()
   useEffect(() => {
@@ -74,14 +85,40 @@ function SignedWorkspace({initialMe, onStatus, onLogout}: {initialMe: Me; onStat
     return () => {controller.abort(); clearInterval(timer)}
   }, [me.memberships])
   const org = me.memberships.find(m => m.organization.id === orgId)
-  return <div className="app business-app"><aside><a className="brand" href="#contracts" onClick={e => {e.preventDefault(); setPage('contracts')}}><span className="mark" aria-hidden="true">P</span><span>PolicyGuard</span></a>
-    <p className="nav-label">WORKSPACE</p>{[['contracts','Contracts'],['at_risk','At-risk students'],['company','Company profile'],['people','People & offices'],['access','Account access']].map(([id,label]) => <button key={id} data-nav={id} aria-current={page === id ? 'page' : undefined} className={'nav nav-button '+(page === id ? 'active' : '')} onClick={() => {setPage(id); setProfileId('')}}>{label}</button>)}
-    <button className="nav nav-button" data-nav="status" onClick={onStatus}>Service status</button><div className="sidebar-foot"><strong>{me.user.display_name}</strong><p>{me.user.email}</p><button className="text-button light" onClick={() => void action.run(onLogout)} disabled={action.busy}>Sign out</button></div></aside>
-    <main><header><span>Workspace / <strong>{friendly(page)}</strong></span><span className="workspace-location">Local workspace</span></header>{action.feedback}
-      <section className="intro"><div><h1>{profileId ? 'Partner company' : page === 'contracts' ? 'Your contracts' : page === 'at_risk' ? 'At-risk students' : page === 'company' ? 'Company profile' : page === 'people' ? 'People & offices' : 'Account access'}</h1></div></section>
-      {page !== 'contracts' && !profileId && <label className="org-picker">Organization<select value={orgId} onChange={e => setOrgId(e.target.value)}>{me.memberships.map(m => <option key={m.organization.id} value={m.organization.id}>{m.organization.name} · {friendly(m.role)}</option>)}</select></label>}
-      <div key={revision}>{profileId ? <><button className="secondary" onClick={() => setProfileId('')}>← Back to contracts</button><ProfilePage key={profileId} id={profileId} mode="company"/></> : page === 'contracts' ? <Contracts me={me} onProfile={setProfileId}/> : !org ? <p className="notice">No active organization membership. Ask your organization administrator to restore access.</p> : page === 'at_risk' ? <AtRiskStudents key={orgId} org={org.organization}/> : page === 'access' ? <AccessPage key={orgId} org={org.organization} admin={org.role === 'org_admin'}/> : <ProfilePage key={orgId + page} id={orgId} mode={page}/>}</div>
-      <footer>PolicyGuard AI <span>Evidence review is not government verification. Approval records are not electronic signatures.</span></footer></main></div>
+  const initials = me.user.display_name.split(' ').slice(0, 2).map(w => w[0]).join('').toUpperCase()
+  const navItems: [string, string][] = [['overview','Overview'],['at_risk','Students'],['contracts','Contracts'],['company','Schools / Org'],['people','Staff & offices'],['access','Account access']]
+  return <div className="app business-app"><aside>
+    <a className="brand" href="#overview" onClick={e => {e.preventDefault(); setPage('overview'); setProfileId('')}}>
+      <span className="mark" aria-hidden="true">
+        <svg width="28" height="28" viewBox="0 0 28 28" fill="none"><path d="M5 14.5C5 9.8 8.8 6 13.5 6H21v4.5h-7.5a4 4 0 1 0 0 8H18v-3h-4v-3h8.5V22H13.5C8.8 22 5 18.2 5 14.5Z" fill="currentColor"/></svg>
+      </span>
+      <span>PolicyGuard</span>
+    </a>
+    <p className="nav-label">DASHBOARD</p>
+    {navItems.map(([id,label]) => <button key={id} data-nav={id} aria-current={page === id ? 'page' : undefined} className={'nav nav-button '+(page === id ? 'active' : '')} onClick={() => {setPage(id); setProfileId('')}}><NavIcon id={id}/><span>{label}</span></button>)}
+    <button className="nav nav-button" data-nav="status" onClick={onStatus}><NavIcon id="status"/><span>Service status</span></button>
+    <div className="sidebar-foot"><strong>{me.user.display_name}</strong><p>{me.user.email}</p></div>
+  </aside>
+    <main>
+      <div className="dash-topbar">
+        <div className="dash-topbar-left">
+          <span className="dash-avatar" aria-hidden="true">{initials}</span>
+          <div className="dash-user-meta"><strong>{me.user.display_name}</strong><span>{org ? `${org.organization.name} · ${friendly(org.role)}` : 'Local workspace'}</span></div>
+        </div>
+        <div className="dash-topbar-right">
+          {me.memberships.length > 1 && <select aria-label="Organization" className="dash-org-select" value={orgId} onChange={e => setOrgId(e.target.value)}>{me.memberships.map(m => <option key={m.organization.id} value={m.organization.id}>{m.organization.name}</option>)}</select>}
+          <button className="dash-logout-btn" title="Sign out" aria-label="Sign out" onClick={() => void action.run(onLogout)} disabled={action.busy}>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+          </button>
+        </div>
+      </div>
+      <div className="dash-content">
+        {action.feedback}
+        {page !== 'overview' && <section className="intro"><div><h1 className="dash-welcome"><span className="dash-accent-word">{profileId ? 'Partner' : page === 'contracts' ? 'Contracts' : page === 'at_risk' ? 'Students' : page === 'company' ? 'Organization' : page === 'people' ? 'Staff' : 'Account'}</span> {profileId ? 'company' : page === 'contracts' ? 'workspace' : page === 'at_risk' ? '& At-Risk Agent' : page === 'company' ? 'profile' : page === 'people' ? '& offices' : 'access'}</h1></div></section>}
+        <div key={revision}>{profileId ? <><button className="secondary" onClick={() => setProfileId('')}>← Back to contracts</button><ProfilePage key={profileId} id={profileId} mode="company"/></> : page === 'contracts' ? <Contracts me={me} onProfile={setProfileId}/> : !org ? <p className="notice">No active organization membership. Ask your organization administrator to restore access.</p> : page === 'overview' ? <DashboardOverview key={orgId} org={org.organization} onNavigate={(nextPage, tab) => {if (tab) setArTab(tab); setPage(nextPage)}}/> : page === 'at_risk' ? <AtRiskStudents key={orgId + '-' + arTab} org={org.organization} initialTab={arTab}/> : page === 'access' ? <AccessPage key={orgId} org={org.organization} admin={org.role === 'org_admin'}/> : <ProfilePage key={orgId + page} id={orgId} mode={page}/>}</div>
+      </div>
+      <footer>PolicyGuard AI <span>Local-first At-Risk Student Agent &amp; Compliance Workspace.</span></footer>
+    </main></div>
 }
 
 function Contracts({me, onProfile}: {me: Me; onProfile: (id: string) => void}) {

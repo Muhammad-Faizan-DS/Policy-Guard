@@ -1,25 +1,10 @@
+/* At-Risk Students section styles — harmonised with dashboard-theme.css */
+
 .ar-tabs {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
-  margin-bottom: 16px;
-}
-
-.ar-tab {
-  background: var(--surface, #fff);
-  color: var(--ink, #1c242b);
-  border: 1px solid var(--line, #d7dde3);
-  border-radius: 999px;
-  padding: 7px 14px;
-  font-size: 0.9rem;
-  font-weight: 600;
-  cursor: pointer;
-}
-
-.ar-tab.active {
-  background: var(--accent, #1d5c4c);
-  color: #fff;
-  border-color: var(--accent, #1d5c4c);
+  margin-bottom: 20px;
 }
 
 .ar-filters {
@@ -31,33 +16,37 @@
 }
 
 .ar-filters .field {
-  min-width: 150px;
+  min-width: 160px;
 }
 
 .ar-stats {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
-  gap: 10px;
+  grid-template-columns: repeat(auto-fit, minmax(125px, 1fr));
+  gap: 12px;
   margin-bottom: 16px;
 }
 
 .ar-stat {
-  background: var(--surface-alt, #f6f8f9);
-  border: 1px solid var(--line, #d7dde3);
-  border-radius: 10px;
-  padding: 10px 12px;
+  background: var(--pg-card, #f4f5f7);
+  border: 1px solid #eceaf2;
+  border-radius: 12px;
+  padding: 14px 16px;
 }
 
 .ar-stat small {
   display: block;
   text-transform: uppercase;
   font-size: 0.72rem;
-  letter-spacing: 0.04em;
-  color: var(--muted, #5c6773);
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: var(--pg-muted, #5d556e);
+  margin-bottom: 4px;
 }
 
 .ar-stat strong {
-  font-size: 1.35rem;
+  font-size: 1.55rem;
+  font-weight: 800;
+  color: #3a2d52;
 }
 
 .ar-table-wrap {
@@ -73,122 +62,191 @@
 .ar-table th,
 .ar-table td {
   text-align: left;
-  padding: 10px 8px;
-  border-bottom: 1px solid var(--line, #e2e7ec);
-  vertical-align: top;
+  padding: 12px 10px;
+  border-bottom: 1px solid var(--pg-line, #e6e3ef);
+  vertical-align: middle;
 }
 
 .ar-table th {
-  font-size: 0.76rem;
+  font-size: 0.74rem;
+  font-weight: 700;
   text-transform: uppercase;
-  letter-spacing: 0.04em;
-  color: var(--muted, #5c6773);
+  letter-spacing: 0.05em;
+  color: var(--pg-muted, #5d556e);
+  background: #faf9fc;
+}
+
+.ar-table td small {
+  color: var(--pg-muted, #5d556e);
+  font-size: 0.8rem;
 }
 
 .ar-pill-high {
-  background: #fde8e8;
-  color: #9b1c1c;
+  background: #fee2e2 !important;
+  color: #991b1b !important;
 }
 
 .ar-pill-medium {
-  background: #fef3c7;
-  color: #92400e;
+  background: #fef3c7 !important;
+  color: #92400e !important;
 }
 
 .ar-pill-low {
-  background: #e0f2fe;
-  color: #075985;
+  background: #e0f2fe !important;
+  color: #075985 !important;
 }
 
 .ar-pill-sent {
-  background: #def7ec;
-  color: #03543f;
+  background: #def7ec !important;
+  color: #03543f !important;
 }
 
 .ar-pill-failed,
 .ar-pill-rejected {
-  background: #fde8e8;
-  color: #9b1c1c;
+  background: #fee2e2 !important;
+  color: #991b1b !important;
+}
+
+.ar-pill-skipped {
+  background: #f3f4f6 !important;
+  color: #4b5563 !important;
 }
 
 .ar-draft-card {
-  border: 1px solid var(--line, #d7dde3);
+  border: 1px solid var(--pg-line, #e6e3ef);
   border-radius: 12px;
-  padding: 16px;
-  margin-bottom: 14px;
-  background: var(--surface, #fff);
+  padding: 18px 20px;
+  margin-bottom: 16px;
+  background: #ffffff;
 }
 
 .ar-draft-head {
   display: flex;
   flex-wrap: wrap;
   justify-content: space-between;
+  align-items: flex-start;
   gap: 10px;
-  margin-bottom: 10px;
+  margin-bottom: 12px;
 }
 
 .ar-draft-meta {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
+  gap: 6px;
   align-items: center;
 }
 
 .ar-draft-body {
   white-space: pre-wrap;
-  background: var(--surface-alt, #f6f8f9);
-  border: 1px solid var(--line, #e2e7ec);
-  border-radius: 8px;
-  padding: 12px;
+  background: var(--pg-card, #f4f5f7);
+  border: 1px solid #eceaf2;
+  border-radius: 10px;
+  padding: 14px 16px;
   font-family: inherit;
   font-size: 0.92rem;
+  line-height: 1.55;
+  color: var(--pg-ink, #1e1630);
   margin: 10px 0;
 }
 
 .ar-textarea {
   width: 100%;
   min-height: 150px;
-  padding: 10px;
-  border: 1px solid var(--line, #cbd5e1);
+  padding: 11px 12px;
+  border: 1px solid #d5cfe3;
   border-radius: 8px;
   font: inherit;
+  line-height: 1.5;
   resize: vertical;
 }
 
 .ar-actions {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
-  margin-top: 10px;
+  gap: 10px;
+  align-items: center;
+  margin-top: 12px;
 }
 
 .ar-report {
   white-space: pre-wrap;
-  background: var(--surface-alt, #f6f8f9);
-  border: 1px solid var(--line, #d7dde3);
-  border-radius: 8px;
-  padding: 12px;
-  font-size: 0.88rem;
-  max-height: 280px;
+  background: var(--pg-card, #f4f5f7);
+  border: 1px solid #eceaf2;
+  border-radius: 10px;
+  padding: 14px 16px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.84rem;
+  line-height: 1.55;
+  color: var(--pg-ink, #1e1630);
+  max-height: 300px;
   overflow-y: auto;
+  margin-top: 10px;
 }
 
 .ar-check {
-  display: flex;
+  display: flex !important;
   align-items: center;
-  gap: 8px;
-  margin: 8px 0;
+  gap: 10px;
+  margin: 10px 0 !important;
   font-size: 0.92rem;
+  font-weight: 500;
+  color: var(--pg-ink, #1e1630);
+  cursor: pointer;
 }
 
-.ar-fieldset {
-  border: 1px solid var(--line, #d7dde3);
-  border-radius: 10px;
-  padding: 14px;
+.ar-section {
+  background: var(--pg-card, #f4f5f7);
+  border: 1px solid #eceaf2;
+  border-radius: 12px;
+  padding: 14px 18px;
   margin-bottom: 14px;
 }
 
-.ar-fieldset legend {
+.ar-section summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
   font-weight: 700;
-  padding: 0 6px;
+  font-size: 0.96rem;
+  color: var(--pg-plum, #2d1b4e);
+  cursor: pointer;
+  list-style: none;
+}
+
+.ar-section summary::-webkit-details-marker {
+  display: none;
+}
+
+.ar-section summary small {
+  font-weight: 500;
+  font-size: 0.8rem;
+  color: var(--pg-muted, #5d556e);
+}
+
+.ar-fieldset {
+  border: 0;
+  padding: 14px 0 4px;
+  margin: 0;
+}
+
+.ar-account-card {
+  background: #ffffff;
+  border: 1px solid var(--pg-line, #e6e3ef);
+  border-radius: 10px;
+  padding: 16px;
+  margin-bottom: 14px;
+}
+
+.ar-account-card h3 {
+  margin: 0 0 6px;
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: var(--pg-plum, #2d1b4e);
+}
+
+.ar-reason-tag {
+  text-transform: capitalize;
+  font-weight: 600;
+  color: var(--pg-ink, #1e1630);
 }

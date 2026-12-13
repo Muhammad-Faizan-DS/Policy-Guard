@@ -4,11 +4,12 @@ import { api, ApiError, Job, JobEvent, Readiness, terminal, watchJob } from './a
 import './style.css'
 import Workspace from './Workspace'
 import './interface.css'
+import './dashboard-theme.css'
 
 const label = (value: string) => value.replaceAll('_', ' ')
 const message = (error: unknown) => error instanceof Error ? error.message : 'An unexpected error occurred.'
 
-function App() {
+function App({ onBack }: { onBack?: () => void }) {
   const [health, setHealth] = useState<Readiness | null>(null)
   const [healthError, setHealthError] = useState('')
   const [checked, setChecked] = useState('')
@@ -101,32 +102,56 @@ function App() {
   }
 
   return <div className="app">
-    <aside><a className="brand" href="#status"><span className="mark">P</span><span>PolicyGuard</span></a>
-      <p className="nav-label">SERVICE STATUS</p><a className="nav active" href="#status">Overview</a>
-      <a className="nav status-link" href="#providers">Provider readiness</a><a className="nav status-link" href="#queue-diagnostic">Queue diagnostic</a>
-      <div className="sidebar-foot"><span className="local-dot"/> Local development</div></aside>
-    <main id="status"><header><span>Workspace / <strong>System status</strong></span><span className="workspace-location">Local workspace</span></header>
-      <section className="intro"><div><h1>System status</h1><p>Check the services behind your workspace.</p></div><button className="secondary" onClick={() => setRefresh(v => v + 1)}>↻ Refresh status</button></section>
-      {healthError && <div role="alert" className="notice error">{healthError} {health && 'The readings below are stale.'}</div>}
-      <section className="cards" aria-label="Service health">
-        <article className="card"><p className="card-label">DATABASE</p><h2>{healthError ? 'Unknown' : health?.database === 'ready' ? 'Ready' : health ? 'Migration required' : 'Checking…'}</h2><p>SQLite · persisted records & events</p></article>
-        <article className="card"><p className="card-label">WORKER</p><h2>{healthError ? 'Unknown' : health?.worker === 'online' ? 'Online' : health ? label(health.worker) : 'Checking…'}</h2><p>One worker · durable job queue</p></article>
-        <article className="card"><p className="card-label">MODEL PIPELINE</p><h2>{healthError ? 'Unknown' : health ? label(health.status) : 'Checking…'}</h2><p>{health?.model_inference_implemented ? 'Audit adapters available; check provider readiness below' : 'Model adapter status unavailable'}</p></article>
-      </section>
-      <section id="providers" className="panel"><div className="panel-heading"><div><h2>Provider readiness</h2><p>Read directly from the API. No generation requests are made.</p></div><small>{checked ? `Last checked ${checked}` : 'Waiting for API'}</small></div>
-        {health ? Object.entries(health.providers).map(([name, provider]) => <div className="provider" key={name}><div className="provider-symbol">{name === 'ollama' ? 'O' : 'G'}</div><div className="provider-info"><h3>{name === 'ollama' ? 'Ollama' : 'Groq'} <span>{name === 'ollama' ? 'LOCAL' : 'CLOUD'}</span></h3><p>{provider.reason}</p>{provider.installed_models.length > 0 && <div className="models">{provider.installed_models.map(model => <code key={model}>{model}</code>)}</div>}</div><span className="pill warning">{healthError ? 'stale' : label(provider.status)}</span></div>) : <p className="empty">{healthError ? 'No current provider readings.' : 'Loading provider readings…'}</p>}
-      </section>
-      <section id="queue-diagnostic" className="panel"><div className="panel-heading"><div><h2>Queue diagnostic</h2><p>A real, non-LLM job adds 1 through 12. Each step is saved before the next begins.</p></div><span className="pill neutral">DEVELOPMENT ONLY</span></div>
-        <div className="diagnostic"><div><label htmlFor="token">Local development token</label><input id="token" type="password" autoComplete="off" value={token} onChange={event => setToken(event.target.value)} placeholder="Paste operator_token from development.json"/><p className="hint">Kept in this tab’s memory. This is not company login.</p>
-          <div className="actions"><button disabled={busy || !health?.dev_jobs_enabled || token.length < 32 || (!!job && !terminal(job.state))} onClick={() => void run()}>Run diagnostic <span>↗</span></button><button className="secondary" disabled={busy || !idempotency.current || token.length < 32} onClick={() => void run(true)}>Repeat submission</button>{job && !terminal(job.state) && <button className="secondary" disabled={busy || job.cancel_requested} onClick={() => void cancel()}>Cancel</button>}</div>
-          {!health?.dev_jobs_enabled && <p className="hint">Enable local development mode and run the seed command to use this diagnostic.</p>}
-          <form onSubmit={resume} className="resume"><label htmlFor="job-id">Resume viewing an existing job</label><div><input id="job-id" value={resumeId} onChange={event => setResumeId(event.target.value)} placeholder="Job ID"/><button className="secondary" disabled={busy || !resumeId.trim() || token.length < 32}>Open</button></div></form>
-          {jobError && <p role="alert" className="error-text">{jobError}</p>}
-        </div><div className="job-result">{job ? <><div className="job-top"><span className="pill neutral">{label(job.state)}</span><small>{streamState}</small></div><strong className="progress-value">{job.progress}<span> / {job.payload.steps} steps</span></strong><progress value={job.progress} max={job.payload.steps}/><p>Running sum: <b>{job.result?.sum ?? 0}</b> · Attempt {job.attempts} / {job.max_attempts}</p><code className="job-id">{job.id}</code><p className="hint">Keep this ID to reconnect after a page reload.</p></> : <div className="empty-result"><span>↗</span><h3>Ready when you are</h3><p>Run a diagnostic to inspect persisted progress and worker recovery.</p></div>}</div></div>
-        {events.length > 0 && <div className="event-list"><h3>Persisted events <small>Last event #{cursor.current}</small></h3><ol>{events.slice(-8).reverse().map(event => <li key={event.id}><code>#{event.id}</code><span>{label(event.kind)}</span><time>{new Date(event.created_at * 1000).toLocaleTimeString()}</time></li>)}</ol></div>}
-      </section><footer>PolicyGuard AI <span>Local records stay available when a provider is missing.</span></footer>
+    <aside>
+      <a className="brand" href="#status">
+        <span className="mark" aria-hidden="true">
+          <svg width="28" height="28" viewBox="0 0 28 28" fill="none"><path d="M5 14.5C5 9.8 8.8 6 13.5 6H21v4.5h-7.5a4 4 0 1 0 0 8H18v-3h-4v-3h8.5V22H13.5C8.8 22 5 18.2 5 14.5Z" fill="currentColor"/></svg>
+        </span>
+        <span>PolicyGuard</span>
+      </a>
+      <p className="nav-label">SERVICE STATUS</p>
+      <a className="nav active" href="#status">Overview</a>
+      <a className="nav status-link" href="#providers">Provider readiness</a>
+      <a className="nav status-link" href="#queue-diagnostic">Queue diagnostic</a>
+      <div className="sidebar-foot"><span className="local-dot"/> Local development</div>
+    </aside>
+    <main id="status">
+      <div className="dash-topbar">
+        <div className="dash-topbar-left">
+          <span className="dash-avatar" aria-hidden="true">PG</span>
+          <div className="dash-user-meta"><strong>System status</strong><span>Local workspace diagnostics</span></div>
+        </div>
+        <div className="dash-topbar-right">
+          {onBack && <button type="button" className="dash-back-btn" onClick={onBack}>← Back to dashboard</button>}
+        </div>
+      </div>
+      <div className="dash-content">
+        <section className="intro">
+          <div><h1 className="dash-welcome"><span className="dash-accent-word">System</span> status</h1><p>Check the services behind your workspace.</p></div>
+          <button className="secondary" onClick={() => setRefresh(v => v + 1)}>↻ Refresh status</button>
+        </section>
+        {healthError && <div role="alert" className="notice error">{healthError} {health && 'The readings below are stale.'}</div>}
+        <section className="cards" aria-label="Service health">
+          <article className="card"><p className="card-label">DATABASE</p><h2>{healthError ? 'Unknown' : health?.database === 'ready' ? 'Ready' : health ? 'Migration required' : 'Checking…'}</h2><p>SQLite · persisted records &amp; events</p></article>
+          <article className="card"><p className="card-label">WORKER</p><h2>{healthError ? 'Unknown' : health?.worker === 'online' ? 'Online' : health ? label(health.worker) : 'Checking…'}</h2><p>One worker · durable job queue</p></article>
+          <article className="card"><p className="card-label">MODEL PIPELINE</p><h2>{healthError ? 'Unknown' : health ? label(health.status) : 'Checking…'}</h2><p>{health?.model_inference_implemented ? 'Audit adapters available; check provider readiness below' : 'Model adapter status unavailable'}</p></article>
+        </section>
+        <section id="providers" className="panel"><div className="panel-heading"><div><h2>Provider readiness</h2><p>Read directly from the API. No generation requests are made.</p></div><small>{checked ? `Last checked ${checked}` : 'Waiting for API'}</small></div>
+          {health ? Object.entries(health.providers).map(([name, provider]) => <div className="provider" key={name}><div className="provider-symbol">{name === 'ollama' ? 'O' : 'G'}</div><div className="provider-info"><h3>{name === 'ollama' ? 'Ollama' : 'Groq'} <span>{name === 'ollama' ? 'LOCAL' : 'CLOUD'}</span></h3><p>{provider.reason}</p>{provider.installed_models.length > 0 && <div className="models">{provider.installed_models.map(model => <code key={model}>{model}</code>)}</div>}</div><span className="pill warning">{healthError ? 'stale' : label(provider.status)}</span></div>) : <p className="empty">{healthError ? 'No current provider readings.' : 'Loading provider readings…'}</p>}
+        </section>
+        <section id="queue-diagnostic" className="panel"><div className="panel-heading"><div><h2>Queue diagnostic</h2><p>A real, non-LLM job adds 1 through 12. Each step is saved before the next begins.</p></div><span className="pill neutral">DEVELOPMENT ONLY</span></div>
+          <div className="diagnostic"><div><label className="field" htmlFor="token"><span>Local development token</span><input id="token" type="password" autoComplete="off" value={token} onChange={event => setToken(event.target.value)} placeholder="Paste operator_token from development.json"/></label><p className="hint">Kept in this tab’s memory. This is not company login.</p>
+            <div className="actions"><button disabled={busy || !health?.dev_jobs_enabled || token.length < 32 || (!!job && !terminal(job.state))} onClick={() => void run()}>Run diagnostic <span>↗</span></button><button className="secondary" disabled={busy || !idempotency.current || token.length < 32} onClick={() => void run(true)}>Repeat submission</button>{job && !terminal(job.state) && <button className="secondary" disabled={busy || job.cancel_requested} onClick={() => void cancel()}>Cancel</button>}</div>
+            {!health?.dev_jobs_enabled && <p className="hint">Enable local development mode and run the seed command to use this diagnostic.</p>}
+            <form onSubmit={resume} className="resume"><label className="field" htmlFor="job-id"><span>Resume viewing an existing job</span></label><div><input id="job-id" value={resumeId} onChange={event => setResumeId(event.target.value)} placeholder="Job ID"/><button className="secondary" disabled={busy || !resumeId.trim() || token.length < 32}>Open</button></div></form>
+            {jobError && <p role="alert" className="error-text">{jobError}</p>}
+          </div><div className="job-result">{job ? <><div className="job-top"><span className="pill neutral">{label(job.state)}</span><small>{streamState}</small></div><strong className="progress-value">{job.progress}<span> / {job.payload.steps} steps</span></strong><progress value={job.progress} max={job.payload.steps}/><p>Running sum: <b>{job.result?.sum ?? 0}</b> · Attempt {job.attempts} / {job.max_attempts}</p><code className="job-id">{job.id}</code><p className="hint">Keep this ID to reconnect after a page reload.</p></> : <div className="empty-result"><span>↗</span><h3>Ready when you are</h3><p>Run a diagnostic to inspect persisted progress and worker recovery.</p></div>}</div></div>
+          {events.length > 0 && <div className="event-list"><h3>Persisted events <small>Last event #{cursor.current}</small></h3><ol>{events.slice(-8).reverse().map(event => <li key={event.id}><code>#{event.id}</code><span>{label(event.kind)}</span><time>{new Date(event.created_at * 1000).toLocaleTimeString()}</time></li>)}</ol></div>}
+        </section>
+      </div>
+      <footer>PolicyGuard AI <span>Local records stay available when a provider is missing.</span></footer>
     </main>
   </div>
 }
 
-createRoot(document.getElementById('root')!).render(<React.StrictMode><Workspace diagnostics={<App/>}/></React.StrictMode>)
+createRoot(document.getElementById('root')!).render(<React.StrictMode><Workspace diagnostics={(onBack) => <App onBack={onBack}/>}/></React.StrictMode>)

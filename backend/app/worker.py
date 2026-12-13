@@ -2,9 +2,10 @@
 import argparse
 import signal
 import threading
+import time
 import uuid
 from .settings import load_settings
-from .db import make_engine, schema_ready
+from .db import at_risk_ready, make_engine, schema_ready
 from . import queue
 
 
@@ -25,7 +26,8 @@ def run_worker(settings,args):
     owner, stop = str(uuid.uuid4()), threading.Event()
     for sig in (signal.SIGINT, signal.SIGTERM):
         signal.signal(sig, lambda *_: stop.set())
-    print("PolicyGuard worker: source ingestion, local search and version-bound audits.", flush=True)
+    print("PolicyGuard worker: source ingestion, local search, audits and at-risk checks.", flush=True)
+    last_schedule_check = 0.0
     try:
         while not stop.is_set():
             if not queue.acquire_worker(engine, owner, settings.lease_seconds):
@@ -33,6 +35,14 @@ def run_worker(settings,args):
                     return
                 stop.wait(settings.poll_seconds)
                 continue
+            now_mono = time.monotonic()
+            if now_mono - last_schedule_check >= 30 and at_risk_ready(engine):
+                last_schedule_check = now_mono
+                try:
+                    from .at_risk.service import schedule_due
+                    schedule_due(engine)
+                except Exception:
+                    pass
             job = queue.claim(engine, owner, settings.lease_seconds)
             if not job:
                 if args.once:
@@ -40,6 +50,11 @@ def run_worker(settings,args):
                 stop.wait(settings.poll_seconds)
                 continue
             print(f"claimed {job.id}, attempt {job.attempts}", flush=True)
+            if job.kind == 'at_risk.run':
+                from .at_risk.service import run_job
+                run_job(engine, settings, owner, job.id)
+                if args.once: return
+                continue
             if job.kind == 'chat.answer':
                 from .chat import run_job
                 run_job(engine,settings,owner,job.id)

@@ -49,6 +49,8 @@ def create_app(settings=None):
     app.include_router(scenario_router)
     from .chat import router as chat_router
     app.include_router(chat_router)
+    from .at_risk.router import router as at_risk_router
+    app.include_router(at_risk_router)
     app.add_middleware(TrustedHostMiddleware, allowed_hosts=["localhost", "127.0.0.1", "[::1]", "testserver"])
 
     def error(code, message, status):

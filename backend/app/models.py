@@ -400,6 +400,70 @@ class ChatMessage(Record, Base):
     answer_metadata = Column(JSON,nullable=False,server_default='{}',default=dict)
 
 
+class AtRiskConfig(Record, Base):
+    """One editable configuration per organization for the At-Risk Students agent."""
+    __tablename__ = "ar_configs"
+    organization_id = Column(String(36), ForeignKey("organizations.id", ondelete="RESTRICT"), unique=True, nullable=False)
+    config = Column(JSON, nullable=False)
+    version = Column(Integer, nullable=False, default=1)
+    updated_by = ref("users", True)
+    updated_at = Column(Float, nullable=False, default=time.time)
+
+
+class AtRiskRun(Record, Base):
+    """One check of the portal: login, collect, classify, draft (and maybe send) per reason."""
+    __tablename__ = "ar_runs"
+    organization_id = ref("organizations")
+    job_id = ref("jobs")
+    requested_by = ref("users")
+    trigger = Column(String(20), nullable=False)
+    run_date = Column(String(10), nullable=False)
+    message = Column(Text, nullable=False, default="", server_default="")
+    state = Column(String(20), nullable=False, default="queued")
+    config_snapshot = Column(JSON, nullable=False)
+    counts = Column(JSON, nullable=False, default=dict)
+    issues = Column(JSON, nullable=False, default=list)
+    report = Column(Text, nullable=False, default="", server_default="")
+    report_delivery = Column(JSON, nullable=False, default=dict)
+    error = Column(String(100))
+    started_at = Column(Float)
+    finished_at = Column(Float)
+    __table_args__ = (CheckConstraint("trigger IN ('manual','message','schedule')", name="trigger"),
+                      CheckConstraint("state IN ('queued','running','completed','failed','cancelled')", name="state"))
+
+
+class AtRiskCase(Record, Base):
+    """One at-risk student for one reason in one run, with its email draft and delivery record."""
+    __tablename__ = "ar_cases"
+    organization_id = ref("organizations")
+    run_id = ref("ar_runs")
+    student_ref = Column(String(64), nullable=False)
+    student_name = Column(String(200), nullable=False)
+    student_email = Column(String(254), nullable=False, default="", server_default="")
+    reason = Column(String(20), nullable=False)
+    level = Column(String(10), nullable=False)
+    figures = Column(JSON, nullable=False, default=dict)
+    account_label = Column(String(100), nullable=False, default="", server_default="")
+    sender_email = Column(String(254), nullable=False, default="", server_default="")
+    subject = Column(String(200), nullable=False, default="", server_default="")
+    body = Column(Text, nullable=False, default="", server_default="")
+    draft_source = Column(String(20), nullable=False, default="none", server_default="none")
+    state = Column(String(20), nullable=False)
+    skip_reason = Column(String(60))
+    review_note = Column(Text, nullable=False, default="", server_default="")
+    edited = Column(Boolean, nullable=False, default=False, server_default="0")
+    reviewed_by = ref("users", True)
+    reviewed_at = Column(Float)
+    sent_at = Column(Float)
+    delivery = Column(JSON, nullable=False, default=dict)
+    updated_at = Column(Float, nullable=False, default=time.time)
+    __table_args__ = (UniqueConstraint("run_id", "student_ref", "reason"),
+                      CheckConstraint("reason IN ('behaviour','attendance','cgpa')", name="reason"),
+                      CheckConstraint("level IN ('high','medium','low')", name="level"),
+                      CheckConstraint("state IN ('pending_review','approved','sending','sent','failed','rejected','skipped')", name="state"),
+                      Index("ix_ar_case_student", "organization_id", "student_ref", "reason"))
+
+
 class CacheEntry(Record, Base):
     __tablename__ = "cache_entries"
     contract_id = ref("contracts")

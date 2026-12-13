@@ -37,6 +37,12 @@ def emit(session, job, kind, data=None):
 
 def audit_terminal(session, job, state, reason):
     """Keep audit/version ledgers consistent when no worker owns a stopped job."""
+    if job.kind == 'at_risk.run':
+        from .models import AtRiskRun
+        run = session.get(AtRiskRun, job.payload['run_id'])
+        if run and run.state not in {'completed', 'failed', 'cancelled'}:
+            run.state, run.error, run.finished_at = state, reason, time.time()
+        return
     if job.kind=='revision.draft':
         from .models import RevisionDraft,ContractVersion
         revision=session.get(RevisionDraft,job.payload['revision_id'])
@@ -159,6 +165,7 @@ def claim(engine, owner, seconds):
         if not job:
             return None
         supported = (job.kind == "demo.counter" and job.scope_key == DEV_SCOPE) or (
+            job.kind == "at_risk.run" and job.owner_user_id and job.scope_key.startswith("at-risk:")) or (
             job.kind in {"document.ingest","source.search","audit.run","revision.draft","chat.answer"} and job.contract_id and job.owner_user_id and job.scope_key != DEV_SCOPE)
         if not supported:
             job.state, job.last_error = "failed", "handler_not_implemented"

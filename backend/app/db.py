@@ -2,7 +2,9 @@ from contextlib import contextmanager
 from sqlalchemy import create_engine, event
 from sqlalchemy.orm import Session
 
-REVISION = "0007_policy_impact"
+REVISION = "0008_at_risk_students"
+# Earlier heads stay readable so existing workflows keep running before the optional upgrade.
+COMPATIBLE = {REVISION, "0007_policy_impact", "0006_chat"}
 
 
 def make_engine(settings):
@@ -21,8 +23,16 @@ def make_engine(settings):
 def schema_ready(engine):
     try:
         with engine.connect() as connection:
-            # The new table is optional for every pre-existing workflow.
-            return connection.exec_driver_sql("SELECT version_num FROM alembic_version").scalar() in {REVISION, "0006_chat"}
+            # The new tables are optional for every pre-existing workflow.
+            return connection.exec_driver_sql("SELECT version_num FROM alembic_version").scalar() in COMPATIBLE
+    except Exception:
+        return False
+
+
+def at_risk_ready(engine):
+    try:
+        with engine.connect() as connection:
+            return connection.exec_driver_sql("SELECT version_num FROM alembic_version").scalar() == "0008_at_risk_students"
     except Exception:
         return False
 

@@ -43,6 +43,7 @@ aside { background: #14372f; overflow-y: auto; }
   box-sizing: border-box; border: 1.5px solid currentColor; border-radius: 3px;
 }
 .nav-button[data-nav=contracts]::before { border-top-width: 4px; }
+.nav-button[data-nav=at_risk]::before { border-radius: 3px; border-left-width: 4px; }
 .nav-button[data-nav=company]::before { border-inline-width: 3px; }
 .nav-button[data-nav=people]::before { border-radius: 50% 50% 35% 35%; }
 .nav-button[data-nav=access]::before { transform: rotate(45deg) scale(.78); }

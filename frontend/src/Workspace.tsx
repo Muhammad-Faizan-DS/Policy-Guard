@@ -5,6 +5,7 @@ import Sources from './Sources'
 import Audits from './Audits'
 import Reviews from './Reviews'
 import Chat from './Chat'
+import AtRiskStudents from './AtRiskStudents'
 import PresentationLogins, {initialPresentationLogins} from './PresentationLogins'
 
 const friendly = (value: string) => value.replaceAll('_', ' ')
@@ -74,12 +75,12 @@ function SignedWorkspace({initialMe, onStatus, onLogout}: {initialMe: Me; onStat
   }, [me.memberships])
   const org = me.memberships.find(m => m.organization.id === orgId)
   return <div className="app business-app"><aside><a className="brand" href="#contracts" onClick={e => {e.preventDefault(); setPage('contracts')}}><span className="mark" aria-hidden="true">P</span><span>PolicyGuard</span></a>
-    <p className="nav-label">WORKSPACE</p>{[['contracts','Contracts'],['company','Company profile'],['people','People & offices'],['access','Account access']].map(([id,label]) => <button key={id} data-nav={id} aria-current={page === id ? 'page' : undefined} className={'nav nav-button '+(page === id ? 'active' : '')} onClick={() => {setPage(id); setProfileId('')}}>{label}</button>)}
+    <p className="nav-label">WORKSPACE</p>{[['contracts','Contracts'],['at_risk','At-risk students'],['company','Company profile'],['people','People & offices'],['access','Account access']].map(([id,label]) => <button key={id} data-nav={id} aria-current={page === id ? 'page' : undefined} className={'nav nav-button '+(page === id ? 'active' : '')} onClick={() => {setPage(id); setProfileId('')}}>{label}</button>)}
     <button className="nav nav-button" data-nav="status" onClick={onStatus}>Service status</button><div className="sidebar-foot"><strong>{me.user.display_name}</strong><p>{me.user.email}</p><button className="text-button light" onClick={() => void action.run(onLogout)} disabled={action.busy}>Sign out</button></div></aside>
     <main><header><span>Workspace / <strong>{friendly(page)}</strong></span><span className="workspace-location">Local workspace</span></header>{action.feedback}
-      <section className="intro"><div><h1>{profileId ? 'Partner company' : page === 'contracts' ? 'Your contracts' : page === 'company' ? 'Company profile' : page === 'people' ? 'People & offices' : 'Account access'}</h1></div></section>
+      <section className="intro"><div><h1>{profileId ? 'Partner company' : page === 'contracts' ? 'Your contracts' : page === 'at_risk' ? 'At-risk students' : page === 'company' ? 'Company profile' : page === 'people' ? 'People & offices' : 'Account access'}</h1></div></section>
       {page !== 'contracts' && !profileId && <label className="org-picker">Organization<select value={orgId} onChange={e => setOrgId(e.target.value)}>{me.memberships.map(m => <option key={m.organization.id} value={m.organization.id}>{m.organization.name} · {friendly(m.role)}</option>)}</select></label>}
-      <div key={revision}>{profileId ? <><button className="secondary" onClick={() => setProfileId('')}>← Back to contracts</button><ProfilePage key={profileId} id={profileId} mode="company"/></> : page === 'contracts' ? <Contracts me={me} onProfile={setProfileId}/> : !org ? <p className="notice">No active organization membership. Ask your organization administrator to restore access.</p> : page === 'access' ? <AccessPage key={orgId} org={org.organization} admin={org.role === 'org_admin'}/> : <ProfilePage key={orgId + page} id={orgId} mode={page}/>}</div>
+      <div key={revision}>{profileId ? <><button className="secondary" onClick={() => setProfileId('')}>← Back to contracts</button><ProfilePage key={profileId} id={profileId} mode="company"/></> : page === 'contracts' ? <Contracts me={me} onProfile={setProfileId}/> : !org ? <p className="notice">No active organization membership. Ask your organization administrator to restore access.</p> : page === 'at_risk' ? <AtRiskStudents key={orgId} org={org.organization}/> : page === 'access' ? <AccessPage key={orgId} org={org.organization} admin={org.role === 'org_admin'}/> : <ProfilePage key={orgId + page} id={orgId} mode={page}/>}</div>
       <footer>PolicyGuard AI <span>Evidence review is not government verification. Approval records are not electronic signatures.</span></footer></main></div>
 }
 

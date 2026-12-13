@@ -25,7 +25,7 @@ export default function PresentationLogins({logins,onLoad,onUse}:{
   logins:DemoLogin[]; onLoad:(value:DemoLogin[])=>void; onUse:(value:DemoLogin)=>void
 }) {
   const [message,setMessage]=useState('')
-  if(!localPresentation) return null
+  if(!logins.length && !localPresentation) return null
 
   async function openFile(file:File) {
     try {

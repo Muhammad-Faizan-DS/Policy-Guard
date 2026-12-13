@@ -8,12 +8,12 @@ from fastapi import APIRouter, Query, Request
 from pydantic import BaseModel, ConfigDict, Field
 from sqlalchemy import select
 
-from .. import security as sec
+from .. import queue, security as sec
 from ..db import at_risk_ready
 from ..models import AtRiskCase, AtRiskConfig, AtRiskRun
 from ..queue import QueueError
 from .config import AtRiskConfigData, secret_status
-from .service import (REVIEWER_ROLES, case_view, enqueue, latest_run_id, load_config, role, run_view, send_case)
+from .service import (REVIEWER_ROLES, case_view, enqueue, latest_run_id, load_config, role, run_job, run_view, send_case)
 
 router = APIRouter(prefix="/api/v1/organizations/{organization_id}/at-risk", tags=["at-risk"])
 
@@ -114,6 +114,21 @@ def list_runs(organization_id: UUID, request: Request, limit: int = Query(defaul
         return [run_view(session, r) for r in rows]
 
 
+def drain_inline(engine, settings):
+    owner = f"inline-{uuid4()}"
+    if not queue.acquire_worker(engine, owner, settings.lease_seconds):
+        return
+    try:
+        while True:
+            job = queue.claim(engine, owner, settings.lease_seconds)
+            if not job:
+                break
+            if job.kind == "at_risk.run":
+                run_job(engine, settings, owner, job.id)
+    finally:
+        queue.release_worker(engine, owner)
+
+
 @router.post("/runs", status_code=201)
 def create_run(organization_id: UUID, data: RunCreate, request: Request):
     _require_ready(request)
@@ -122,7 +137,13 @@ def create_run(organization_id: UUID, data: RunCreate, request: Request):
     with sec.access(request, write=True) as (session, user, _):
         sec.member(session, user.id, org_id, admin=True)
         run, _ = enqueue(session, org_id, user.id, data.trigger, data.message, key, date.today().isoformat())
-        return run_view(session, run, detail=True)
+        run_id = run.id
+        initial = run_view(session, run, detail=True)
+    if request.app.state.settings.inline_worker:
+        drain_inline(request.app.state.engine, request.app.state.settings)
+        with sec.access(request) as (session, _, _):
+            return run_view(session, session.get(AtRiskRun, run_id), detail=True)
+    return initial
 
 
 @router.get("/runs/{run_id}")

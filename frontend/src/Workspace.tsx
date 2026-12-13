@@ -7,7 +7,7 @@ import Reviews from './Reviews'
 import Chat from './Chat'
 import AtRiskStudents from './AtRiskStudents'
 import DashboardOverview from './DashboardOverview'
-import PresentationLogins, {initialPresentationLogins} from './PresentationLogins'
+import PresentationLogins, {DemoLogin, initialPresentationLogins} from './PresentationLogins'
 
 const friendly = (value: string) => value.replaceAll('_', ' ')
 const errorText = (error: unknown) => error instanceof Error ? error.message : 'Request failed.'
@@ -40,6 +40,11 @@ export default function Workspace({diagnostics}: {diagnostics: React.ReactNode |
     call<Me>('/auth/me', 'GET', undefined, controller.signal).then(next => {setCsrf(next.csrf_token); setMe(next); setError('')})
       .catch(e => {if (!controller.signal.aborted && !(e instanceof WorkspaceError && e.status === 401)) setError(errorText(e))})
       .finally(() => {if (!controller.signal.aborted) setLoading(false)})
+    if (!demoLogins.length) {
+      void call<DemoLogin[]>('/auth/demo-logins', 'GET', undefined, controller.signal)
+        .then(rows => {if (!controller.signal.aborted && rows.length) setDemoLogins(rows)})
+        .catch(() => undefined)
+    }
     return () => {controller.abort(); window.removeEventListener('pg-session-expired', expire)}
   }, [])
   if (status) return typeof diagnostics === 'function' ? <>{diagnostics(() => setStatus(false))}</> : <><button className="back-workspace" onClick={() => setStatus(false)}>← Return to workspace</button>{diagnostics}</>

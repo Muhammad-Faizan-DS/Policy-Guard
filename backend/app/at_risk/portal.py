@@ -9,10 +9,10 @@ from datetime import date, timedelta
 import json
 from pathlib import Path
 
-from ..settings import ROOT
+from ..settings import students_fixture_path
 from .config import Account, AtRiskConfigData, read_secret, secret_name
 
-FIXTURE = ROOT / "data" / "at_risk_fixture" / "students.json"
+FIXTURE = students_fixture_path()
 
 
 class PortalError(Exception):

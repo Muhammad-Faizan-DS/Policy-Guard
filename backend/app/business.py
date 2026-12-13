@@ -1,6 +1,7 @@
 """Authenticated company and individual-contract workspaces."""
 from collections import deque
 import hmac
+import json
 import secrets
 import threading
 import time
@@ -122,6 +123,20 @@ def login(data: Login, request: Request, response: Response):
     response.set_cookie(sec.COOKIE, token, httponly=True, secure=request.app.state.settings.secure_cookie,
         samesite="strict", max_age=request.app.state.settings.session_hours * 3600, path="/api")
     return result
+
+
+@router.get("/auth/demo-logins")
+def demo_logins(request: Request):
+    sec.check_origin(request)
+    settings = request.app.state.settings
+    if not (settings.dev_mode and settings.allow_same_origin):
+        return []
+    path = settings.data_dir / "development.json"
+    if not path.is_file():
+        return []
+    users = json.loads(path.read_text(encoding="utf-8")).get("users", {})
+    labels = [("Demo Cedar School", "demo-school@example.test"), ("Demo Blue Bus", "demo-transport@example.test")]
+    return [{"name": name, "email": email, "password": users[email]} for name, email in labels if users.get(email)]
 
 
 @router.get("/auth/me")

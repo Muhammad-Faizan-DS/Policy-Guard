@@ -16,7 +16,7 @@ from .models import (Job,ChatThread,ChatMessage,CacheEntry,Membership,Assignment
     Contract,Organization,ModelRun,SourceChunk,ProfileVersion,User,Approval,ApprovalRequest)
 from .reviews import readiness,shared_snapshot,approval_view,eligible_approver
 from .schemas import JobView
-from .settings import ROOT
+from .settings import models_yaml_path
 
 router=APIRouter(prefix='/api/v1')
 PROMPT='chat-v1'
@@ -114,7 +114,7 @@ def validate_saved(session,user_id,version,result,documents):
 
 
 def cache_key(session,version,fingerprint,question):
-    config=yaml.safe_load((ROOT/'config/models.yaml').read_text(encoding='utf-8'))
+    config=yaml.safe_load(models_yaml_path().read_text(encoding='utf-8'))
     review=readiness(session,version)
     profile_rows,_=profiles(session,version)
     return sec.digest(json.dumps([PROMPT,version.id,version.state,fingerprint,question.strip(),

@@ -5,7 +5,23 @@ import json
 from dotenv import dotenv_values
 from pydantic import BaseModel, ConfigDict, Field, SecretStr, ValidationError, field_validator
 
+BACKEND_DIR = Path(__file__).resolve().parents[1]
 ROOT = Path(__file__).resolve().parents[2]
+
+
+def models_yaml_path() -> Path:
+    primary = ROOT / "config/models.yaml"
+    return primary if primary.is_file() else BACKEND_DIR / "bundled/models.yaml"
+
+
+def alembic_ini_path() -> Path:
+    primary = ROOT / "backend/alembic.ini"
+    return primary if primary.is_file() else BACKEND_DIR / "alembic.ini"
+
+
+def students_fixture_path() -> Path:
+    primary = ROOT / "data/at_risk_fixture/students.json"
+    return primary if primary.is_file() else BACKEND_DIR / "bundled/students.json"
 
 
 class Settings(BaseModel):
@@ -26,6 +42,8 @@ class Settings(BaseModel):
     source_max_pages: int = Field(default=30, ge=1, le=30)
     source_max_chars: int = Field(default=50000, ge=100, le=50000)
     allowed_origins: tuple[str, ...] = ("http://127.0.0.1:5173", "http://localhost:5173", "http://127.0.0.1:4173", "http://localhost:4173", "http://127.0.0.1:8765", "http://localhost:8765")
+    allow_same_origin: bool = False
+    inline_worker: bool = False
 
     @field_validator("data_dir")
     @classmethod

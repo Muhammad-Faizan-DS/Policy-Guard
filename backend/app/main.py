@@ -3,6 +3,7 @@ import asyncio
 import hmac
 import json
 import time
+from urllib.parse import urlsplit
 from contextlib import asynccontextmanager
 from typing import Annotated
 from uuid import UUID
@@ -51,7 +52,8 @@ def create_app(settings=None):
     app.include_router(chat_router)
     from .at_risk.router import router as at_risk_router
     app.include_router(at_risk_router)
-    app.add_middleware(TrustedHostMiddleware, allowed_hosts=["localhost", "127.0.0.1", "[::1]", "testserver"])
+    hosts = ["*"] if settings.allow_same_origin else ["localhost", "127.0.0.1", "[::1]", "testserver"]
+    app.add_middleware(TrustedHostMiddleware, allowed_hosts=hosts)
 
     def error(code, message, status):
         return JSONResponse({"error": {"code": code, "message": message}}, status_code=status)
@@ -77,7 +79,8 @@ def create_app(settings=None):
             raise queue.QueueError("development_jobs_disabled", 403)
         origin = request.headers.get("origin")
         if origin and origin not in settings.allowed_origins:
-            raise queue.QueueError("origin_denied", 403)
+            if not (settings.allow_same_origin and urlsplit(origin).netloc == request.headers.get("host")):
+                raise queue.QueueError("origin_denied", 403)
         if not hmac.compare_digest(x_development_token.encode(), settings.operator_token().encode()):
             raise queue.QueueError("development_token_required", 401)
         if not schema_ready(engine):

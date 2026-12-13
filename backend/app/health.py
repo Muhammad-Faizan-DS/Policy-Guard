@@ -6,20 +6,22 @@ from sqlalchemy.orm import Session
 from .db import schema_ready
 from .models import WorkerLease
 from .schemas import Readiness, ProviderState
-from .settings import ROOT
+from .settings import models_yaml_path
 
 
-def database_status(engine):
+def database_status(engine, inline_worker=False):
     if not schema_ready(engine):
         return "migration_required", "unknown"
+    if inline_worker:
+        return "ready", "online"
     with Session(engine) as session:
         lease = session.get(WorkerLease, "primary")
         return "ready", "online" if lease and lease.expires_at > time.time() else "offline"
 
 
 async def readiness(settings, engine):
-    database, worker = await asyncio.to_thread(database_status, engine)
-    mappings = yaml.safe_load((ROOT / "config/models.yaml").read_text(encoding="utf-8"))
+    database, worker = await asyncio.to_thread(database_status, engine, settings.inline_worker)
+    mappings = yaml.safe_load(models_yaml_path().read_text(encoding="utf-8"))
     mode = "offline" if settings.offline else "hybrid"
     expected = {role[mode]["model"] for role in mappings["roles"].values() if role[mode]["provider"] == "ollama"}
     try:

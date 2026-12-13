@@ -9,7 +9,7 @@ from . import queue,security as sec
 from .db import write_transaction
 from .models import ModelRun,ProviderQuota,Organization,ContractParty,Contract,User,Job
 from .model_adapters import Adapters,Target,ProviderError,reset_seconds
-from .settings import ROOT
+from .settings import models_yaml_path
 from .audit_output import validated,Assessment,WindowAssessment,RevisionOutput,ChatOutput
 
 VALIDATION_HINTS={
@@ -82,7 +82,7 @@ class ModelRouter:
     def __init__(self,engine,settings,owner,job_id,adapters=None):
         self.engine,self.settings,self.owner,self.job_id=engine,settings,owner,job_id
         self.adapters=adapters or Adapters(settings)
-        self.config=yaml.safe_load((ROOT/'config/models.yaml').read_text(encoding='utf-8'))
+        self.config=yaml.safe_load(models_yaml_path().read_text(encoding='utf-8'))
 
     def access(self,session):
         from .ingestion import fenced

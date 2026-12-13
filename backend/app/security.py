@@ -4,6 +4,7 @@ import hashlib
 import hmac
 import secrets
 import time
+from urllib.parse import urlsplit
 from sqlalchemy import select, and_, or_
 from sqlalchemy.orm import Session
 from .db import write_transaction, schema_ready
@@ -40,8 +41,12 @@ def csrf_for(token):
 
 def check_origin(request):
     origin = request.headers.get("origin")
-    if (origin and origin not in request.app.state.settings.allowed_origins) or request.headers.get("sec-fetch-site") == "cross-site":
+    if request.headers.get("sec-fetch-site") == "cross-site":
         raise QueueError("origin_denied", 403)
+    if origin and origin not in request.app.state.settings.allowed_origins:
+        same_host = request.app.state.settings.allow_same_origin and urlsplit(origin).netloc == request.headers.get("host")
+        if not same_host:
+            raise QueueError("origin_denied", 403)
 
 
 @contextmanager

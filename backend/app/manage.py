@@ -7,13 +7,13 @@ import secrets
 from alembic import command
 from alembic.config import Config
 from sqlalchemy import select
-from .settings import ROOT, load_settings
+from .settings import alembic_ini_path, load_settings
 from .db import make_engine, schema_ready, write_transaction
 from .models import User, Organization, Membership, ProfileVersion, Office, Contract, ContractParty
 
 
 def migrate(engine):
-    config = Config(str(ROOT / "backend/alembic.ini"))
+    config = Config(str(alembic_ini_path()))
     config.attributes["engine"] = engine
     command.upgrade(config, "head")
 

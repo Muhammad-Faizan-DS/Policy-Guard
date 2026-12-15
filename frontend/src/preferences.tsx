@@ -9,6 +9,17 @@ import {
   type Write,
 } from "./types";
 import { ReasonLabel } from "./students";
+const weekdays = [
+  "Monday",
+  "Tuesday",
+  "Wednesday",
+  "Thursday",
+  "Friday",
+  "Saturday",
+  "Sunday",
+];
+const levels = ["High", "Medium", "Low"] as const;
+
 export function SettingsPage({
   hosted,
   config,
@@ -23,15 +34,33 @@ export function SettingsPage({
   const [settings, setConfig] = useState(config);
   const edit = (changes: Partial<Config>) =>
     setConfig({ ...settings, ...changes });
+  const mode = settings.automatic ? settings.trigger : "review";
+  const scheduled = mode === "weekly" || mode === "threshold";
+  const explanation = {
+    review:
+      "Each draft needs your approval. You can approve several drafts together from Draft review.",
+    new: "Send new cases on any check. Drafts already waiting for review stay pending.",
+    weekly:
+      "On " +
+      weekdays[settings.weekday] +
+      "’s scheduled check, send all eligible at-risk cases. Manual checks only prepare drafts.",
+    threshold:
+      "On each scheduled or manual check, send cases that reach the selected level or higher. Other cases stay in review.",
+  }[mode];
   return (
     <form
       onSubmit={async (e) => {
         e.preventDefault();
         if (
           settings.automatic &&
-          !config.automatic &&
+          JSON.stringify(settings) !== JSON.stringify(config) &&
           !confirm(
-            "Automatically send new drafts to the demo mailbox on future checks? Existing drafts still need review.",
+            explanation +
+              "\n\n" +
+              (scheduled
+                ? "Matching unedited pending drafts are included. "
+                : "") +
+              "Only the demo mailbox receives messages. Save these automatic delivery settings?",
           )
         )
           return;
@@ -40,14 +69,101 @@ export function SettingsPage({
     >
       <section className="panel block">
         <h2>Delivery & schedule</h2>
-        <label className="checkbox">
-          <input
-            type="checkbox"
-            checked={settings.automatic}
-            onChange={(e) => edit({ automatic: e.target.checked })}
-          />
-          Automatically send new drafts to the demo mailbox
-        </label>
+        <div className="delivery">
+          <label>
+            Delivery mode
+            <select
+              value={mode}
+              onChange={(e) => {
+                const next = e.target.value as typeof mode;
+                if (next === "review") edit({ automatic: false });
+                else
+                  edit({
+                    automatic: true,
+                    trigger: next,
+                    schedule:
+                      next === "new"
+                        ? settings.schedule
+                        : settings.schedule || "08:00",
+                  });
+              }}
+            >
+              <option value="review">Review before sending</option>
+              <option value="weekly">Send weekly</option>
+              <option value="threshold">
+                Send when a risk level is reached
+              </option>
+              <option value="new">Send new cases on every check</option>
+            </select>
+          </label>
+          {mode === "weekly" && (
+            <label>
+              Send day (UTC)
+              <select
+                value={settings.weekday}
+                onChange={(e) => edit({ weekday: Number(e.target.value) })}
+              >
+                {weekdays.map((day, i) => (
+                  <option key={day} value={i}>
+                    {day}
+                  </option>
+                ))}
+              </select>
+            </label>
+          )}
+        </div>
+        <p>{explanation}</p>
+        {mode === "threshold" && (
+          <div className="fields">
+            {reasons.map((reason) => {
+              const rule = settings.rules[reason];
+              return (
+                <label key={reason}>
+                  {reason} trigger
+                  <select
+                    value={settings.minimums[reason]}
+                    onChange={(e) =>
+                      edit({
+                        minimums: {
+                          ...settings.minimums,
+                          [reason]: e.target.value,
+                        },
+                      })
+                    }
+                  >
+                    <option value="Off">Review only</option>
+                    {levels.map((level) => {
+                      const value =
+                        level === "High"
+                          ? rule.high
+                          : level === "Medium"
+                            ? rule.medium
+                            : rule.limit;
+                      const condition =
+                        reason === "Behaviour"
+                          ? value + "+ incidents"
+                          : "below " +
+                            value +
+                            (reason === "Attendance" ? "%" : "");
+                      return (
+                        <option key={level} value={level}>
+                          {level} · {condition}
+                        </option>
+                      );
+                    })}
+                  </select>
+                </label>
+              );
+            })}
+          </div>
+        )}
+        {scheduled && (
+          <p className="delivery-note">
+            Includes matching unedited drafts. Saved edits still require
+            approval. The repeat window applies to sent and rejected emails,
+            even on the scheduled day.
+          </p>
+        )}
         <div className="fields">
           <label>
             Repeat window (days)
@@ -67,15 +183,16 @@ export function SettingsPage({
                 value={settings.schedule}
                 onChange={(e) => edit({ schedule: e.target.value })}
               >
-                <option value="">Off</option>
+                {!scheduled && <option value="">Off</option>}
                 <option value="08:00">08:00 UTC daily</option>
               </select>
             </label>
           ) : (
             <label>
-              Daily check (UTC, blank for off)
+              Daily check {scheduled ? "(UTC)" : "(UTC, blank for off)"}
               <input
                 type="time"
+                required={scheduled}
                 value={settings.schedule}
                 onChange={(e) => edit({ schedule: e.target.value })}
               />

@@ -19,8 +19,8 @@ import {
   FlaskConical,
   LoaderCircle,
 } from "lucide-react";
-import { date, type Config, type State, type Row } from "./types";
-import { Table, Review } from "./students";
+import { date, type Payload, type State, type Row } from "./types";
+import { Table, Review, BatchReview } from "./students";
 import { SettingsPage, Reports } from "./preferences";
 import "@fontsource-variable/inter/index.css";
 import "./style.css";
@@ -38,15 +38,13 @@ function App() {
   const [data, setData] = useState<State>(),
     [page, setPage] = useState(0),
     [menu, setMenu] = useState(false),
+    [batch, setBatch] = useState<Row[]>(),
     [row, setRow] = useState<Row>(),
     [error, setError] = useState(""),
     [notice, setNotice] = useState(""),
     [saving, setSaving] = useState(false);
   const seq = useRef(0);
-  async function request(
-    path = "/state",
-    body?: Config | { action: string; body: string; original: string },
-  ) {
+  async function request(path = "/state", body?: Payload) {
     const id = ++seq.current,
       mutate = path != "/state";
     if (mutate) {
@@ -72,15 +70,17 @@ function App() {
       if (id === seq.current) setData(result);
       if (mutate && path != "/run")
         setNotice(
-          path === "/settings"
-            ? "Settings saved"
-            : (
-                {
-                  approve: "Email sent to the demo mailbox",
-                  reject: "Draft rejected",
-                  save: "Draft saved",
-                } as Record<string, string>
-              )[(body as { action: string }).action],
+          body && "drafts" in body
+            ? body.drafts.length + " emails sent to the demo mailbox"
+            : path === "/settings"
+              ? "Settings saved"
+              : (
+                  {
+                    approve: "Email sent to the demo mailbox",
+                    reject: "Draft rejected",
+                    save: "Draft saved",
+                  } as Record<string, string>
+                )[(body as { action: string }).action],
         );
       return true;
     } catch (err) {
@@ -148,7 +148,7 @@ function App() {
         <div className="bottom">
           <Campus />
           <div className="profile">
-            <div className="avatar">setMenu</div>
+            <div className="avatar">M</div>
             <div>
               Madam<small>Class advisor</small>
             </div>
@@ -176,7 +176,13 @@ function App() {
           </span>
           <button className="mode" onClick={() => go(4)}>
             <ShieldCheck size={17} />
-            {data.settings.automatic ? "Auto-send" : "Review mode"}
+            {data.settings.automatic
+              ? {
+                  weekly: "Weekly send",
+                  threshold: "Risk triggers",
+                  new: "Auto-send",
+                }[data.settings.trigger]
+              : "Review mode"}
             <ChevronDown size={14} />
           </button>
         </header>
@@ -262,6 +268,11 @@ function App() {
                 page === 0 ? data.rows : page === 1 ? pending : data.history
               }
               page={page}
+              locked={locked}
+              preview={(selection) => {
+                setError("");
+                setBatch(selection);
+              }}
               open={(r) => {
                 setError("");
                 setRow(r);
@@ -285,6 +296,18 @@ function App() {
           )}
         </article>
       </main>
+      {batch && (
+        <BatchReview
+          rows={batch}
+          write={request}
+          locked={locked}
+          error={error}
+          close={() => {
+            setBatch(undefined);
+            setError("");
+          }}
+        />
+      )}
       {row && (
         <Review
           r={row}
@@ -297,7 +320,7 @@ function App() {
           locked={locked}
         />
       )}
-      {(notice || error) && !row && (
+      {(notice || error) && !row && !batch && (
         <button
           className={"toast " + (error ? "error" : "")}
           role="status"

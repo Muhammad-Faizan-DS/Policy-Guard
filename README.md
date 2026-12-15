@@ -44,8 +44,23 @@ For a linked project, use `vercel build --prod` to check the build without publi
 2. **Draft review** lists the latest check's pending messages. Edit and save, approve and send, or reject. The recipient and sender come from the test record and reason. Check your edits for accuracy and privacy. The app checks for other students' full names, IDs and emails, but cannot verify every free-text edit.
 3. **Sent history** is the local delivery record. Run another check. The same student and reason are skipped for seven days after sending or rejection. Only the latest check accepts decisions. Saved edits carry forward when the record and rule still match.
 4. **Reports** is Madam's local inbox. Each check has a report updated as decisions arrive. Student counts are distinct, case counts include multiple reasons, and skipped counts include invalid records, repeat suppressions and rejections. Failed checks have an explanation.
-5. **Settings** lets you change rules, sender accounts, action templates, review mode, schedule and repeat window. All accounts must end in `@example.test`. Auto-send applies to new cases in the sandbox. Existing pending drafts still need a human decision.
+5. **Settings** lets you change rules, sender accounts, action templates, review mode, schedule and repeat window. All accounts must end in `@example.test`. Review mode is the default. Automatic delivery is optional and stays in the demo mailbox.
 6. Under **Local drafting & demo tests**, simulate a login failure, read failure or missing attendance. Save settings, run a check and inspect Reports. Select None and rerun to restore normal operation.
+
+## Send several drafts or automate delivery
+
+In **At-risk students** or **Draft review**, choose **Send all** to preview every pending draft across all pages. Searching or filtering changes the button to **Send filtered**. Expand a name to read its email, check the draft and student counts, then confirm **Approve & send**. Each recipient gets a separate message per reason. Already sent, rejected and skipped cases are excluded. If a draft changes during review, the entire batch is cancelled. Refresh and review again.
+
+Under **Settings → Delivery mode**, select one option, save settings and confirm before enabling automatic delivery.
+
+| Mode | When a message is eligible |
+| --- | --- |
+| Review before sending | An advisor approves a draft or confirms a batch. |
+| Send weekly | The scheduled check on the chosen UTC weekday finds an outstanding risk. Manual checks and other days only prepare drafts. |
+| Send when a risk level is reached | A manual or scheduled check finds a risk meeting the minimum for that reason. Medium includes High. Select Review only to exclude a reason. The numeric rules below the controls define these levels. |
+| Send new cases on every check | A new case appears without a pending draft. Existing drafts stay in review. |
+
+Weekly and risk-based delivery include matching unedited pending drafts. Saved edits still need approval. Both modes require a daily check time and use 08:00 UTC on Vercel. The app checks risk when it reads the roster, so changes between checks wait for the next run. A continuing risk may qualify again after the repeat window. The default seven-day window is 168 hours from the last send or rejection. An early weekly run inside that window skips that case. Simulated login or read failures stop outreach. A validation or model warning holds the run for review.
 
 ## Provisional examples
 

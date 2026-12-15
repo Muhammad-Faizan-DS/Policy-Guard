@@ -12,6 +12,9 @@ export type Config = {
   reviewer: string;
   schedule: string;
   automatic: boolean;
+  trigger: "new" | "weekly" | "threshold";
+  weekday: number;
+  minimums: Record<Reason, "High" | "Medium" | "Low" | "Off">;
   simulate: string;
   ollama: boolean;
   model: string;
@@ -53,10 +56,11 @@ export type State = {
   history: Row[];
   reports: Report[];
 };
-export type Write = (
-  url: string,
-  body?: Config | { action: string; body: string; original: string },
-) => Promise<boolean>;
+export type Payload =
+  | Config
+  | { action: string; body: string; original: string }
+  | { drafts: { id: number; original: string }[] };
+export type Write = (url: string, body?: Payload) => Promise<boolean>;
 export function date(time: number) {
   const d = new Date(time * 1000);
   return (

@@ -90,3 +90,26 @@ def test_postgres_workflow(hosted, monkeypatch):
     last = hosted.get("/api/state", auth=auth).json()
     assert last["reports"][0]["source"] == "Scheduled"
     assert len(last["reports"]) == 3
+    selected = [
+        {"id": r["id"], "original": r["body"]}
+        for r in last["rows"]
+        if r["reason"] == "CGPA"
+    ]
+
+    def send_batch(_):
+        return hosted.post(
+            "/api/approve-batch", auth=auth, headers=headers, json={"drafts": selected}
+        ).status_code
+
+    with ThreadPoolExecutor(2) as pool:
+        assert sorted(pool.map(send_batch, range(2))) == [200, 409]
+    settings.update(automatic=True, trigger="threshold")
+    hosted.put(
+        "/api/settings", auth=auth, headers=headers, json=settings
+    ).raise_for_status()
+    result = (
+        hosted.post("/api/run", auth=auth, headers=headers).raise_for_status().json()
+    )
+    assert len(result["history"]) == 6
+    assert result["reports"][0]["sent"] == 1
+    assert result["reports"][0]["skipped"] == 5

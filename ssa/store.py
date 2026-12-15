@@ -8,6 +8,7 @@ import httpx
 from .database import database, hosted
 from .outreach import (
     DEFAULT,
+    LEVELS,
     REASONS,
     DemoPortal,
     PortalError,
@@ -42,6 +43,8 @@ def init():
           level TEXT, figure TEXT, sender TEXT, body TEXT, status TEXT, updated INTEGER,
           rule TEXT, UNIQUE(job,sid,reason));
         CREATE INDEX IF NOT EXISTS recent ON emails(sid,reason,status,updated);
+        CREATE TABLE IF NOT EXISTS review_holds(
+          sid TEXT, reason TEXT, PRIMARY KEY(sid,reason));
         CREATE TABLE IF NOT EXISTS reports(job INTEGER PRIMARY KEY, recipient TEXT, body TEXT, updated INTEGER);
         """
         for statement in ddl.strip().rstrip(";").split(";"):
@@ -119,7 +122,28 @@ def deliver(db, row, config):
         raise ValueError("Draft is no longer pending.")
 
 
+def eligible(config, run, reason, level, pending):
+    if not config.automatic:
+        return False
+    if config.trigger == "weekly":
+        return (
+            run["source"] == "Scheduled"
+            and datetime.fromisoformat(run["day"]).weekday() == config.weekday
+        )
+    if config.trigger == "threshold":
+        minimum = config.minimums[reason]
+        return minimum != "Off" and LEVELS.index(level) <= LEVELS.index(minimum)
+    # Preserve the original automatic mode for existing configurations.
+    return not pending
+
+
 def process(db, job, config, portal):
+    run = db.execute("SELECT source,day FROM jobs WHERE id=?", (job,)).fetchone()
+    holds = {
+        (r["sid"], r["reason"])
+        for r in db.execute("SELECT sid,reason FROM review_holds")
+    }
+    automatic_ids = []
     problems = []
     invalid = 0
     blocked = 0
@@ -151,6 +175,7 @@ def process(db, job, config, portal):
                         f"{reason}: local model unavailable. Template used, review required."
                     )
             body = render(openings[reason], row["name"], reason, fact, rule.template)
+            generated = body
             previous = db.execute(
                 """SELECT * FROM emails WHERE sid=? AND reason=?
                 ORDER BY id DESC LIMIT 1""",
@@ -191,14 +216,21 @@ def process(db, job, config, portal):
                 ),
             )
             email_id = cursor.fetchone()["id"]
-            if config.automatic and not skip and not pending and not problems:
-                deliver(
-                    db,
-                    db.execute(
-                        "SELECT * FROM emails WHERE id=?", (email_id,)
-                    ).fetchone(),
-                    config,
-                )
+            if (
+                not skip
+                and (row["sid"], reason) not in holds
+                and body == generated
+                and eligible(config, run, reason, level, pending)
+            ):
+                automatic_ids.append(email_id)
+    # Finish validation before sending. A model error anywhere keeps the run in review.
+    if not problems:
+        for email_id in automatic_ids:
+            deliver(
+                db,
+                db.execute("SELECT * FROM emails WHERE id=?", (email_id,)).fetchone(),
+                config,
+            )
     db.execute(
         "UPDATE jobs SET finished=?,problems=?,blocked=?,invalid=?,reviewer=? WHERE id=?",
         (now(), json.dumps(problems), blocked, invalid, config.reviewer, job),
@@ -259,6 +291,41 @@ def review(db, key, action, body, original):
         db.execute("UPDATE emails SET body=?,updated=? WHERE id=?", (body, now(), key))
         if action == "approve":
             deliver(db, row, settings(db))
+    if action == "save":
+        db.execute(
+            "INSERT INTO review_holds VALUES(?,?) ON CONFLICT DO NOTHING",
+            (row["sid"], row["reason"]),
+        )
+    else:
+        db.execute(
+            "DELETE FROM review_holds WHERE sid=? AND reason=?",
+            (row["sid"], row["reason"]),
+        )
+    report(db, job["id"])
+
+
+def approve_batch(db, drafts):
+    """Approve exactly the reviewed snapshot, in the caller's single write transaction."""
+    job = latest(db)
+    config = settings(db)
+    pending = {
+        r["id"]: r
+        for r in db.execute(
+            "SELECT * FROM emails WHERE job=? AND status='Pending'", (job["id"],)
+        )
+    }
+    for key, original in drafts:
+        row = pending.pop(key, None)
+        if not row or row["body"] != original:
+            raise ValueError(
+                "The draft list changed. Refresh and review the selection again."
+            )
+        private_copy(row["body"], row["sid"])
+        deliver(db, row, config)
+        db.execute(
+            "DELETE FROM review_holds WHERE sid=? AND reason=?",
+            (row["sid"], row["reason"]),
+        )
     report(db, job["id"])
 
 

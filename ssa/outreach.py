@@ -3,6 +3,7 @@
 import json
 import re
 from collections import Counter
+from typing import Literal
 
 import httpx
 from pydantic import BaseModel, ConfigDict, Field, model_validator
@@ -29,6 +30,11 @@ class Settings(BaseModel):
     days: int = Field(default=7, ge=1, le=365)
     schedule: str = Field(default="", pattern=r"^$|^(?:[01]\d|2[0-3]):[0-5]\d$")
     automatic: bool = False
+    trigger: Literal["new", "weekly", "threshold"] = "new"
+    weekday: int = Field(default=0, ge=0, le=6)
+    minimums: dict[str, Literal["Off", "High", "Medium", "Low"]] = Field(
+        default_factory=lambda: dict.fromkeys(REASONS, "High")
+    )
     ollama: bool = False
     model: str = Field(default="llama3.2:3b", pattern=r"^[\w.:-]{1,80}$")
     reviewer: str = Field(default="madam@example.test", pattern=ADDRESS)
@@ -38,6 +44,16 @@ class Settings(BaseModel):
 
     @model_validator(mode="after")
     def check_rules(self):
+        if set(self.minimums) != set(REASONS):
+            raise ValueError("Choose a minimum level for each reason.")
+        if self.automatic and self.trigger != "new" and not self.schedule:
+            raise ValueError("Set a daily check time for automatic delivery.")
+        if (
+            self.automatic
+            and self.trigger == "threshold"
+            and set(self.minimums.values()) == {"Off"}
+        ):
+            raise ValueError("Enable at least one reason for automatic delivery.")
         if set(self.rules) != set(REASONS):
             raise ValueError("Configure all three reasons.")
         for reason, r in self.rules.items():

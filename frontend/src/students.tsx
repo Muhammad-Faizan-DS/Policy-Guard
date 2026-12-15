@@ -84,7 +84,11 @@ export function Table({
   rows,
   page,
   open,
+  preview,
+  locked,
 }: {
+  locked: boolean;
+  preview: (selection: Row[]) => void;
   rows: Row[];
   page: number;
   open: (r: Row) => void;
@@ -104,6 +108,8 @@ export function Table({
         .includes(query.trim().toLowerCase()),
   );
   if (order) filtered.sort((a, b) => order * a.name.localeCompare(b.name));
+  const pending = filtered.filter((r) => r.status === "Pending");
+  const isFiltered = Boolean(query.trim() || reason || level);
   const total = filtered.length,
     last = Math.max(0, Math.ceil(total / 8) - 1),
     current = Math.min(index, last),
@@ -141,6 +147,16 @@ export function Table({
             setIndex(0);
           }}
         />
+        {page < 2 && (
+          <button
+            className="primary send-batch"
+            disabled={locked || !pending.length}
+            onClick={() => preview(pending)}
+          >
+            <Send size={15} /> {isFiltered ? "Send filtered" : "Send all"} (
+            {pending.length})
+          </button>
+        )}
       </div>
       <div className="scroll">
         <table>
@@ -358,6 +374,79 @@ export function Review({
           </button>
         </div>
       )}
+    </dialog>
+  );
+}
+
+export function BatchReview({
+  rows,
+  locked,
+  close,
+  write,
+  error,
+}: {
+  rows: Row[];
+  locked: boolean;
+  close: () => void;
+  write: Write;
+  error: string;
+}) {
+  const dialog = useRef<HTMLDialogElement>(null);
+  useEffect(() => {
+    dialog.current?.showModal();
+  }, []);
+  const count = new Set(rows.map((r) => r.sid)).size;
+  async function send() {
+    const drafts = rows.map(({ id, body }) => ({ id, original: body }));
+    if (await write("/approve-batch", { drafts })) close();
+  }
+  return (
+    <dialog
+      className="batch"
+      ref={dialog}
+      onCancel={close}
+      aria-labelledby="batch-title"
+    >
+      <div className="line">
+        <h2 id="batch-title">Review before sending</h2>
+        <button className="icon" aria-label="Close" onClick={close}>
+          <X />
+        </button>
+      </div>
+      <p>
+        <strong>
+          {rows.length} {rows.length === 1 ? "email" : "emails"} for {count}{" "}
+          {count === 1 ? "student" : "students"}
+        </strong>{" "}
+        across all matching pages. Each reason is sent separately to the demo
+        mailbox. Expand a draft to read it.
+      </p>
+      <div className="batch-list">
+        {rows.map((r) => (
+          <details key={r.id}>
+            <summary>
+              <ChevronRight size={16} />
+              <span>
+                {r.name}
+                <small>{r.email}</small>
+              </span>
+              <ReasonLabel reason={r.reason} />
+            </summary>
+            <div>
+              <strong>From {r.sender}</strong>
+              <p>{r.body}</p>
+            </div>
+          </details>
+        ))}
+      </div>
+      {error && <p role="alert">{error}</p>}
+      <div className="buttons">
+        <button onClick={close}>Cancel</button>
+        <button className="primary" disabled={locked} onClick={send}>
+          <Send size={16} />
+          Approve & send {rows.length}
+        </button>
+      </div>
     </dialog>
   );
 }

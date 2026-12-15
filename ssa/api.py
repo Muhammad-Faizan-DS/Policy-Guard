@@ -135,6 +135,25 @@ def configure(config: Settings):
     return dashboard()
 
 
+class DraftSnapshot(BaseModel):
+    id: int
+    original: str = Field(min_length=1, max_length=2500)
+
+
+class BatchApproval(BaseModel):
+    drafts: list[DraftSnapshot] = Field(min_length=1, max_length=180)
+
+
+@app.post("/api/approve-batch")
+def approve_batch(batch: BatchApproval):
+    try:
+        with store.database(True) as db:
+            store.approve_batch(db, [(d.id, d.original) for d in batch.drafts])
+    except ValueError as error:
+        raise HTTPException(409, str(error)) from error
+    return dashboard()
+
+
 class Decision(BaseModel):
     action: Literal["save", "approve", "reject"]
     body: str = Field(max_length=2500)

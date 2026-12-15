@@ -1,5 +1,5 @@
 {
-  "name": "policyguard-foundation",
+  "name": "ssa-outreach",
   "version": "0.1.0",
   "private": true,
   "type": "module",
@@ -13,6 +13,8 @@
     "preview": "vite preview --host 127.0.0.1 --port 4173 --strictPort"
   },
   "dependencies": {
+    "@fontsource-variable/inter": "^5.3.2",
+    "lucide-react": "^1.91.0",
     "react": "19.3.1",
     "react-dom": "19.3.1"
   },

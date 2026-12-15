@@ -1,8 +1,0 @@
-Company Password Security Policy
-Version: 1.0
-Classification: Internal
-
-1. Password Length: All employee accounts must use passwords with a minimum length of 14 characters.
-2. Multi-Factor Authentication: Multi-factor authentication (MFA) is strictly required for all administrative access and external remote sessions.
-3. Password Expiry: Passwords must be rotated every 90 days.
-4. Passwords must never be stored in plaintext.

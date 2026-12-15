@@ -1,4 +1,0 @@
-Repair the current PolicyGuard AI failure without changing the agreed architecture or rebuilding the whole repository. Read project state, architecture, applicable instructions and the latest error evidence below. Reproduce the failure when possible, identify its cause, make the smallest complete fix and verify the user-visible behavior plus relevant regression risks. Preserve existing data and unrelated edits. Do not hide a provider failure behind mock output, disable authorization or introduce a paid dependency. Update project state with the root cause, changed files, actual checks and any remaining blocker.
-
-Error/failed step to investigate:
-[Paste the exact error and the command or UI action here. Remove any secrets first.]

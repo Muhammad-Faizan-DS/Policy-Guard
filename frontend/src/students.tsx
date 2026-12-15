@@ -1,0 +1,363 @@
+import { useState, useEffect, useRef } from "react";
+import {
+  CalendarDays,
+  BookOpen,
+  MessageSquareWarning,
+  ChevronDown,
+  ChevronLeft,
+  ChevronRight,
+  ArrowUpDown,
+  Search,
+  Inbox,
+  ArrowRight,
+  FilePenLine,
+  MailCheck,
+  X,
+  Send,
+} from "lucide-react";
+import { reasons, date, type Reason, type Row, type Write } from "./types";
+export function ReasonLabel({ reason }: { reason: Reason }) {
+  const Icon = {
+    Attendance: CalendarDays,
+    CGPA: BookOpen,
+    Behaviour: MessageSquareWarning,
+  }[reason];
+  return (
+    <span className={"reason " + reason}>
+      <Icon size={16} />
+      {reason}
+    </span>
+  );
+}
+function Level({ level }: { level: string }) {
+  return (
+    <span className={"badge " + level}>
+      <i />
+      {level}
+    </span>
+  );
+}
+function Person({ row: r }: { row: Row }) {
+  return (
+    <div className="person">
+      <div className={"avatar c" + (Number(r.sid.slice(-2)) % 6)}>
+        {r.name
+          .split(" ")
+          .map((x) => x[0])
+          .join("")}
+      </div>
+      <div>
+        {r.name}
+        <small>{r.sid}</small>
+      </div>
+    </div>
+  );
+}
+function Select({
+  value,
+  change,
+  options,
+  label,
+}: {
+  value: string;
+  change: (s: string) => void;
+  options: readonly string[];
+  label: string;
+}) {
+  return (
+    <div className="select">
+      <select
+        aria-label={label}
+        value={value}
+        onChange={(e) => change(e.target.value)}
+      >
+        <option value="">All {label}</option>
+        {options.map((s) => (
+          <option key={s}>{s}</option>
+        ))}
+      </select>
+      <ChevronDown size={15} />
+    </div>
+  );
+}
+export function Table({
+  rows,
+  page,
+  open,
+}: {
+  rows: Row[];
+  page: number;
+  open: (r: Row) => void;
+}) {
+  const [query, setQuery] = useState(""),
+    [reason, setReason] = useState(""),
+    [level, setLevel] = useState(""),
+    [index, setIndex] = useState(0),
+    [order, setOrder] = useState(0);
+  const filtered = rows.filter(
+    (r) =>
+      (!reason || reason === r.reason) &&
+      (!level || level === r.level) &&
+      [r.sid, r.name, r.email]
+        .join(" ")
+        .toLowerCase()
+        .includes(query.trim().toLowerCase()),
+  );
+  if (order) filtered.sort((a, b) => order * a.name.localeCompare(b.name));
+  const total = filtered.length,
+    last = Math.max(0, Math.ceil(total / 8) - 1),
+    current = Math.min(index, last),
+    start = current * 8;
+  return (
+    <section className="panel">
+      <div className="toolbar">
+        <label className="search">
+          <Search size={18} />
+          <input
+            aria-label="Search students"
+            placeholder="Search by name or ID..."
+            value={query}
+            onChange={(e) => {
+              setQuery(e.target.value);
+              setIndex(0);
+            }}
+          />
+        </label>
+        <Select
+          label="reasons"
+          options={reasons}
+          value={reason}
+          change={(s) => {
+            setReason(s);
+            setIndex(0);
+          }}
+        />
+        <Select
+          label="levels"
+          options={["High", "Medium", "Low"]}
+          value={level}
+          change={(s) => {
+            setLevel(s);
+            setIndex(0);
+          }}
+        />
+      </div>
+      <div className="scroll">
+        <table>
+          <thead>
+            <tr>
+              <th>
+                <button
+                  className="sort"
+                  onClick={() => setOrder(order === 1 ? -1 : 1)}
+                >
+                  Student <ArrowUpDown size={14} />
+                </button>
+              </th>
+              <th>Reason</th>
+              <th>Risk level</th>
+              <th>Current value</th>
+              <th>{page === 2 ? "Sent at" : "Email status"}</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            {filtered.slice(start, start + 8).map((r) => (
+              <tr key={r.id} onClick={() => open(r)}>
+                <td>
+                  <Person row={r} />
+                </td>
+                <td>
+                  <ReasonLabel reason={r.reason} />
+                </td>
+                <td>
+                  <Level level={r.level} />
+                </td>
+                <td>{r.figure}</td>
+                <td>
+                  {page === 2 ? (
+                    date(r.updated)
+                  ) : (
+                    <span className={"status " + r.status}>
+                      {r.status === "Pending" ? (
+                        <FilePenLine size={15} />
+                      ) : r.status === "Sent" ? (
+                        <MailCheck size={15} />
+                      ) : (
+                        <X size={15} />
+                      )}{" "}
+                      {r.status === "Pending" ? "Draft ready" : r.status}
+                    </span>
+                  )}
+                </td>
+                <td>
+                  <button
+                    className="link"
+                    aria-label={
+                      (r.status === "Pending" ? "Review " : "View ") +
+                      r.name +
+                      " " +
+                      r.reason
+                    }
+                  >
+                    {r.status === "Pending" ? "Review" : "View"}
+                    <ArrowRight size={15} />
+                  </button>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      {!total && (
+        <div className="empty">
+          <Inbox size={30} />
+          <h3>
+            {rows.length
+              ? "No matching students"
+              : page === 2
+                ? "No sent emails yet"
+                : page === 1
+                  ? "No drafts awaiting review"
+                  : "No results for this check"}
+          </h3>
+          {rows.length
+            ? "Try another search or filter."
+            : page === 2
+              ? "Approved messages will appear here."
+              : "See Reports for check details."}
+        </div>
+      )}
+      {!!total && (
+        <footer>
+          Showing {start + 1}–{Math.min(start + 8, total)} of {total}{" "}
+          {page === 2 ? "emails" : page === 1 ? "drafts" : "cases"}
+          <div className="pagination">
+            <button
+              disabled={!current}
+              aria-label="Previous page"
+              onClick={() => setIndex(current - 1)}
+            >
+              <ChevronLeft />
+            </button>
+            {Array.from(
+              { length: last + 1 },
+              (_, n) =>
+                Math.abs(n - current) <= 2 && (
+                  <button
+                    key={n}
+                    className={current === n ? "selected" : ""}
+                    onClick={() => setIndex(n)}
+                  >
+                    {n + 1}
+                  </button>
+                ),
+            )}
+            <button
+              disabled={current === last}
+              aria-label="Next page"
+              onClick={() => setIndex(current + 1)}
+            >
+              <ChevronRight />
+            </button>
+          </div>
+        </footer>
+      )}
+    </section>
+  );
+}
+export function Review({
+  r,
+  close,
+  write,
+  locked,
+  error,
+}: {
+  r: Row;
+  close: () => void;
+  write: Write;
+  locked: boolean;
+  error: string;
+}) {
+  const [body, setBody] = useState(r.body),
+    ref = useRef<HTMLDialogElement>(null);
+  const active = r.status === "Pending";
+  useEffect(() => {
+    ref.current?.showModal();
+  }, []);
+  async function decide(action: string) {
+    if (await write("/review/" + r.id, { action, body, original: r.body }))
+      close();
+  }
+  return (
+    <dialog ref={ref} onCancel={close}>
+      <div className="line">
+        <h2>
+          {active
+            ? "Review draft"
+            : r.status === "Sent"
+              ? "Sent email"
+              : "Outreach details"}
+        </h2>
+        <button className="icon" aria-label="Close" onClick={close}>
+          <X />
+        </button>
+      </div>
+      <div className="summary">
+        <Person row={r} />
+        <ReasonLabel reason={r.reason} />
+        <Level level={r.level} />
+      </div>
+      <p>
+        From &nbsp; <strong>{r.sender}</strong>
+      </p>
+      <p>
+        To &nbsp; <strong>{r.email}</strong>
+      </p>
+      <p>
+        Subject &nbsp; <strong>{r.reason} support</strong>
+      </p>
+      <textarea
+        className="message"
+        aria-label="Email message"
+        value={body}
+        maxLength={2500}
+        readOnly={!active}
+        onChange={(e) => setBody(e.target.value)}
+      />
+      <p>
+        {active
+          ? "Check the figures and recipient before approval. Delivery stays in this demo."
+          : r.status === "Skipped"
+            ? "Already sent or rejected within the repeat window."
+            : r.status + " · " + date(r.updated)}
+      </p>
+      {error && <p role="alert">{error}</p>}
+      {active && (
+        <div className="buttons">
+          <button
+            className="reject"
+            disabled={locked}
+            onClick={() => decide("reject")}
+          >
+            Reject
+          </button>
+          <button
+            disabled={locked || !body.trim() || body === r.body}
+            onClick={() => decide("save")}
+          >
+            Save edits
+          </button>
+          <button
+            className="primary"
+            disabled={locked || !body.trim()}
+            onClick={() => decide("approve")}
+          >
+            <Send size={16} />
+            Approve & send
+          </button>
+        </div>
+      )}
+    </dialog>
+  );
+}

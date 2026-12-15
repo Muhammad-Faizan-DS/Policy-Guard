@@ -1,7 +1,0 @@
-# Minimal pilot dependencies, pinned to the inspected existing environment.
-# Does not replace the legacy application requirements or constitute a full lockfile.
-httpx==0.28.1
-PyYAML==6.0.3
-python-dotenv==1.2.2
-jsonschema==4.26.0
-pytest==9.1.1

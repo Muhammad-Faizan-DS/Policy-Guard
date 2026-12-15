@@ -1,19 +1,8 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
-  "services": {
-    "frontend": {
-      "root": "frontend",
-      "rewrites": [
-        { "source": "/(.*)", "destination": "/index.html" }
-      ]
-    },
-    "backend": {
-      "root": "backend",
-      "entrypoint": "vercel_app:app"
-    }
-  },
-  "rewrites": [
-    { "source": "/api/(.*)", "destination": { "service": "backend" } },
-    { "source": "/(.*)", "destination": { "service": "frontend" } }
+  "framework": "fastapi",
+  "buildCommand": "npm ci --prefix frontend --no-audit --no-fund && npm run build --prefix frontend",
+  "crons": [
+    { "path": "/api/cron", "schedule": "0 8 * * *" }
   ]
 }

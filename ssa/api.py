@@ -8,11 +8,11 @@ from pathlib import Path
 from typing import Literal
 
 from fastapi import FastAPI, HTTPException, Request
-from fastapi.responses import JSONResponse
+from fastapi.responses import JSONResponse, Response
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
-from . import store
+from . import courses, reports, store
 from .database import hosted, postgres_url
 from .outreach import Settings
 
@@ -105,6 +105,30 @@ def dashboard():
         with store.database() as db:
             return store.state(db)
     return result
+
+
+@app.post("/api/courses")
+@app.put("/api/courses/{key}")
+def save_course(course: courses.Course, key: int | None = None):
+    try:
+        with store.database(True) as db:
+            courses.save(db, course, key)
+    except ValueError as error:
+        raise HTTPException(409, str(error)) from error
+    return dashboard()
+
+
+@app.get("/api/reports/{job}.pdf")
+def report_download(job: int):
+    with store.database() as db:
+        result = reports.summaries(db, job)
+    if not result:
+        raise HTTPException(404, "Report not found.")
+    return Response(
+        reports.pdf(result[0]),
+        media_type="application/pdf",
+        headers={"Content-Disposition": f'attachment; filename="ssa-report-{job}.pdf"'},
+    )
 
 
 @app.get("/api/cron", include_in_schema=False)

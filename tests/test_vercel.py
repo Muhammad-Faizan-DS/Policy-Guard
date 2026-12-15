@@ -113,3 +113,18 @@ def test_postgres_workflow(hosted, monkeypatch):
     assert len(result["history"]) == 6
     assert result["reports"][0]["sent"] == 1
     assert result["reports"][0]["skipped"] == 5
+    assert len(state["courses"]) == 6
+    created = (
+        hosted.post(
+            "/api/courses",
+            json={"name": "Logic", "code": "MTH 200", "members": ["SSA-24001"]},
+            headers=headers,
+            auth=auth,
+        )
+        .raise_for_status()
+        .json()
+    )
+    assert created["courses"][-1]["name"] == "Logic"
+    pdf = hosted.get("/api/reports/1.pdf", auth=auth).raise_for_status()
+    assert pdf.content.startswith(b"%PDF")
+    assert hosted.get("/api/reports/1.pdf").status_code == 401

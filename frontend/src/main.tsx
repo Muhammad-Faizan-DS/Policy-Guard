@@ -7,6 +7,7 @@ import {
   Send,
   Settings,
   ChartColumn,
+  BookOpen,
   Play,
   Clock3,
   ChevronDown,
@@ -21,9 +22,12 @@ import {
 } from "lucide-react";
 import { date, type Payload, type State, type Row } from "./types";
 import { Table, Review, BatchReview } from "./students";
-import { SettingsPage, Reports } from "./preferences";
+import { Reports } from "./reports";
+import { Courses } from "./courses";
+import { SettingsPage } from "./preferences";
 import "@fontsource-variable/inter/index.css";
 import "./style.css";
+import "./workspace.css";
 import { Illustration, Campus } from "./art";
 
 const pages = [
@@ -31,9 +35,10 @@ const pages = [
   "Draft review",
   "Sent history",
   "Reports",
+  "My courses",
   "Settings",
 ];
-const icons = [UsersRound, MailOpen, Send, ChartColumn, Settings];
+const icons = [UsersRound, MailOpen, Send, ChartColumn, BookOpen, Settings];
 function App() {
   const [data, setData] = useState<State>(),
     [page, setPage] = useState(0),
@@ -54,7 +59,11 @@ function App() {
     }
     try {
       const response = await fetch("/api" + path, {
-        method: !mutate ? "GET" : path === "/settings" ? "PUT" : "POST",
+        method: !mutate
+          ? "GET"
+          : path === "/settings" || path.startsWith("/courses/")
+            ? "PUT"
+            : "POST",
         headers: { "Content-Type": "application/json", "X-SSA": "local" },
         body: JSON.stringify(body),
       });
@@ -70,17 +79,19 @@ function App() {
       if (id === seq.current) setData(result);
       if (mutate && path != "/run")
         setNotice(
-          body && "drafts" in body
-            ? body.drafts.length + " emails sent to the demo mailbox"
-            : path === "/settings"
-              ? "Settings saved"
-              : (
-                  {
-                    approve: "Email sent to the demo mailbox",
-                    reject: "Draft rejected",
-                    save: "Draft saved",
-                  } as Record<string, string>
-                )[(body as { action: string }).action],
+          path.startsWith("/courses")
+            ? "Course saved"
+            : body && "drafts" in body
+              ? body.drafts.length + " emails sent to the demo mailbox"
+              : path === "/settings"
+                ? "Settings saved"
+                : (
+                    {
+                      approve: "Email sent to the demo mailbox",
+                      reject: "Draft rejected",
+                      save: "Draft saved",
+                    } as Record<string, string>
+                  )[(body as { action: string }).action],
         );
       return true;
     } catch (err) {
@@ -174,7 +185,7 @@ function App() {
             <FlaskConical size={15} />
             Demo mode
           </span>
-          <button className="mode" onClick={() => go(4)}>
+          <button className="mode" onClick={() => go(5)}>
             <ShieldCheck size={17} />
             {data.settings.automatic
               ? {
@@ -206,7 +217,8 @@ function App() {
                       "",
                       "Check each email before sending to the demo mailbox.",
                       "Messages delivered locally to test addresses.",
-                      "Your local inbox for class checks and outreach results.",
+                      "Explore risk patterns and download a report for each class check.",
+                      "Browse subjects and find students in your demo class.",
                       "Demo rules are provisional. Confirm them before live use.",
                     ][page]
                   }
@@ -280,6 +292,18 @@ function App() {
             />
           ) : page === 3 ? (
             <Reports reports={data.reports} />
+          ) : page === 4 ? (
+            <Courses
+              data={data}
+              write={request}
+              saving={saving}
+              error={error}
+              clearError={() => setError("")}
+              open={(r) => {
+                setError("");
+                setRow(r);
+              }}
+            />
           ) : (
             <SettingsPage
               config={data.settings}

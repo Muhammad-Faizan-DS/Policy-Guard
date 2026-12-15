@@ -34,7 +34,25 @@ export type Row = {
   sender: string;
   updated: number;
 };
+export type Student = {
+  sid: string;
+  name: string;
+  email: string;
+  Attendance: number;
+  CGPA: number;
+  Behaviour: number;
+};
+export type Course = {
+  sample: boolean;
+  id: number;
+  code: string;
+  name: string;
+  members: string[];
+  revision: number;
+};
 export type Report = {
+  reasons: Record<Reason, number>;
+  levels: Record<"High" | "Medium" | "Low", number>;
   job: number;
   updated: number;
   finished: number;
@@ -55,8 +73,11 @@ export type State = {
   rows: Row[];
   history: Row[];
   reports: Report[];
+  courses: Course[];
+  students: Student[];
 };
 export type Payload =
+  | Omit<Course, "id" | "sample">
   | Config
   | { action: string; body: string; original: string }
   | { drafts: { id: number; original: string }[] };

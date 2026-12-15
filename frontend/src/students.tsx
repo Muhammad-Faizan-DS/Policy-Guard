@@ -29,7 +29,7 @@ export function ReasonLabel({ reason }: { reason: Reason }) {
     </span>
   );
 }
-function Level({ level }: { level: string }) {
+export function Level({ level }: { level: string }) {
   return (
     <span className={"badge " + level}>
       <i />
@@ -37,7 +37,7 @@ function Level({ level }: { level: string }) {
     </span>
   );
 }
-function Person({ row: r }: { row: Row }) {
+export function Person({ row: r }: { row: Pick<Row, "name" | "sid"> }) {
   return (
     <div className="person">
       <div className={"avatar c" + (Number(r.sid.slice(-2)) % 6)}>

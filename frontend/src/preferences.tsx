@@ -1,13 +1,6 @@
 import { useState } from "react";
-import { CircleAlert } from "lucide-react";
-import {
-  reasons,
-  date,
-  type Config,
-  type Rule,
-  type Report,
-  type Write,
-} from "./types";
+
+import { reasons, type Config, type Rule, type Write } from "./types";
 import { ReasonLabel } from "./students";
 const weekdays = [
   "Monday",
@@ -321,46 +314,5 @@ export function SettingsPage({
         Save settings
       </button>
     </form>
-  );
-}
-
-export function Reports({ reports }: { reports: Report[] }) {
-  return (
-    <>
-      {reports.map((r) => (
-        <section className="panel block" key={r.job}>
-          <div className="line">
-            <h2>
-              {r.source} · #{r.job}
-            </h2>
-            {date(r.finished)}
-          </div>
-          <p>
-            To {r.recipient} · Local report updated {date(r.updated)}
-          </p>
-          <div className="counts">
-            {Object.entries({
-              Students: r.students,
-              Cases: r.matches,
-              Pending: r.pending,
-              Sent: r.sent,
-              Skipped: r.skipped,
-              Failed: r.failed,
-            }).map(([label, n]) => (
-              <div key={label}>
-                {label}
-                <b>{n}</b>
-              </div>
-            ))}
-          </div>
-          {r.problems.map((p) => (
-            <p key={p} className="warn">
-              <CircleAlert size={17} />
-              {p}
-            </p>
-          ))}
-        </section>
-      ))}
-    </>
   );
 }

@@ -47,6 +47,14 @@ For a linked project, use `vercel build --prod` to check the build without publi
 5. **Settings** lets you change rules, sender accounts, action templates, review mode, schedule and repeat window. All accounts must end in `@example.test`. Review mode is the default. Automatic delivery is optional and stays in the demo mailbox.
 6. Under **Local drafting & demo tests**, simulate a login failure, read failure or missing attendance. Save settings, run a check and inspect Reports. Select None and rerun to restore normal operation.
 
+## Reports and course rosters
+
+Choose **Reports** and select a class check from the dropdown or history. The charts count risk cases by reason and level using that check’s saved records. A student with multiple reasons contributes one case per reason and counts once in the at-risk student total. **Download PDF** saves the selected report with its totals, charts, timestamp and check notes. Reports with incomplete records can include student IDs in their notes. Keep downloads private.
+
+Open **My courses** to explore the six editable **Sample courses**, then switch to **Your courses** to start with a blank list. Use **Add course** to enter a subject and course code, choose students from the 60 fictional records and save. New subjects appear in Your courses. Once you have added a subject, this list opens by default. Use **Edit course** to change the name, code or membership.
+
+Open a subject and search the roster by name, ID or email. Filter by risk reason, then expand a student to see their other subjects in the same list and review any current drafts. Attendance, CGPA, incidents and risk indicators come from the demo class, shared across subjects. Enrollment edits only affect course views. They do not change the portal, daily checks, email eligibility or historical reports.
+
 ## Send several drafts or automate delivery
 
 In **At-risk students** or **Draft review**, choose **Send all** to preview every pending draft across all pages. Searching or filtering changes the button to **Send filtered**. Expand a name to read its email, check the draft and student counts, then confirm **Approve & send**. Each recipient gets a separate message per reason. Already sent, rejected and skipped cases are excluded. If a draft changes during review, the entire batch is cancelled. Refresh and review again.
